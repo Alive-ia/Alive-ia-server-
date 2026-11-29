@@ -750,35 +750,38 @@
  </div>
 </section>
 <section id="bopeJobSearchPage" aria-label="Trouver un emploi">
- <header class="bjs-header">
-  <button type="button" onclick="closeBopeJobSearch()" aria-label="Retour">‹</button>
-  <div><strong>EMPLOIS</strong><small>Les opportunités professionnelles</small></div>
-  <span>💼</span>
+ <header class="bjs-top">
+  <button type="button" class="bjs-back" onclick="closeBopeJobSearch()" aria-label="Retour">‹</button>
+  <strong>BOPE JOBS</strong>
+  <button type="button" class="bjs-place" onclick="document.getElementById('bjsCity').focus()" aria-label="Choisir une ville">📍</button>
  </header>
  <main class="bjs-main">
-  <h1>Trouve ton prochain emploi</h1>
-  <p class="bjs-subtitle">Explore les offres et découvre les postes qui correspondent à tes compétences.</p>
+  <h1>Trouver un emploi</h1>
+  <p class="bjs-subtitle">Découvre les opportunités professionnelles qui te correspondent.</p>
   <form class="bjs-search" onsubmit="event.preventDefault();bopeJobSearchApply()">
-   <span>⌕</span><input id="bjsKeyword" type="search" placeholder="Métier, poste ou entreprise..." aria-label="Rechercher par métier ou entreprise">
+   <span>⌕</span><input id="bjsKeyword" type="search" placeholder="Quel emploi recherches-tu ?" aria-label="Rechercher un emploi">
    <button type="submit">Rechercher</button>
   </form>
-  <div class="bjs-filter-title">Filtrer les offres</div>
-  <div class="bjs-filters">
-   <label>Ville
-    <select id="bjsCity"><option value="">Toutes les villes</option><option>Kinshasa</option><option>Kikwit</option><option>Matadi</option><option>Lubumbashi</option><option>Goma</option><option>Kananga</option><option>Mbuji-Mayi</option><option>Autre</option></select>
-   </label>
-   <label>Type de contrat
-    <select id="bjsContract"><option value="">Tous les contrats</option><option>CDI</option><option>CDD</option><option>Temps partiel</option><option>Mission rémunérée</option></select>
-   </label>
+  <div class="bjs-quick-title">Recherches populaires</div>
+  <div class="bjs-quick">
+   <button type="button" onclick="bjsQuickSearch('Kinshasa','city')">Kinshasa</button>
+   <button type="button" onclick="bjsQuickSearch('Santé','keyword')">Santé</button>
+   <button type="button" onclick="bjsQuickSearch('Vendeur','keyword')">Vendeur</button>
   </div>
-  <div class="bjs-results-head"><strong>Offres d'emploi</strong><span id="bjsResultCount">0 offre</span></div>
-  <div id="bjsOffersList" class="bjs-offers-empty">
-   <div class="bjs-empty-icon">💼</div>
-   <strong>Les offres arrivent bientôt</strong>
-   <p>Les offres vérifiées apparaîtront ici avec leur ville, leur contrat et leur rémunération clairement indiquée.</p>
+  <div class="bjs-filter-row">
+   <label>Ville<select id="bjsCity" onchange="bopeJobSearchApply()"><option value="">Toutes les villes</option><option>Kinshasa</option><option>Kikwit</option><option>Matadi</option><option>Lubumbashi</option><option>Goma</option><option>Kananga</option><option>Mbuji-Mayi</option><option>Autre</option></select></label>
+   <label>Contrat<select id="bjsContract" onchange="bopeJobSearchApply()"><option value="">Tous les contrats</option><option>CDI</option><option>CDD</option><option>Temps partiel</option><option>Mission rémunérée</option><option>Stage rémunéré</option></select></label>
   </div>
-  <div class="bjs-trust">🛡️ BOPE JOBS privilégie les offres réelles et rémunérées. Aucune offre sans salaire ou indemnité précisée ne sera acceptée.</div>
+  <div class="bjs-results-head"><strong>Offres disponibles</strong><span id="bjsResultCount">Chargement…</span></div>
+  <div id="bjsOffersList" class="bjs-offers-empty" aria-live="polite"><div class="bjs-empty-icon">💼</div><strong>Recherche des offres…</strong><p>Les offres publiées et vérifiées apparaîtront ici.</p></div>
  </main>
+ <nav class="bjs-nav" aria-label="Navigation BOPE JOBS">
+  <button type="button" onclick="closeBopeJobSearch()"><span>⌂</span>Accueil</button>
+  <button class="active" type="button"><span>▣</span>Emplois</button>
+  <button class="bjs-add" type="button" onclick="openBopeJobPublish()"><span>＋</span>Publier</button>
+  <button type="button" onclick="bopeJobsNav('Messages')"><span>●</span>Messages</button>
+  <button type="button" onclick="bopeJobsNav('Profil')"><span>♟</span>Profil</button>
+ </nav>
 </section>
 <style id="bope-jobs-style">
 #bopeJobsPage{display:none;position:fixed;inset:0;z-index:10001;overflow-y:auto;background:#f1f3f7;color:#101b36;font-family:Arial,sans-serif}
@@ -883,6 +886,50 @@
 #bopeJobSearchPage .bjs-offers-empty p{max-width:310px;margin:8px 0 0;color:#657188;font-size:12px;line-height:1.55}
 #bopeJobSearchPage .bjs-trust{margin-top:17px;padding:13px;border-radius:11px;background:#fff4e9;color:#8a5428;font-size:11px;line-height:1.5}
 @media(max-width:360px){#bopeJobSearchPage .bjs-main{padding:19px 12px}#bopeJobSearchPage .bjs-search button{padding:10px 8px;font-size:11px}}
+
+/* BOPE JOBS refreshed candidate page */
+#bopeJobSearchPage{background:#f5f7fb;padding-bottom:76px}
+#bopeJobSearchPage .bjs-top{height:66px;padding:10px 16px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf0f5;box-shadow:0 2px 8px #14213d0a}
+#bopeJobSearchPage .bjs-top strong{font-size:20px;color:#173a70}
+#bopeJobSearchPage .bjs-back,#bopeJobSearchPage .bjs-place{width:38px;height:38px;border:0;border-radius:50%;background:#f1f4f8;color:#173a70;font-size:25px}
+#bopeJobSearchPage .bjs-place{background:#fff3e8;color:#ed8737;font-size:19px}
+#bopeJobSearchPage .bjs-main{max-width:620px;margin:auto;padding:22px 16px 28px}
+#bopeJobSearchPage .bjs-main h1{font-size:25px;color:#173a70;margin:0 0 6px}
+#bopeJobSearchPage .bjs-subtitle{font-size:13px;color:#687386;margin:0 0 17px}
+#bopeJobSearchPage .bjs-search{height:50px;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 13px;background:#fff;border:1px solid #e5eaf1;border-radius:12px;box-shadow:0 3px 12px #14213d0a}
+#bopeJobSearchPage .bjs-search>span{font-size:25px;color:#ed8737}
+#bopeJobSearchPage .bjs-search input{flex:1;min-width:0;border:0;outline:0;font-size:13px;background:transparent}
+#bopeJobSearchPage .bjs-search button{height:38px;padding:0 12px;border:0;border-radius:9px;background:#2169d2;color:#fff;font-size:12px;font-weight:700}
+#bopeJobSearchPage .bjs-quick-title{margin:19px 0 9px;font-size:13px;font-weight:800;color:#243653}
+#bopeJobSearchPage .bjs-quick{display:flex;gap:8px;overflow-x:auto;padding-bottom:3px}
+#bopeJobSearchPage .bjs-quick button{flex:0 0 auto;padding:8px 14px;border:1px solid #e1e8f1;border-radius:20px;background:#fff;color:#345071;font-size:12px;font-weight:700}
+#bopeJobSearchPage .bjs-filter-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+#bopeJobSearchPage .bjs-filter-row label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;color:#657187}
+#bopeJobSearchPage .bjs-filter-row select{width:100%;height:41px;padding:0 9px;border:1px solid #e0e5ee;border-radius:9px;background:#fff;color:#263653;font-size:12px}
+#bopeJobSearchPage .bjs-results-head{display:flex;align-items:center;justify-content:space-between;margin:22px 0 11px}
+#bopeJobSearchPage .bjs-results-head strong{font-size:17px;color:#172b4d}
+#bopeJobSearchPage .bjs-results-head span{font-size:11px;color:#788398}
+#bopeJobSearchPage .bjs-offers-empty{min-height:170px;padding:25px 18px;border:1px dashed #d6deea;border-radius:14px;background:#fff;text-align:center;color:#34435d}
+#bopeJobSearchPage .bjs-empty-icon{font-size:30px;margin-bottom:8px}
+#bopeJobSearchPage .bjs-offers-empty strong{font-size:14px}
+#bopeJobSearchPage .bjs-offers-empty p{font-size:12px;line-height:1.5;color:#778196;margin:7px 0 0}
+#bopeJobSearchPage .bjs-offers-list{display:grid;gap:12px}
+#bopeJobSearchPage .bjs-offer-card{padding:14px;border:1px solid #e8edf4;border-radius:14px;background:#fff;box-shadow:0 3px 12px #182d4a0a}
+#bopeJobSearchPage .bjs-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#bopeJobSearchPage .bjs-employer{font-size:11px;color:#68758b;font-weight:700}
+#bopeJobSearchPage .bjs-verified{padding:5px 8px;border-radius:20px;background:#eaf7ef;color:#25814a;font-size:10px;font-weight:700}
+#bopeJobSearchPage .bjs-offer-card h2{font-size:16px;color:#1b3154;margin:10px 0 6px}
+#bopeJobSearchPage .bjs-meta{font-size:11px;color:#6c788b}
+#bopeJobSearchPage .bjs-salary{font-size:17px;font-weight:800;color:#e88432;margin:10px 0 7px}
+#bopeJobSearchPage .bjs-description{font-size:12px;line-height:1.5;color:#687386;margin:0}
+#bopeJobSearchPage .bjs-card-actions{display:flex;justify-content:flex-end;margin-top:12px}
+#bopeJobSearchPage .bjs-card-actions button{padding:9px 17px;border:0;border-radius:9px;background:#2169d2;color:#fff;font-size:12px;font-weight:800}
+#bopeJobSearchPage .bjs-nav{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:space-around;align-items:center;height:66px;padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid #e9edf3}
+#bopeJobSearchPage .bjs-nav button{flex:1;height:100%;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#788398;font-size:10px}
+#bopeJobSearchPage .bjs-nav button span{font-size:20px;line-height:1}
+#bopeJobSearchPage .bjs-nav button.active{color:#2169d2;font-weight:800}
+#bopeJobSearchPage .bjs-nav button.bjs-add span{width:38px;height:30px;border-radius:9px;background:#ed8737;color:#fff;display:grid;place-items:center;font-size:23px}
+@media(max-width:360px){#bopeJobSearchPage .bjs-main{padding-left:12px;padding-right:12px}#bopeJobSearchPage .bjs-search button{padding:0 9px;font-size:11px}}
 </style>
 
 <section id="bopeSportsPage" aria-label="BOPE SPORTS"><div class="bs-wrap">
@@ -1487,19 +1534,65 @@ function bopeJobsNotice(section){alert(section+' : cette rubrique sera activée 
 function bopeJobsNav(section){if(section==='Accueil')return;bopeJobsNotice(section);}
 function openBopeJobSearch(){
  const page=document.getElementById('bopeJobSearchPage'),home=document.getElementById('bopeJobsPage');
- if(page)page.style.display='block';if(home)home.style.display='none';window.scrollTo(0,0);
+ if(page)page.style.display='block';if(home)home.style.display='none';window.scrollTo(0,0);bopeJobSearchApply();
 }
 function closeBopeJobSearch(){
  const page=document.getElementById('bopeJobSearchPage'),home=document.getElementById('bopeJobsPage');
  if(page)page.style.display='none';if(home)home.style.display='block';window.scrollTo(0,0);
 }
-function bopeJobSearchApply(){
- const keyword=(document.getElementById('bjsKeyword')?.value||'').trim();
- const city=document.getElementById('bjsCity')?.value||'';
- const contract=document.getElementById('bjsContract')?.value||'';
- const box=document.getElementById('bjsOffersList');
- if(box){box.innerHTML='';const icon=document.createElement('div');icon.className='bjs-empty-icon';icon.textContent='🔎';const title=document.createElement('strong');title.textContent='Aucune offre publiée pour le moment';const detail=document.createElement('p');detail.textContent='Ta recherche est prête. Les résultats apparaîtront dès que les premières offres vérifiées seront publiées.';box.append(icon,title,detail);}
- const count=document.getElementById('bjsResultCount');if(count)count.textContent='0 offre';
+let bjsPublishedOffers=[];
+function bjsQuickSearch(value,type){
+ if(type==='city'){const city=document.getElementById('bjsCity');if(city)city.value=value;}
+ else {const input=document.getElementById('bjsKeyword');if(input)input.value=value;}
+ bopeJobSearchApply();
+}
+function bjsSalaryLabel(offer){
+ const amount=Number(offer.compensation_min||0);
+ const formatted=Number.isFinite(amount)?new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(amount):'';
+ const currency=offer.currency==='CDF'?'CDF':offer.currency==='EUR'?'€':'USD';
+ const period=offer.compensation_period==='Mois'?' / mois':offer.compensation_period==='Jour'?' / jour':offer.compensation_period==='Heure'?' / heure':' / mission';
+ return formatted+' '+currency+period;
+}
+function bjsRenderOffers(items){
+ const box=document.getElementById('bjsOffersList'),count=document.getElementById('bjsResultCount');if(!box)return;
+ if(count)count.textContent=items.length+' offre'+(items.length>1?'s':'');
+ if(!items.length){
+  box.className='bjs-offers-empty';box.replaceChildren();
+  const icon=document.createElement('div');icon.className='bjs-empty-icon';icon.textContent='💼';
+  const title=document.createElement('strong');title.textContent=bjsPublishedOffers.length?'Aucun résultat pour cette recherche':'Aucune offre disponible pour le moment';
+  const detail=document.createElement('p');detail.textContent=bjsPublishedOffers.length?'Essaie une autre ville ou un autre mot-clé.':'Les offres réelles et rémunérées apparaîtront ici après vérification.';
+  box.append(icon,title,detail);return;
+ }
+ box.className='bjs-offers-list';box.replaceChildren();
+ items.forEach(offer=>{
+  const card=document.createElement('article');card.className='bjs-offer-card';
+  const top=document.createElement('div');top.className='bjs-card-top';
+  const employer=document.createElement('span');employer.className='bjs-employer';employer.textContent=offer.employer_name||'Employeur';
+  const verified=document.createElement('span');verified.className='bjs-verified';verified.textContent='✓ Offre vérifiée';top.append(employer,verified);
+  const title=document.createElement('h2');title.textContent=offer.job_title||'Poste';
+  const meta=document.createElement('div');meta.className='bjs-meta';meta.textContent='📍 '+(offer.city||'')+' · '+(offer.contract_type||'');
+  const salary=document.createElement('div');salary.className='bjs-salary';salary.textContent=bjsSalaryLabel(offer);
+  const desc=document.createElement('p');desc.className='bjs-description';desc.textContent=(offer.description||'').slice(0,170)+(String(offer.description||'').length>170?'…':'');
+  const actions=document.createElement('div');actions.className='bjs-card-actions';
+  const apply=document.createElement('button');apply.type='button';apply.textContent='Postuler';apply.addEventListener('click',()=>alert('Pour postuler : '+(offer.application_instructions||'Consulte les informations auprès de l’employeur.')));
+  actions.append(apply);card.append(top,title,meta,salary,desc,actions);box.append(card);
+ });
+}
+async function bopeJobSearchApply(){
+ const keyword=(document.getElementById('bjsKeyword')?.value||'').trim().toLocaleLowerCase('fr');
+ const city=(document.getElementById('bjsCity')?.value||'').toLocaleLowerCase('fr');
+ const contract=(document.getElementById('bjsContract')?.value||'').toLocaleLowerCase('fr');
+ const count=document.getElementById('bjsResultCount');
+ if(!bjsPublishedOffers.length){
+  if(count)count.textContent='Chargement…';
+  try{if(typeof window.bcListPublishedJobOffers!=='function')throw new Error('Module BOPE indisponible');bjsPublishedOffers=await window.bcListPublishedJobOffers();}
+  catch(error){const box=document.getElementById('bjsOffersList');if(box){box.className='bjs-offers-empty';box.replaceChildren();const title=document.createElement('strong');title.textContent='Connexion momentanément indisponible';const detail=document.createElement('p');detail.textContent='Réessaie dans quelques instants.';box.append(title,detail);}if(count)count.textContent='';return;}
+ }
+ const filtered=bjsPublishedOffers.filter(o=>{
+  const hay=[o.job_title,o.employer_name,o.description].join(' ').toLocaleLowerCase('fr');
+  return (!keyword||hay.includes(keyword))&&(!city||String(o.city||'').toLocaleLowerCase('fr')===city)&&(!contract||String(o.contract_type||'').toLocaleLowerCase('fr')===contract);
+ });
+ bjsRenderOffers(filtered);
 }
 
 
@@ -1540,7 +1633,7 @@ async function bopeJobPublishSubmit(event){
  event.preventDefault();
  const form=document.getElementById('bjpOfferForm'),button=document.getElementById('bjpSubmitBtn');
  const salary=bjpParseSalary(document.getElementById('bjpSalary').value);
- if(!salary){bjpSetStatus('Indique le salaire avec son montant, sa devise et sa période. Exemple : 150 USD par mois.',true);return;}
+ if(!salary){bjpSetStatus('Indique la rémunération réelle avec sa devise et sa période.',true);return;}
  const contract=document.getElementById('bjpContract').value;
  const payload={
   employer_name:document.getElementById('bjpEmployer').value.trim(),
@@ -3157,7 +3250,7 @@ function applyDRoute(route){
    <label><span>💼 Nom de l'entreprise</span><input id="bjpEmployer" maxlength="160" required placeholder="Ex. Boutique Mode Kin"></label>
    <label><span>💼 Poste recherché</span><input id="bjpTitle" maxlength="180" required placeholder="Ex. Vendeuse"></label>
    <label><span>📍 Ville</span><input id="bjpCity" maxlength="120" required value="Kinshasa" placeholder="Ex. Kinshasa"></label>
-   <label><span>💵 Salaire proposé</span><input id="bjpSalary" required inputmode="text" placeholder="Ex. 150 USD par mois"><small class="bjp-help">Précisez le montant, la devise et la période.</small></label>
+   <label><span>💵 Salaire proposé</span><input id="bjpSalary" required inputmode="text" placeholder="Indiquez le montant, la devise et la période"><small class="bjp-help">Indiquez la rémunération réelle proposée.</small></label>
    <div class="bjp-type-wrap"><span class="bjp-field-title">Type de contrat</span>
     <div class="bjp-types" role="group" aria-label="Type de contrat">
      <button type="button" class="selected" data-contract="CDI" aria-pressed="true" onclick="bjpChooseContract(this)">CDI</button>
@@ -3255,6 +3348,13 @@ function applyDRoute(route){
   const row={};for(const key of allowed)row[key]=payload[key];
   row.employer_id=data.session.user.id;row.status='pending';
   return await bcClient.from('bope_jobs_offers').insert(row).select('id').single();
+ };
+ window.bcListPublishedJobOffers=async function(){
+  if(!await bcInit())throw new Error('Connexion indisponible.');
+  const {data,error}=await bcClient.from('bope_jobs_offers')
+   .select('id,employer_name,job_title,description,city,contract_type,compensation_type,compensation_min,currency,compensation_period,application_instructions,created_at')
+   .eq('status','published').order('created_at',{ascending:false}).limit(50);
+  if(error)throw error;return data||[];
  };
  function bcShowAuth(){byId('bcAuthCard').style.display='block';byId('bcAccountCard').classList.remove('show');}
  async function bcShowAccount(user){
