@@ -1700,7 +1700,7 @@ async function bopeJobPublishSubmit(event){
   compensation_type:contract==='Stage rémunéré'?'Indemnité':'Salaire',
   compensation_min:salary.amount,compensation_max:null,currency:salary.currency,
   compensation_period:salary.period,
-  application_instructions:document.getElementById('bjpApply').value.trim(),application_deadline:null
+  application_instructions:'Les modalités de candidature seront communiquées par l’employeur.',application_deadline:null
  };
  button.disabled=true;button.textContent='Envoi en cours...';bjpSetStatus('Vérification de ta connexion BOPE...');
  try{
@@ -3316,7 +3316,6 @@ function applyDRoute(route){
     <select id="bjpContract" required hidden><option value="CDI" selected>CDI</option><option value="CDD">CDD</option><option value="Stage rémunéré">Stage rémunéré</option></select>
    </div>
    <label><span>📝 Description du poste</span><textarea id="bjpDescription" maxlength="10000" minlength="30" required placeholder="Décrivez les missions, responsabilités et le profil recherché..."></textarea></label>
-   <label><span>📨 Comment postuler ?</span><input id="bjpApply" minlength="5" maxlength="3000" required placeholder="Ex. Envoyez votre CV à recrutement@entreprise.com"></label>
    <div class="bjp-note">🛡️ Les offres et les rémunérations sont vérifiées avant leur publication. Les stages doivent être rémunérés.</div>
    <button class="bjp-submit" id="bjpSubmitBtn" type="submit">Publier mon offre</button>
    <div class="bjp-status" id="bjpStatus" role="status" aria-live="polite"></div>
