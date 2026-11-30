@@ -771,6 +771,7 @@
    <span>⌕</span><input id="bjsKeyword" type="search" placeholder="Quel emploi recherches-tu ?" aria-label="Rechercher un emploi ou un stage">
    <button type="submit">Rechercher</button>
   </form>
+  <p class="bjs-subtitle">Recherche en français, lingala, kikongo, swahili ou tshiluba. Les annonces restent dans leur langue d’origine.</p>
   <div class="bjs-quick-title">Recherches populaires</div>
   <div class="bjs-quick">
    <button type="button" onclick="bjsQuickSearch('Kinshasa','city')">Kinshasa</button>
@@ -1658,9 +1659,10 @@ function bjsRenderOffers(items){
  });
 }
 async function bopeJobSearchApply(){
- const keyword=(document.getElementById('bjsKeyword')?.value||'').trim().toLocaleLowerCase('fr');
- const city=(document.getElementById('bjsCity')?.value||'').toLocaleLowerCase('fr');
- const contract=(document.getElementById('bjsContract')?.value||'').toLocaleLowerCase('fr');
+ const normalizeSearch=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
+ const keyword=normalizeSearch(document.getElementById('bjsKeyword')?.value||'');
+ const city=normalizeSearch(document.getElementById('bjsCity')?.value||'');
+ const contract=normalizeSearch(document.getElementById('bjsContract')?.value||'');
  const count=document.getElementById('bjsResultCount');
  if(!bjsPublishedOffers.length){
   if(count)count.textContent='Chargement…';
@@ -1668,8 +1670,8 @@ async function bopeJobSearchApply(){
   catch(error){const box=document.getElementById('bjsOffersList');if(box){box.className='bjs-offers-empty';box.replaceChildren();const title=document.createElement('strong');title.textContent='Connexion momentanément indisponible';const detail=document.createElement('p');detail.textContent='Réessaie dans quelques instants.';box.append(title,detail);}if(count)count.textContent='';return;}
  }
  const filtered=bjsPublishedOffers.filter(o=>{
-  const hay=[o.job_title,o.employer_name,o.description].join(' ').toLocaleLowerCase('fr');
-  return (!keyword||hay.includes(keyword))&&(!city||String(o.city||'').toLocaleLowerCase('fr')===city)&&(!contract||String(o.contract_type||'').toLocaleLowerCase('fr')===contract);
+  const hay=normalizeSearch([o.job_title,o.employer_name,o.description,o.training_details,o.city].join(' '));
+  return (!keyword||hay.includes(keyword))&&(!city||normalizeSearch(o.city)===city)&&(!contract||normalizeSearch(o.contract_type)===contract);
  });
  bjsRenderOffers(filtered);
 }
@@ -1731,7 +1733,7 @@ async function bopeJobPublishSubmit(event){
   const fee=Number(document.getElementById('bjpStageFee').value);
   const details=document.getElementById('bjpTrainingDetails').value.trim();
   if(!(fee>0)){bjpSetStatus('Indique les frais de stage que le candidat devra payer.',true);return;}
-  if(details.length<10){bjpSetStatus('Précise simplement ce que le candidat va apprendre.',true);return;}
+  if(details.length<30){bjpSetStatus('Ajoute un peu plus de détails (30 caractères minimum) sur ce que le candidat va apprendre.',true);return;}
   payload={
    employer_name:document.getElementById('bjpEmployer').value.trim(),
    job_title:document.getElementById('bjpTitle').value.trim(),
@@ -1745,11 +1747,13 @@ async function bopeJobPublishSubmit(event){
   };
  }else{
   const salary=bjpParseSalary(document.getElementById('bjpSalary').value);
+  const description=document.getElementById('bjpDescription').value.trim();
   if(!salary){bjpSetStatus('Indique le salaire réel avec sa devise et sa période.',true);return;}
+  if(description.length<30){bjpSetStatus('Décris le travail avec au moins 30 caractères.',true);return;}
   payload={
    employer_name:document.getElementById('bjpEmployer').value.trim(),
    job_title:document.getElementById('bjpTitle').value.trim(),
-   description:document.getElementById('bjpDescription').value.trim(),
+   description,
    city:document.getElementById('bjpCity').value.trim(),
    contract_type:contract,
    compensation_type:'Salaire',compensation_min:salary.amount,compensation_max:null,currency:salary.currency,
@@ -3357,6 +3361,7 @@ function applyDRoute(route){
  <main class="bjp-main">
   <h1>Publier une offre</h1>
   <p class="bjp-intro">Complétez les informations pour publier votre offre.</p>
+   <p class="bjp-help">🇨🇩 Publiez en français, lingala, kikongo, swahili ou tshiluba. Écrivez dans la langue que vous maîtrisez.</p>
   <form class="bjp-form" id="bjpOfferForm" onsubmit="bopeJobPublishSubmit(event)">
    <label><span>💼 Nom de l'entreprise</span><input id="bjpEmployer" maxlength="160" required placeholder="Ex. Boutique Mode Kin"></label>
    <label><span id="bjpTitleLabel">💼 Poste recherché</span><input id="bjpTitle" maxlength="180" required placeholder="Ex. Vendeuse"></label>
@@ -3368,7 +3373,7 @@ function applyDRoute(route){
      <select id="bjpStageCurrency" aria-label="Devise des frais"><option>USD</option><option>CDF</option><option>EUR</option></select>
      <select id="bjpStagePeriod" aria-label="Fréquence des frais"><option value="Forfait">Une seule fois</option><option value="Mois">Par mois</option><option value="Semaine">Par semaine</option><option value="Jour">Par jour</option></select>
     </div></div>
-    <label><span>🎓 Ce que le candidat va apprendre</span><textarea id="bjpTrainingDetails" minlength="10" maxlength="3000" placeholder="Ex. Soins infirmiers, pratique en laboratoire, encadrement..."></textarea></label>
+    <label><span>🎓 Ce que le candidat va apprendre</span><textarea id="bjpTrainingDetails" minlength="30" maxlength="3000" placeholder="Ex. Soins infirmiers, pratique en laboratoire, encadrement..."></textarea></label>
    </div>
    <div class="bjp-type-wrap"><span class="bjp-field-title">Type de contrat</span>
     <div class="bjp-types" role="group" aria-label="Type de contrat">
@@ -3378,7 +3383,7 @@ function applyDRoute(route){
     </div>
     <select id="bjpContract" required hidden><option value="CDI" selected>CDI</option><option value="CDD">CDD</option><option value="Stage">Stage</option></select>
    </div>
-   <label id="bjpDescriptionWrap"><span>📝 Description du travail</span><textarea id="bjpDescription" maxlength="10000" minlength="10" required placeholder="Décrivez simplement le travail à effectuer..."></textarea></label>
+   <label id="bjpDescriptionWrap"><span>📝 Description du travail</span><textarea id="bjpDescription" maxlength="10000" minlength="30" required placeholder="Décrivez simplement le travail à effectuer..."></textarea></label>
    <div class="bjp-note">🛡️ Les offres d’emploi doivent préciser le salaire. Les offres de stage doivent annoncer clairement les frais à payer par le candidat et la formation proposée. Les conditions seront vérifiées avant publication.</div>
    <button class="bjp-submit" id="bjpSubmitBtn" type="submit">Publier mon offre</button>
    <div class="bjp-status" id="bjpStatus" role="status" aria-live="polite"></div>
