@@ -1605,9 +1605,9 @@ function bopeJobsNav(section){if(section==='Accueil')return;bopeJobsNotice(secti
 function openBopeJobSearch(mode=''){bjpSetLanguage(bjpLang());const page=document.getElementById('bopeJobSearchPage'),home=document.getElementById('bopeJobsPage');
  const stage=mode==='Stage';
  const title=document.getElementById('bjsPageTitle'),subtitle=document.getElementById('bjsPageSubtitle'),keyword=document.getElementById('bjsKeyword'),contract=document.getElementById('bjsContract');
- if(title)title.textContent=stage?'BOPE FORMATION':'Trouver un emploi';
- if(subtitle)subtitle.textContent=stage?'Découvre les stages pratiques proposés par les structures, avec frais et contenu de formation clairement indiqués.':'Découvre les opportunités professionnelles qui te correspondent.';
- if(keyword){keyword.value='';keyword.placeholder=stage?'Quel domaine de formation recherches-tu ?':'Quel emploi recherches-tu ?';}
+ if(title)title.textContent=stage?'BOPE FORMATION':bjpT('searchTitle');
+ if(subtitle)subtitle.textContent=stage?'Découvre les stages pratiques, avec frais et contenu de formation clairement indiqués.':bjpT('searchSubtitle');
+ if(keyword){keyword.value='';keyword.placeholder=stage?'Quel domaine de formation recherches-tu ?':bjpT('searchPlaceholder');}
  if(contract)contract.value=stage?'Stage':'';
  if(page)page.style.display='block';if(home)home.style.display='none';window.scrollTo(0,0);bopeJobSearchApply();
 }
@@ -1706,9 +1706,9 @@ function bjpToggleStageFields(isStage){
  if(details)details.required=isStage;
  if(descriptionWrap)descriptionWrap.style.display=isStage?'none':'block';
  if(description)description.required=!isStage;
- if(titleLabel)titleLabel.textContent=isStage?'🎓 Domaine du stage':'💼 Poste recherché';
+ if(titleLabel)titleLabel.textContent=bjpT(isStage?'stageTitle':'title');
  const intro=document.querySelector('#bopeJobPublishPage .bjp-intro');
- if(intro)intro.textContent=isStage?'Présentez simplement le stage proposé.':'Complétez les informations pour publier votre offre.';
+ if(intro)intro.textContent=bjpT(isStage?'stageIntro':'intro');
 }
 function bjpParseSalary(raw){
  const value=String(raw||'').trim().toUpperCase();
