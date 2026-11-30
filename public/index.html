@@ -3448,7 +3448,7 @@ function applyDRoute(route){
   if(!await bcInit())throw new Error('Connexion BOPE indisponible.');
   const {data,error}=await bcClient.auth.getSession();if(error)throw error;
   if(!data||!data.session||!data.session.user)throw new Error('Tu dois être connecté pour publier une offre.');
-  const allowed=['employer_name','job_title','description','city','contract_type','compensation_type','compensation_min','compensation_max','currency','compensation_period','application_instructions','application_deadline'];
+  const allowed=['employer_name','job_title','description','city','contract_type','compensation_type','compensation_min','compensation_max','currency','compensation_period','stage_fee_amount','stage_fee_currency','stage_fee_period','training_details','application_instructions','application_deadline'];
   const row={};for(const key of allowed)row[key]=payload[key];
   row.employer_id=data.session.user.id;row.status='pending';
   return await bcClient.from('bope_jobs_offers').insert(row).select('id').single();
@@ -3456,7 +3456,7 @@ function applyDRoute(route){
  window.bcListPublishedJobOffers=async function(){
   if(!await bcInit())throw new Error('Connexion indisponible.');
   const {data,error}=await bcClient.from('bope_jobs_offers')
-   .select('id,employer_name,job_title,description,city,contract_type,compensation_type,compensation_min,currency,compensation_period,application_instructions,created_at')
+   .select('id,employer_name,job_title,description,city,contract_type,compensation_type,compensation_min,currency,compensation_period,stage_fee_amount,stage_fee_currency,stage_fee_period,training_details,application_instructions,created_at')
    .eq('status','published').order('created_at',{ascending:false}).limit(50);
   if(error)throw error;return data||[];
  };
