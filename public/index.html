@@ -1650,7 +1650,7 @@ function bjsRenderOffers(items){
   const title=document.createElement('h2');title.textContent=offer.job_title||'Poste';
   const meta=document.createElement('div');meta.className='bjs-meta';meta.textContent='📍 '+(offer.city||'')+' · '+(offer.contract_type||'');
   const salary=document.createElement('div');salary.className='bjs-salary';salary.textContent=bjsSalaryLabel(offer);
-  const desc=document.createElement('p');desc.className='bjs-description';desc.textContent=(offer.description||'').slice(0,170)+(String(offer.description||'').length>170?'…':'');
+  const desc=document.createElement('p');desc.className='bjs-description';desc.textContent=(offer.contract_type==='Stage'?'':(offer.description||'').slice(0,170)+(String(offer.description||'').length>170?'…':''));
   let training=null;if(offer.contract_type==='Stage'){training=document.createElement('p');training.className='bjs-description';training.textContent='Formation et encadrement : '+(offer.training_details||'Détails à confirmer auprès de la structure.');}
   const actions=document.createElement('div');actions.className='bjs-card-actions';
   const apply=document.createElement('button');apply.type='button';apply.textContent='Postuler';apply.addEventListener('click',()=>alert('Pour postuler : '+(offer.application_instructions||'Consulte les informations auprès de l’employeur.')));
@@ -1694,12 +1694,17 @@ function bjpChooseContract(button){
  bjpToggleStageFields(button.dataset.contract==='Stage');
 }
 function bjpToggleStageFields(isStage){
- const salaryWrap=document.getElementById('bjpSalaryWrap'),salary=document.getElementById('bjpSalary'),stageFields=document.getElementById('bjpStageFields'),fee=document.getElementById('bjpStageFee'),details=document.getElementById('bjpTrainingDetails');
+ const salaryWrap=document.getElementById('bjpSalaryWrap'),salary=document.getElementById('bjpSalary'),stageFields=document.getElementById('bjpStageFields'),fee=document.getElementById('bjpStageFee'),details=document.getElementById('bjpTrainingDetails'),descriptionWrap=document.getElementById('bjpDescriptionWrap'),description=document.getElementById('bjpDescription'),titleLabel=document.getElementById('bjpTitleLabel');
  if(salaryWrap)salaryWrap.style.display=isStage?'none':'block';
  if(salary)salary.required=!isStage;
  if(stageFields)stageFields.style.display=isStage?'block':'none';
  if(fee)fee.required=isStage;
  if(details)details.required=isStage;
+ if(descriptionWrap)descriptionWrap.style.display=isStage?'none':'block';
+ if(description)description.required=!isStage;
+ if(titleLabel)titleLabel.textContent=isStage?'🎓 Domaine du stage':'💼 Poste recherché';
+ const intro=document.querySelector('#bopeJobPublishPage .bjp-intro');
+ if(intro)intro.textContent=isStage?'Présentez simplement le stage proposé.':'Complétez les informations pour publier votre offre.';
 }
 function bjpParseSalary(raw){
  const value=String(raw||'').trim().toUpperCase();
@@ -1726,11 +1731,11 @@ async function bopeJobPublishSubmit(event){
   const fee=Number(document.getElementById('bjpStageFee').value);
   const details=document.getElementById('bjpTrainingDetails').value.trim();
   if(!(fee>0)){bjpSetStatus('Indique les frais de stage que le candidat devra payer.',true);return;}
-  if(details.length<30){bjpSetStatus('Décris la formation et l’encadrement proposés (au moins 30 caractères).',true);return;}
+  if(details.length<10){bjpSetStatus('Précise simplement ce que le candidat va apprendre.',true);return;}
   payload={
    employer_name:document.getElementById('bjpEmployer').value.trim(),
    job_title:document.getElementById('bjpTitle').value.trim(),
-   description:document.getElementById('bjpDescription').value.trim(),
+   description:details,
    city:document.getElementById('bjpCity').value.trim(),
    contract_type:'Stage',
    compensation_type:null,compensation_min:null,compensation_max:null,currency:null,compensation_period:null,
@@ -3354,7 +3359,7 @@ function applyDRoute(route){
   <p class="bjp-intro">Complétez les informations pour publier votre offre.</p>
   <form class="bjp-form" id="bjpOfferForm" onsubmit="bopeJobPublishSubmit(event)">
    <label><span>💼 Nom de l'entreprise</span><input id="bjpEmployer" maxlength="160" required placeholder="Ex. Boutique Mode Kin"></label>
-   <label><span>💼 Poste recherché</span><input id="bjpTitle" maxlength="180" required placeholder="Ex. Vendeuse"></label>
+   <label><span id="bjpTitleLabel">💼 Poste recherché</span><input id="bjpTitle" maxlength="180" required placeholder="Ex. Vendeuse"></label>
    <label><span>📍 Ville</span><input id="bjpCity" maxlength="120" required value="Kinshasa" placeholder="Ex. Kinshasa"></label>
    <label id="bjpSalaryWrap"><span>💵 Salaire proposé</span><input id="bjpSalary" required inputmode="text" placeholder="Ex. 300 USD par mois"><small class="bjp-help">Indiquez la rémunération réelle proposée.</small></label>
    <div id="bjpStageFields" style="display:none;border:1px solid #f0a23b;border-radius:12px;padding:12px;background:#fff8ed">
@@ -3363,7 +3368,7 @@ function applyDRoute(route){
      <select id="bjpStageCurrency" aria-label="Devise des frais"><option>USD</option><option>CDF</option><option>EUR</option></select>
      <select id="bjpStagePeriod" aria-label="Fréquence des frais"><option value="Forfait">Une seule fois</option><option value="Mois">Par mois</option><option value="Semaine">Par semaine</option><option value="Jour">Par jour</option></select>
     </div></div>
-    <label><span>🎓 Formation et encadrement inclus</span><textarea id="bjpTrainingDetails" minlength="30" maxlength="3000" placeholder="Expliquez les apprentissages, l’encadrement et les activités pratiques prévus (au moins 30 caractères)."></textarea></label>
+    <label><span>🎓 Ce que le candidat va apprendre</span><textarea id="bjpTrainingDetails" minlength="10" maxlength="3000" placeholder="Ex. Soins infirmiers, pratique en laboratoire, encadrement..."></textarea></label>
    </div>
    <div class="bjp-type-wrap"><span class="bjp-field-title">Type de contrat</span>
     <div class="bjp-types" role="group" aria-label="Type de contrat">
@@ -3373,7 +3378,7 @@ function applyDRoute(route){
     </div>
     <select id="bjpContract" required hidden><option value="CDI" selected>CDI</option><option value="CDD">CDD</option><option value="Stage">Stage</option></select>
    </div>
-   <label><span>📝 Description du poste</span><textarea id="bjpDescription" maxlength="10000" minlength="30" required placeholder="Décrivez les missions, responsabilités et le profil recherché..."></textarea></label>
+   <label id="bjpDescriptionWrap"><span>📝 Description du travail</span><textarea id="bjpDescription" maxlength="10000" minlength="10" required placeholder="Décrivez simplement le travail à effectuer..."></textarea></label>
    <div class="bjp-note">🛡️ Les offres d’emploi doivent préciser le salaire. Les offres de stage doivent annoncer clairement les frais à payer par le candidat et la formation proposée. Les conditions seront vérifiées avant publication.</div>
    <button class="bjp-submit" id="bjpSubmitBtn" type="submit">Publier mon offre</button>
    <div class="bjp-status" id="bjpStatus" role="status" aria-live="polite"></div>
