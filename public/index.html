@@ -5305,7 +5305,7 @@ window.bcNavigate=function(tab){
  window.openBopeJobsAuth=async function(){const page=byId('bopeCreatorsPage');page.classList.add('active','bjp-auth-modal');document.body.style.overflow='hidden';bcShowForm('login');bcMessage('Connecte-toi à ton compte BOPE SOCIALE pour poursuivre la publication.');await bcInit();};
  window.closeBopeJobsAuth=function(){const page=byId('bopeCreatorsPage');page.classList.remove('active','bjp-auth-modal');document.body.style.overflow='';};
  window.bjpResumeAfterAuth=async function(){if(!window.bjpPendingAuthResume)return;window.bjpPendingAuthResume=false;window.closeBopeJobsAuth();const form=byId('bjpOfferForm');if(form)await bopeJobPublishSubmit(new Event('submit',{cancelable:true}));};
- window.closeBopeCreators=function(){byId('bopeCreatorsPage').classList.remove('active');document.body.style.overflow='';};
+ window.closeBopeCreators=function(){const page=byId('bopeCreatorsPage');if(page.classList.contains('bjp-auth-modal'))window.bjpPendingAuthResume=false;page.classList.remove('active','bjp-auth-modal');document.body.style.overflow='';};
  function bcShowResetForm(){
   byId('bcAuthCard').style.display='block';byId('bcAccountCard').classList.remove('show');
   byId('bcSignupForm').style.display='none';byId('bcLoginForm').style.display='none';byId('bcResetPasswordForm').style.display='block';
