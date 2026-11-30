@@ -705,7 +705,7 @@
       <button class="bope-hub-btn voice" onclick="bopeFeatureNotice('BOPE VOICE')"><span class="hub-icon">🎙️</span><span class="hub-name">BOPE VOICE</span><small>ASSISTANT VOCAL</small></button>
       <button class="bope-hub-btn business" onclick="bopeFeatureNotice('BOPE BUSINESS')"><span class="hub-icon">📈</span><span class="hub-name">BOPE BUSINESS</span><small>OUTILS POUR COMMERÇANTS</small></button>
       <button class="bope-hub-btn sports" onclick="openBopeSports()"><span class="hub-icon">⚽</span><span class="hub-name">BOPE SPORTS</span><small>SCORES & ACTUALITÉS SPORTIVES</small></button>
-      <button class="bope-hub-btn jobs" onclick="openBopeJobs()"><span class="hub-icon">💼</span><span class="hub-name">BOPE JOBS</span><small>EMPLOIS & STAGES</small></button>
+      <button class="bope-hub-btn jobs" onclick="openBopeJobs()"><span class="hub-icon">💼</span><span class="hub-name">BOPE JOBS</span><small>EMPLOIS & FORMATIONS</small></button>
       <button class="bope-hub-btn music" onclick="openBopeMusic()"><span class="hub-icon">🎵</span><span class="hub-name">BOPE MUSIQUE</span><small>ÉCOUTE & DÉCOUVERTE</small></button>
     </div>
     <div class="bope-hub-note">Ces espaces sont présentés en avant-première. Leurs fonctionnalités seront activées progressivement.</div>
@@ -726,7 +726,7 @@
    </form>
    <div class="bj-options">
     <button type="button" class="bj-job" onclick="openBopeJobSearch()"><span class="bj-tile-icon">⌕</span><strong>Trouver un emploi</strong><small>Consulter les offres disponibles</small></button>
-    <button type="button" class="bj-stage" onclick="openBopeJobSearch('Stage')"><span class="bj-tile-icon">🎓</span><strong>Trouver un stage</strong><small>Frais annoncés à l’avance</small></button>
+    <button type="button" class="bj-stage" onclick="openBopeJobSearch('Stage')"><span class="bj-tile-icon">🎓</span><strong>BOPE FORMATION</strong><small>Stages et formations pratiques</small></button>
     <button type="button" class="bj-publish" onclick="openBopeJobPublish()"><span class="bj-tile-icon">📢</span><strong>Publier une offre</strong><small>Recrute rapidement</small></button>
     <button type="button" class="bj-skills" onclick="bopeJobsNotice('Proposer mes compétences')"><span class="bj-tile-icon">💼</span><strong>Proposer mes compétences</strong><small>Freelance & missions rémunérées</small></button>
    </div>
@@ -1592,9 +1592,9 @@ function openBopeJobSearch(mode=''){
  const page=document.getElementById('bopeJobSearchPage'),home=document.getElementById('bopeJobsPage');
  const stage=mode==='Stage';
  const title=document.getElementById('bjsPageTitle'),subtitle=document.getElementById('bjsPageSubtitle'),keyword=document.getElementById('bjsKeyword'),contract=document.getElementById('bjsContract');
- if(title)title.textContent=stage?'Trouver un stage':'Trouver un emploi';
- if(subtitle)subtitle.textContent=stage?'Consulte les stages et vérifie les frais ainsi que la formation proposée.':'Découvre les opportunités professionnelles qui te correspondent.';
- if(keyword){keyword.value='';keyword.placeholder=stage?'Quel domaine de stage recherches-tu ?':'Quel emploi recherches-tu ?';}
+ if(title)title.textContent=stage?'BOPE FORMATION':'Trouver un emploi';
+ if(subtitle)subtitle.textContent=stage?'Découvre les stages pratiques proposés par les structures, avec frais et contenu de formation clairement indiqués.':'Découvre les opportunités professionnelles qui te correspondent.';
+ if(keyword){keyword.value='';keyword.placeholder=stage?'Quel domaine de formation recherches-tu ?':'Quel emploi recherches-tu ?';}
  if(contract)contract.value=stage?'Stage':'';
  if(page)page.style.display='block';if(home)home.style.display='none';window.scrollTo(0,0);bopeJobSearchApply();
 }
