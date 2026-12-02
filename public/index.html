@@ -5804,12 +5804,12 @@ window.bcNavigate=function(tab){
    const {data,error}=await bcClient.from('bope_jobs_applications').select('id,offer_id,employer_id,status,created_at').eq('candidate_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(200);
    if(error){empty('Impossible de charger tes candidatures : '+error.message);return;}if(!data?.length){empty('Tu n’as pas encore envoyé de candidature.');return;}
    const ids=[...new Set(data.map(a=>a.offer_id))];const {data:offers}=await bcClient.from('bope_jobs_offers').select('id,job_title,employer_name,city').in('id',ids);const map={};(offers||[]).forEach(o=>map[o.id]=o);
-   list.replaceChildren();data.forEach(a=>{const o=map[a.offer_id]||{};const c=card(o.job_title||'Offre', (o.employer_name||'Employeur')+' · '+(o.city||'')+' · '+({pending:'En attente',accepted:'Acceptée',rejected:'Refusée'}[a.status]||a.status));list.append(c);});
+   list.replaceChildren();data.forEach(a=>{const o=map[a.offer_id]||{};const c=card(o.job_title||'Offre', (o.employer_name||'Employeur')+' · '+(o.city||'')+' · '+({pending:'En attente',accepted:'Acceptée',rejected:'Refusée'}[a.status]||a.status));const contact=document.createElement('button');contact.type='button';contact.textContent='💬 Contacter l’employeur';contact.style.cssText='border:0;border-radius:8px;padding:9px 12px;background:#e8f1ff;color:#1859ad;font-weight:700';contact.onclick=()=>openChat(a.employer_id);c.append(contact);list.append(c);});
   }else{
-   const {data,error}=await bcClient.from('bope_jobs_applications').select('candidate_id,full_name,offer_id,created_at').eq('employer_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(100);
-   if(error){empty('Impossible de charger les contacts : '+error.message);return;}const unique=[...new Map((data||[]).map(a=>[a.candidate_id,a])).values()];
-   if(!unique.length){empty('Les échanges avec les candidats apparaîtront ici après réception des candidatures.');return;}
-   list.replaceChildren();unique.forEach(a=>{const c=card(a.full_name||'Candidat','Contact lié à une candidature BOPE JOBS.');const b=document.createElement('button');b.textContent='Ouvrir la conversation';b.style.cssText='border:0;border-radius:8px;padding:9px 12px;background:#2169d2;color:#fff;font-weight:700';b.onclick=()=>openChat(a.candidate_id);c.append(b);list.append(c);});
+   const {data,error}=await bcClient.from('bope_jobs_applications').select('candidate_id,employer_id,full_name,offer_id,created_at').or('candidate_id.eq.'+bcCurrentUser.id+',employer_id.eq.'+bcCurrentUser.id).order('created_at',{ascending:false}).limit(150);
+   if(error){empty('Impossible de charger les contacts : '+error.message);return;}const contacts=new Map();(data||[]).forEach(a=>{const otherId=a.candidate_id===bcCurrentUser.id?a.employer_id:a.candidate_id;if(otherId&&!contacts.has(otherId))contacts.set(otherId,{id:otherId,name:a.candidate_id===bcCurrentUser.id?'Employeur':a.full_name||'Candidat'});});
+   if(!contacts.size){empty('Les échanges apparaîtront ici après une candidature reçue ou envoyée.');return;}
+   list.replaceChildren();[...contacts.values()].forEach(person=>{const c=card(person.name,'Contact lié à une candidature BOPE JOBS.');const b=document.createElement('button');b.textContent='Ouvrir la conversation';b.style.cssText='border:0;border-radius:8px;padding:9px 12px;background:#2169d2;color:#fff;font-weight:700';b.onclick=()=>openChat(person.id);c.append(b);list.append(c);});
   }
  };
 
