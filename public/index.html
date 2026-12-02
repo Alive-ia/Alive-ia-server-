@@ -742,6 +742,7 @@
    </div>
    <section class="bj-important">
     <h2>Important</h2>
+    <button type="button" onclick="bjOpenEmployerSpace()"><span class="bj-row-icon bj-company">🏢</span><span><strong>Espace employeur</strong><small>Gérer tes offres et les candidatures</small></span><b>›</b></button>
     <button type="button" onclick="bopeJobsNotice('Mon profil professionnel')"><span class="bj-row-icon bj-cv">▤</span><span><strong>Mon profil professionnel</strong><small>Présente ton parcours et tes compétences</small></span><b>›</b></button>
     <button type="button" onclick="bopeJobsNotice('Notifications')"><span class="bj-row-icon bj-notif">♟</span><span><strong>Notifications</strong><small>Retrouve les nouveautés de BOPE JOBS</small></span><b>›</b></button>
     <button type="button" onclick="bopeJobsNotice('Opportunités récentes')"><span class="bj-row-icon bj-urgent">ϟ</span><span><strong>Opportunités récentes</strong><small>Découvre les offres nouvellement publiées</small></span><b>›</b></button>
@@ -1780,7 +1781,7 @@ function bjsRenderOffers(items){
   const desc=document.createElement('p');desc.className='bjs-description';desc.textContent=(offer.contract_type==='Stage'?'':(offer.description||'').slice(0,170)+(String(offer.description||'').length>170?'…':''));
   let training=null;if(offer.contract_type==='Stage'){training=document.createElement('p');training.className='bjs-description';training.textContent='Formation et encadrement : '+(offer.training_details||'Détails à confirmer auprès de la structure.');}
   const actions=document.createElement('div');actions.className='bjs-card-actions';
-  const apply=document.createElement('button');apply.type='button';apply.textContent='Postuler';apply.addEventListener('click',()=>alert('Pour postuler : '+(offer.application_instructions||'Consulte les informations auprès de l’employeur.')));
+  const apply=document.createElement('button');apply.type='button';apply.textContent='Postuler';apply.addEventListener('click',()=>window.bjOpenApplicationForm(offer));
   actions.append(apply);card.append(top,title,meta,salary,desc);if(training)card.append(training);card.append(actions);box.append(card);
  });
 }
@@ -5743,6 +5744,75 @@ window.bcNavigate=function(tab){
   update();
  })();
  window.bcSignOut=async function(){if(!bcClient)return;if(bcFeedPollTimer){clearInterval(bcFeedPollTimer);bcFeedPollTimer=null;}bcSetNewPostsBadge(0);const id=bcCurrentUser&&bcCurrentUser.id;if(id)bcWriteSavedAccounts(bcReadSavedAccounts().filter(x=>x.id!==id));const {error}=await bcClient.auth.signOut();if(error){byId('bcAccountMessage').textContent=error.message;return;}bcCurrentUser=null;bcShowAuth();bcShowForm('login');};
+
+ // BOPE JOBS — candidatures et espace employeur
+ window.bjCloseWorkflow=function(){const m=document.getElementById('bjWorkflowModal');if(m)m.style.display='none';};
+ window.bjOpenApplicationForm=async function(offer){
+  if(!bcClient||!bcCurrentUser){alert('Connecte-toi à BOPE SOCIAL pour postuler.');return;}
+  const modal=document.getElementById('bjWorkflowModal'),box=document.getElementById('bjWorkflowContent');
+  document.getElementById('bjWorkflowTitle').textContent='Postuler à une offre';
+  modal.style.display='block';box.textContent='Préparation du formulaire…';
+  let profile=null;try{const r=await bcClient.from('profiles').select('display_name').eq('id',bcCurrentUser.id).maybeSingle();profile=r.data;}catch(e){}
+  box.innerHTML='';
+  const heading=document.createElement('h2');heading.textContent=offer.job_title||'Candidature';heading.style.cssText='font-size:20px;margin:2px 0 6px;color:#173a70';
+  const sub=document.createElement('p');sub.textContent=(offer.employer_name||'Employeur')+' · '+(offer.city||'');sub.style.cssText='color:#66758b;font-size:13px;margin:0 0 18px';
+  const form=document.createElement('form');form.style.cssText='display:grid;gap:12px;background:#fff;padding:16px;border:1px solid #e3eaf4;border-radius:15px';
+  const fields=[['Nom complet','full_name',profile?.display_name||bcCurrentUser.user_metadata?.display_name||bcCurrentUser.user_metadata?.full_name||'',true],['Numéro de téléphone','phone','',true],['Adresse e-mail','email',bcCurrentUser.email||'',false],['Ville de résidence','city','',true]];
+  const inputs={};
+  fields.forEach(([label,name,value,required])=>{const wrap=document.createElement('label');wrap.style.cssText='display:grid;gap:6px;font-size:12px;font-weight:700;color:#344968';wrap.append(document.createTextNode(label+(required?' *':'')));const input=document.createElement('input');input.name=name;input.type=name==='email'?'email':'text';input.value=value;input.required=required;input.maxLength=name==='full_name'?150:name==='phone'?40:name==='email'?254:120;input.placeholder=label;input.autocomplete=name==='phone'?'tel':name==='email'?'email':'name';input.style.cssText='width:100%;box-sizing:border-box;padding:12px;border:1px solid #d9e2ef;border-radius:10px;font-size:14px;color:#172b4d;background:#fff';wrap.append(input);form.append(wrap);inputs[name]=input;});
+  const note=document.createElement('small');note.textContent='Tes informations seront transmises uniquement à l’employeur de cette offre.';note.style.cssText='color:#66758b;line-height:1.45';
+  const status=document.createElement('p');status.setAttribute('aria-live','polite');status.style.cssText='margin:0;font-size:13px;color:#b42318';
+  const send=document.createElement('button');send.type='submit';send.textContent='Envoyer ma candidature';send.style.cssText='border:0;border-radius:10px;padding:13px;background:#2169d2;color:#fff;font-weight:800;font-size:14px';
+  form.append(note,status,send);form.onsubmit=async e=>{e.preventDefault();if(!bcClient||!bcCurrentUser){status.textContent='Ta session a expiré. Reconnecte-toi.';return;}send.disabled=true;send.textContent='Envoi…';status.textContent='';
+   try{const {data,error}=await bcClient.functions.invoke('bope-jobs-apply',{body:{offer_id:offer.id,full_name:inputs.full_name.value.trim(),phone:inputs.phone.value.trim(),email:inputs.email.value.trim(),city:inputs.city.value.trim()}});
+    if(error){let msg=error.message||'Envoi impossible.';try{const ctx=error.context;if(ctx&&typeof ctx.json==='function'){const body=await ctx.json();msg=body.error||msg;}}catch(e){}throw new Error(msg);}
+    if(data?.success){box.replaceChildren();const ok=document.createElement('div');ok.style.cssText='padding:24px 18px;text-align:center;background:#fff;border-radius:15px;border:1px solid #dce9df';ok.innerHTML='<div style="font-size:38px">✅</div><h2 style="color:#168047">Candidature envoyée</h2><p style="color:#52647d;line-height:1.5">Ta candidature a bien été enregistrée. L’employeur sera informé.</p><button type="button" onclick="bjCloseWorkflow()" style="border:0;border-radius:10px;padding:12px 22px;background:#2169d2;color:#fff;font-weight:700">Fermer</button>';box.append(ok);}
+    else throw new Error(data?.error||'La candidature n’a pas été confirmée.');
+   }catch(err){status.textContent=String(err.message||'Erreur.');send.disabled=false;send.textContent='Réessayer';}
+  };
+  box.append(heading,sub,form);inputs.full_name.focus();
+ };
+ window.bjOpenEmployerSpace=async function(tab='offers'){
+  if(!bcClient||!bcCurrentUser){alert('Connecte-toi à BOPE SOCIAL pour accéder à cet espace.');return;}
+  const modal=document.getElementById('bjWorkflowModal');modal.style.display='block';
+  await bjRenderEmployerSpace(tab);
+ };
+ window.bjRenderEmployerSpace=async function(tab='offers'){
+  const box=document.getElementById('bjWorkflowContent');document.getElementById('bjWorkflowTitle').textContent='Espace BOPE JOBS';
+  box.replaceChildren();
+  const tabs=[['offers','Mes offres'],['received','Candidatures reçues'],['mine','Mes candidatures'],['messages','Messages']];
+  const nav=document.createElement('div');nav.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:16px';
+  tabs.forEach(([key,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:10px 7px;border:1px solid '+(tab===key?'#2169d2':'#dce4ef')+';border-radius:10px;background:'+(tab===key?'#e8f1ff':'#fff')+';color:'+(tab===key?'#1859ad':'#53657d')+';font-size:12px;font-weight:800';b.onclick=()=>bjRenderEmployerSpace(key);nav.append(b);});
+  box.append(nav);
+  const list=document.createElement('div');list.style.cssText='display:grid;gap:11px';list.textContent='Chargement…';box.append(list);
+  const card=(title,detail)=>{const c=document.createElement('article');c.style.cssText='padding:14px;background:#fff;border:1px solid #e2e9f2;border-radius:13px';const h=document.createElement('strong');h.textContent=title;h.style.cssText='display:block;color:#173a70;font-size:15px';const p=document.createElement('p');p.textContent=detail;p.style.cssText='margin:7px 0;color:#64748b;font-size:12px;line-height:1.5';c.append(h,p);return c;};
+  const empty=msg=>{list.replaceChildren();const e=card('Rien à afficher',msg);e.style.textAlign='center';list.append(e);};
+  const openChat=async userId=>{const {data:p,error}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').eq('id',userId).maybeSingle();if(error||!p){alert('Profil BOPE indisponible.');return;}bjCloseWorkflow();window.bcNavigate('messages');window.bcOpenConversation(p);};
+  if(tab==='offers'){
+   const {data,error}=await bcClient.from('bope_jobs_offers').select('id,job_title,city,contract_type,status,created_at').eq('employer_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(100);
+   if(error){empty('Impossible de charger tes offres : '+error.message);return;}if(!data?.length){empty('Tu n’as pas encore publié d’offre.');return;}
+   list.replaceChildren();data.forEach(o=>{const c=card(o.job_title||'Offre', (o.city||'')+' · '+(o.contract_type||'')+' · '+({pending:'En attente de validation',published:'Publiée',rejected:'Refusée'}[o.status]||o.status));list.append(c);});
+  }else if(tab==='received'){
+   const {data,error}=await bcClient.from('bope_jobs_applications').select('id,offer_id,candidate_id,full_name,phone,email,city,status,created_at').eq('employer_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(200);
+   if(error){empty('Impossible de charger les candidatures : '+error.message);return;}if(!data?.length){empty('Aucune candidature reçue pour le moment.');return;}
+   const ids=[...new Set(data.map(a=>a.offer_id))];const {data:offers}=await bcClient.from('bope_jobs_offers').select('id,job_title').in('id',ids);const titles={};(offers||[]).forEach(o=>titles[o.id]=o.job_title);
+   list.replaceChildren();data.forEach(a=>{const c=card(a.full_name||'Candidat',(titles[a.offer_id]||'Offre')+' · '+a.city+' · '+({pending:'En attente',accepted:'Acceptée',rejected:'Refusée'}[a.status]||a.status));const details=document.createElement('p');details.textContent='Téléphone : '+a.phone+(a.email?' · E-mail : '+a.email:'');details.style.cssText='font-size:12px;color:#53657d;overflow-wrap:anywhere';c.append(details);const actions=document.createElement('div');actions.style.cssText='display:flex;gap:7px;flex-wrap:wrap;margin-top:9px';
+    const msg=document.createElement('button');msg.textContent='💬 Écrire';msg.style.cssText='border:0;border-radius:8px;padding:9px 12px;background:#e8f1ff;color:#1859ad;font-weight:700';msg.onclick=()=>openChat(a.candidate_id);actions.append(msg);
+    if(a.status==='pending'){[['Accepter','accepted'],['Refuser','rejected']].forEach(([label,value])=>{const b=document.createElement('button');b.textContent=label;b.style.cssText='border:0;border-radius:8px;padding:9px 12px;background:'+(value==='accepted'?'#e7f6ec':'#fff0f0')+';color:'+(value==='accepted'?'#16733b':'#b42318')+';font-weight:700';b.onclick=async()=>{b.disabled=true;b.textContent='…';const {error:updateError}=await bcClient.from('bope_jobs_applications').update({status:value}).eq('id',a.id).eq('employer_id',bcCurrentUser.id).eq('status','pending');if(updateError){alert('Décision impossible : '+updateError.message);b.disabled=false;b.textContent=label;}else await bjRenderEmployerSpace('received');};actions.append(b);});}
+    c.append(actions);list.append(c);});
+  }else if(tab==='mine'){
+   const {data,error}=await bcClient.from('bope_jobs_applications').select('id,offer_id,employer_id,status,created_at').eq('candidate_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(200);
+   if(error){empty('Impossible de charger tes candidatures : '+error.message);return;}if(!data?.length){empty('Tu n’as pas encore envoyé de candidature.');return;}
+   const ids=[...new Set(data.map(a=>a.offer_id))];const {data:offers}=await bcClient.from('bope_jobs_offers').select('id,job_title,employer_name,city').in('id',ids);const map={};(offers||[]).forEach(o=>map[o.id]=o);
+   list.replaceChildren();data.forEach(a=>{const o=map[a.offer_id]||{};const c=card(o.job_title||'Offre', (o.employer_name||'Employeur')+' · '+(o.city||'')+' · '+({pending:'En attente',accepted:'Acceptée',rejected:'Refusée'}[a.status]||a.status));list.append(c);});
+  }else{
+   const {data,error}=await bcClient.from('bope_jobs_applications').select('candidate_id,full_name,offer_id,created_at').eq('employer_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(100);
+   if(error){empty('Impossible de charger les contacts : '+error.message);return;}const unique=[...new Map((data||[]).map(a=>[a.candidate_id,a])).values()];
+   if(!unique.length){empty('Les échanges avec les candidats apparaîtront ici après réception des candidatures.');return;}
+   list.replaceChildren();unique.forEach(a=>{const c=card(a.full_name||'Candidat','Contact lié à une candidature BOPE JOBS.');const b=document.createElement('button');b.textContent='Ouvrir la conversation';b.style.cssText='border:0;border-radius:8px;padding:9px 12px;background:#2169d2;color:#fff;font-weight:700';b.onclick=()=>openChat(a.candidate_id);c.append(b);list.append(c);});
+  }
+ };
+
  // Ouvre automatiquement BOPE CRÉATEURS lorsqu'une publication est appelée par son lien direct.
  // bcLoadPosts() détecte ensuite l'identifiant dans l'URL et charge uniquement cette publication.
  if(/^\/publication\/[0-9a-f-]{36}\/?$/i.test(window.location.pathname)){
@@ -6727,7 +6797,15 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bopeSportsPage .bs-competition-explorer{display:none;padding:4px 0 8px}
 #bopeSportsPage .bs-competition-explorer.is-open{display:block}
 #bopeSportsPage .bs-date-strip{margin-top:5px}
-</style></body><style id="bope-sports-competition-design">
+</style> 
+<div id="bjWorkflowModal" role="dialog" aria-modal="true" aria-labelledby="bjWorkflowTitle" style="display:none;position:fixed;inset:0;z-index:10030;background:#f3f6fb;overflow-y:auto;font-family:Arial,sans-serif;color:#172b4d">
+ <header style="position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(110deg,#173f78,#286bd0);color:#fff">
+  <button type="button" onclick="bjCloseWorkflow()" aria-label="Fermer" style="border:0;border-radius:50%;width:36px;height:36px;background:#ffffff25;color:#fff;font-size:24px">‹</button>
+  <strong id="bjWorkflowTitle" style="font-size:18px">BOPE JOBS</strong>
+ </header>
+ <main id="bjWorkflowContent" style="max-width:620px;margin:auto;padding:18px 15px 35px"></main>
+</div>
+</body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
 #bopeSportsPage .bs-wrap{background:radial-gradient(ellipse at 50% -12%,#145b32 0%,#0a2e1a 48%,#061d11 100%);padding-top:12px}
 #bopeSportsPage .bs-header{position:sticky;top:0;z-index:10;margin:0 -14px 13px;padding:10px 14px;background:rgba(7,35,19,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,200,83,.22)}
