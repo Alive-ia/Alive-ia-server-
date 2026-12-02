@@ -749,6 +749,20 @@
     <button type="button" onclick="bopeJobsNotice('Aide et contact')"><span class="bj-row-icon bj-help">?</span><span><strong>Aide et contact</strong><small>Besoin d’assistance ?</small></span><b>›</b></button>
    </section>
    <p class="bj-fairness">🤝 Toute offre publiée sur BOPE JOBS doit préciser une rémunération ou une indemnité. Aucune mission bénévole non rémunérée.</p>
+   <div id="bjAdminEntry" class="bj-admin-entry" hidden>
+    <div><span>🔐 ESPACE SÉCURISÉ</span><strong>Administration BOPE JOBS</strong><small id="bjAdminEntryCount">Gérer les offres soumises.</small></div>
+    <button type="button" onclick="bjOpenAdminPanel()">Ouvrir</button>
+   </div>
+   <section id="bjAdminPanel" class="bj-admin-panel" hidden aria-label="Administration BOPE JOBS">
+    <div class="bj-admin-head"><div><span>MODÉRATION</span><h2>Administration BOPE JOBS</h2></div><button type="button" onclick="bjCloseAdminPanel()" aria-label="Fermer">✕</button></div>
+    <div class="bj-admin-tabs" role="tablist" aria-label="Catégories des offres">
+     <button type="button" class="active" data-status="pending" onclick="bjLoadAdminOffers('pending')">En attente</button>
+     <button type="button" data-status="published" onclick="bjLoadAdminOffers('published')">Publiées</button>
+     <button type="button" data-status="rejected" onclick="bjLoadAdminOffers('rejected')">Refusées</button>
+    </div>
+    <p id="bjAdminStatus" aria-live="polite">Chargement des offres...</p>
+    <div id="bjAdminOffersList" class="bj-admin-offers"></div>
+   </section>
   </main>
   <nav class="bj-nav" aria-label="Navigation BOPE JOBS">
    <button class="active" type="button" onclick="bopeJobsNav('Accueil')"><span>⌂</span>Accueil</button>
@@ -999,6 +1013,29 @@
  #bopeJobSearchPage .bjs-card-actions button:hover{filter:brightness(1.06)}
 }
 
+
+#bopeJobsPage .bj-admin-entry,#bopeJobsPage .bj-admin-panel{margin:18px 0;padding:15px;border:1px solid #d8e2f1;border-radius:15px;background:#fff;box-shadow:0 4px 14px #1c315018;color:#17213b}
+#bopeJobsPage .bj-admin-entry{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#bopeJobsPage .bj-admin-entry[hidden],#bopeJobsPage .bj-admin-panel[hidden]{display:none!important}
+#bopeJobsPage .bj-admin-entry span,#bopeJobsPage .bj-admin-head span{display:block;font-size:10px;font-weight:800;letter-spacing:.8px;color:#2865bd}
+#bopeJobsPage .bj-admin-entry strong{display:block;margin:4px 0;font-size:15px}
+#bopeJobsPage .bj-admin-entry small{display:block;color:#667085;font-size:12px}
+#bopeJobsPage .bj-admin-entry>button,#bopeJobsPage .bj-admin-head>button{border:0;border-radius:10px;padding:10px 13px;background:#2468c7;color:#fff;font-weight:700}
+#bopeJobsPage .bj-admin-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#bopeJobsPage .bj-admin-head h2{margin:4px 0 0;font-size:18px}
+#bopeJobsPage .bj-admin-tabs{display:flex;gap:7px;margin:14px 0;overflow-x:auto}
+#bopeJobsPage .bj-admin-tabs button{flex:1;min-width:0;padding:9px 7px;border:1px solid #d7e0ee;border-radius:9px;background:#f4f7fb;color:#30415e;font-size:12px;font-weight:700}
+#bopeJobsPage .bj-admin-tabs button.active{background:#2468c7;border-color:#2468c7;color:#fff}
+#bopeJobsPage #bjAdminStatus{font-size:13px;color:#526078}
+#bopeJobsPage .bj-admin-offer{margin:11px 0;padding:13px;border:1px solid #e2e8f0;border-radius:12px;background:#f9fbfe}
+#bopeJobsPage .bj-admin-offer h3{margin:0 0 5px;font-size:16px;color:#15284b}
+#bopeJobsPage .bj-admin-offer p{margin:6px 0;font-size:13px;line-height:1.45;color:#394963;white-space:pre-wrap;overflow-wrap:anywhere}
+#bopeJobsPage .bj-admin-offer small{display:block;margin:4px 0;color:#667085;font-size:11px}
+#bopeJobsPage .bj-admin-actions{display:flex;gap:8px;margin-top:11px}
+#bopeJobsPage .bj-admin-actions button{flex:1;padding:10px 8px;border:0;border-radius:9px;color:#fff;font-size:12px;font-weight:700}
+#bopeJobsPage .bj-admin-actions .approve{background:#16834a}
+#bopeJobsPage .bj-admin-actions .reject{background:#c63c42}
+@media(max-width:380px){#bopeJobsPage .bj-admin-tabs button{font-size:11px;padding:8px 4px}#bopeJobsPage .bj-admin-entry{align-items:flex-start}}
 </style>
 
 <section id="bopeSportsPage" aria-label="BOPE SPORTS"><div class="bs-wrap">
@@ -1675,6 +1712,7 @@ const bjpWords={"fr":{"welcome":"Bonjour, bienvenue !","desc":"Découvre les opp
 "fairness":"Matangazo yote yanayowekwa kwenye BOPE JOBS lazima yaonyeshe wazi malipo au posho. Hatukubali kazi za bure bila malipo."
 },"lua":{"welcome":"Moyo, moyo muakidila!","desc":"Sangisha misala ne malu a mudimu kumpala kudi wewe.","find":"Sangisha mudimu","finds":"Tala misala idi","formation":"Dilongesha dia mudimu","publish":"Tuma malu a mudimu","skills":"Lombola malu obe","important":"Dikambo dia mushinga","profile":"Profil wanyi wa mudimu","notifications":"Makonko","recent":"Malu mampa","companies":"Bantu ba kusangisha misala","help":"Buakidila ne kuakula","home":"Ku nzo","jobs":"Misala","messages":"Malu","search":"Sangisha","city":"Muji","contract":"Mutindu wa mudimu","available":"Misala idi","pubtitle":"Tuma malu a mudimu","intro":"Tudila malu pa kutuma mudimu obe.","employer":"💼 Dîna dia entreprise","title":"💼 Mudimu usangishibua","stageTitle":"🎓 Dilongesha dia stage","salary":"💵 Difuta dia mudimu","fees":"💳 Difuta dia stage didi muntu ulipila","learn":"🎓 Tshintu tshia kulongoka","description":"📝 Nsatshisha wa mudimu","note":"Misala idi ne bua kulombola difuta. Stage idi ne bua kulombola difuta ne dilongesha.","submit":"Tuma mudimu"}};function bjpLang(){try{return localStorage.getItem('bope_jobs_language')||'fr'}catch(e){return'fr'}}function bjpT(k){return (bjpWords[bjpLang()]||bjpWords.fr)[k]||bjpWords.fr[k]||k}function bjpSetLanguage(l){if(!bjpWords[l])l='fr';try{localStorage.setItem('bope_jobs_language',l)}catch(e){}document.querySelectorAll('.bope-jobs-language').forEach(x=>x.value=l);const set=(q,k)=>{const e=document.querySelector(q);if(e)e.textContent=bjpT(k)};set('#bopeJobsPage .bj-intro h1','welcome');set('#bopeJobsPage .bj-intro p','desc');const homeSearch=document.querySelector('#bopeJobsPage .bj-search input');if(homeSearch)homeSearch.placeholder=bjpT('searchPlaceholder');set('#bopeJobsPage .bj-publish small','publishSmall');set('#bopeJobsPage .bj-skills small','skillsSmall');const rowSmall=['profileSmall','notificationsSmall','recentSmall','companiesSmall','helpSmall'];document.querySelectorAll('#bopeJobsPage .bj-important>button').forEach((b,i)=>{const e=b.querySelector('small');if(e)e.textContent=bjpT(rowSmall[i])});set('#bopeJobsPage .bj-fairness','fairness');set('#bopeJobsPage .bj-options .bj-job strong','find');set('#bopeJobsPage .bj-options .bj-job small','finds');set('#bopeJobsPage .bj-options .bj-stage small','formation');set('#bopeJobsPage .bj-options .bj-publish strong','publish');set('#bopeJobsPage .bj-options .bj-skills strong','skills');set('#bopeJobsPage .bj-important h2','important');const rows=['profile','notifications','recent','companies','help'];document.querySelectorAll('#bopeJobsPage .bj-important>button').forEach((b,i)=>{const e=b.querySelector('strong');if(e)e.textContent=bjpT(rows[i])});const n=['home','jobs','publish','messages','navProfile'];document.querySelectorAll('#bopeJobsPage .bj-nav button,#bopeJobSearchPage .bjs-nav button').forEach((b,i)=>{const ic=b.querySelector('span');b.textContent='';if(ic)b.append(ic);b.append(document.createTextNode(bjpT(n[i]||'home')))});set('#bjsPageTitle','searchTitle');set('#bopeJobSearchPage .bjs-search button','search');set('#bopeJobSearchPage .bjs-results-head strong','available');const p=document.getElementById('bopeJobPublishPage');if(p){set('#bopeJobPublishPage h1','pubtitle');const intro=p.querySelector('.bjp-intro');if(intro)intro.textContent=bjpT(document.getElementById('bjpContract')?.value==='Stage'?'stageIntro':'intro');const lab=(id,k)=>{const e=document.getElementById(id),s=e?.closest('label')?.querySelector('span');if(s)s.textContent=bjpT(k)};lab('bjpEmployer','employer');lab('bjpTitle','title');lab('bjpSalary','salary');lab('bjpStageFee','fees');lab('bjpTrainingDetails','learn');lab('bjpDescription','description');const tl=document.getElementById('bjpTitleLabel');if(tl)tl.textContent=bjpT(document.getElementById('bjpContract')?.value==='Stage'?'stageTitle':'title');set('#bopeJobPublishPage .bjp-note','note');const sb=document.getElementById('bjpSubmitBtn');if(sb&&!sb.disabled)sb.textContent=bjpT('submit')}}document.addEventListener('change',e=>{if(e.target?.classList.contains('bope-jobs-language'))bjpSetLanguage(e.target.value)});document.addEventListener('DOMContentLoaded',()=>bjpSetLanguage(bjpLang()));
 function openBopeJobs(){bjpSetLanguage(bjpLang());const page=document.getElementById('bopeJobsPage');if(!page)return;page.style.display='block';
+ bjCheckJobsAdmin();
  ['welcome','chat'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
  const composer=document.querySelector('.box'),games=document.getElementById('gamesLaunch'),hub=document.querySelector('.bope-hub');
  if(composer)composer.style.display='none';if(games)games.style.display='none';if(hub)hub.style.display='none';
@@ -1859,6 +1897,109 @@ async function bopeJobPublishSubmit(event){
   const message=error&&error.message?error.message:String(error);
   if(message.includes('connecté')){window.bjpPendingAuthResume=true;bjpSetStatus('Connecte-toi à BOPE SOCIALE pour poursuivre. Ton formulaire est conservé.',true);window.openBopeJobsAuth();}else{bjpSetStatus('Impossible de soumettre cette offre : '+message,true);}
  }finally{button.disabled=false;button.textContent='Publier mon offre';}
+}
+
+
+let bjAdminClient=null;
+let bjAdminCurrentStatus='pending';
+let bjAdminCheckRunning=false;
+async function bjGetAdminClient(){
+ if(bjAdminClient)return bjAdminClient;
+ if(!window.supabase||!window.supabase.createClient)throw new Error('Le module de connexion BOPE n’est pas chargé.');
+ const response=await fetch('/api/supabase-config',{cache:'no-store'});
+ const config=await response.json();
+ if(!response.ok||!config.url||!config.publishableKey)throw new Error(config.error||'Configuration BOPE indisponible.');
+ bjAdminClient=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ return bjAdminClient;
+}
+async function bjCallAdmin(action,payload={}){
+ const client=await bjGetAdminClient();
+ const {data,error}=await client.functions.invoke('bope-jobs-admin',{body:{action,...payload}});
+ if(error)throw new Error(data?.error||error.message||'Service administration indisponible.');
+ if(data?.error)throw new Error(data.error);
+ return data;
+}
+function bjAdminEscape(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+async function bjCheckJobsAdmin(){
+ if(bjAdminCheckRunning)return;
+ const entry=document.getElementById('bjAdminEntry');
+ if(!entry)return;
+ bjAdminCheckRunning=true;
+ try{
+  const data=await bjCallAdmin('list',{status:'pending'});
+  entry.hidden=false;
+  const count=document.getElementById('bjAdminEntryCount');
+  if(count)count.textContent=(data.offers?.length||0)+' offre(s) en attente de vérification.';
+ }catch(error){
+  entry.hidden=true;
+ }finally{bjAdminCheckRunning=false;}
+}
+async function bjOpenAdminPanel(){
+ const panel=document.getElementById('bjAdminPanel');
+ if(!panel)return;
+ panel.hidden=false;
+ await bjLoadAdminOffers('pending');
+}
+function bjCloseAdminPanel(){
+ const panel=document.getElementById('bjAdminPanel');
+ if(panel)panel.hidden=true;
+}
+function bjAdminMoney(offer){
+ if(offer.contract_type==='Stage'){
+  if(offer.stage_fee_amount==null)return 'Frais de stage non renseignés';
+  return 'Frais à payer par le candidat : '+bjAdminEscape(offer.stage_fee_amount)+' '+bjAdminEscape(offer.stage_fee_currency||'')+' '+bjAdminEscape(offer.stage_fee_period||'');
+ }
+ if(offer.compensation_min==null&&offer.compensation_max==null)return 'Rémunération non renseignée';
+ const min=offer.compensation_min==null?'':offer.compensation_min;
+ const max=offer.compensation_max==null?'':offer.compensation_max;
+ const amount=min&&max&&min!==max?min+' – '+max:(min||max);
+ return 'Rémunération : '+bjAdminEscape(amount)+' '+bjAdminEscape(offer.currency||'')+' / '+bjAdminEscape(offer.compensation_period||'');
+}
+async function bjLoadAdminOffers(status='pending'){
+ bjAdminCurrentStatus=status;
+ const statusEl=document.getElementById('bjAdminStatus'),list=document.getElementById('bjAdminOffersList');
+ if(!statusEl||!list)return;
+ document.querySelectorAll('#bjAdminPanel .bj-admin-tabs button').forEach(button=>button.classList.toggle('active',button.dataset.status===status));
+ statusEl.textContent='Chargement des offres...';list.innerHTML='';
+ try{
+  const data=await bjCallAdmin('list',{status});
+  const offers=Array.isArray(data.offers)?data.offers:[];
+  statusEl.textContent=offers.length?offers.length+' offre(s) dans cette catégorie.':'Aucune offre dans cette catégorie.';
+  if(!offers.length){list.innerHTML='<p>Aucune offre à afficher.</p>';return;}
+  list.innerHTML=offers.map(offer=>{
+   const id=bjAdminEscape(offer.id);
+   const title=bjAdminEscape(offer.job_title||'Poste sans titre');
+   const employer=bjAdminEscape(offer.employer_name||'Employeur non précisé');
+   const city=bjAdminEscape(offer.city||'Ville non précisée');
+   const contract=bjAdminEscape(offer.contract_type||'Type non précisé');
+   const description=bjAdminEscape(offer.description||'');
+   const instructions=bjAdminEscape(offer.application_instructions||'');
+   const training=bjAdminEscape(offer.training_details||'');
+   const note=offer.moderation_note?'<p><strong>Note :</strong> '+bjAdminEscape(offer.moderation_note)+'</p>':'';
+   const date=offer.created_at?bjAdminEscape(new Date(offer.created_at).toLocaleString('fr-FR')):'Date inconnue';
+   const deadline=offer.application_deadline?'<small>Date limite : '+bjAdminEscape(offer.application_deadline)+'</small>':'';
+   const extra=offer.contract_type==='Stage'?(training?'<p><strong>Formation :</strong> '+training+'</p>':''):'';
+   const actions=status==='pending'?'<div class="bj-admin-actions"><button class="approve" type="button" onclick="bjModerateOffer(\''+id+'\',\'publish\')">✓ Approuver</button><button class="reject" type="button" onclick="bjModerateOffer(\''+id+'\',\'reject\')">✕ Refuser</button></div>':'';
+   return '<article class="bj-admin-offer"><h3>'+title+'</h3><small>'+employer+' · '+city+' · '+contract+'</small><small>Reçue le '+date+'</small><p>'+description+'</p><p><strong>'+bjAdminMoney(offer)+'</strong></p>'+extra+(instructions?'<p><strong>Candidature :</strong> '+instructions+'</p>':'')+deadline+note+actions+'</article>';
+  }).join('');
+ }catch(error){statusEl.textContent=error.message||'Impossible de charger les offres.';}
+}
+async function bjModerateOffer(offerId,decision){
+ let note='';
+ if(decision==='reject'){
+  note=prompt('Motif du refus (facultatif) :')||'';
+  if(!confirm('Confirmer le refus de cette offre ?'))return;
+ }else if(!confirm('Confirmer la publication de cette offre ? Elle deviendra visible sur BOPE JOBS.'))return;
+ const status=document.getElementById('bjAdminStatus');
+ if(status)status.textContent='Enregistrement de ta décision...';
+ try{
+  await bjCallAdmin('moderate',{offer_id:offerId,decision,note});
+  if(status)status.textContent=decision==='publish'?'✓ Offre approuvée et publiée.':'✓ Offre refusée.';
+  await bjLoadAdminOffers(bjAdminCurrentStatus);
+  await bjCheckJobsAdmin();
+ }catch(error){if(status)status.textContent=error.message||'La décision n’a pas pu être enregistrée.';}
 }
 
 function openBopeSports(){
