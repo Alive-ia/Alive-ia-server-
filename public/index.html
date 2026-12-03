@@ -3405,7 +3405,7 @@ function applyDRoute(route){
     <p class="bc-msg-subtitle">Tes discussions privées, simplement. 🇨🇩</p>
     <div id="bcConversationList"><p style="color:#667085;font-size:13px;padding:12px">Chargement des discussions…</p></div>
     <div id="bcConversationView" style="display:none">
-     <div class="bc-chat-head"><button type="button" class="bc-chat-back" onclick="bcCloseConversation()" aria-label="Retour aux discussions">←</button><img id="bcChatAvatar" src="" alt=""><div class="bc-chat-person"><strong id="bcChatName">Conversation</strong><small class="bc-chat-status">en ligne</small></div><div class="bc-chat-head-actions"><button type="button" id="bcVideoCallButton" aria-label="Appel vidéo" title="Appel vidéo">📹</button><button type="button" id="bcAudioCallButton" aria-label="Appel vocal" title="Appel vocal">📞</button><button type="button" id="bcChatMoreButton" class="bc-chat-more" aria-label="Plus d’options" title="Plus d’options">⋮</button></div></div>
+     <div class="bc-chat-head"><button type="button" class="bc-chat-back" onclick="bcHandleConversationBack()" aria-label="Retour précédent">←</button><button type="button" id="bcChatBackSocial" onclick="bcReturnToSocial()" aria-label="Retour à BOPE SOCIAL" style="display:none;flex:0 0 auto;border:1px solid #f1b8b8;border-radius:9px;background:#fff7f7;color:#7f1d1d;font-size:10px;font-weight:700;padding:6px 7px;white-space:nowrap">BOPE SOCIAL</button><img id="bcChatAvatar" src="" alt=""><div class="bc-chat-person"><strong id="bcChatName">Conversation</strong><small class="bc-chat-status">en ligne</small></div><div class="bc-chat-head-actions"><button type="button" id="bcVideoCallButton" aria-label="Appel vidéo" title="Appel vidéo">📹</button><button type="button" id="bcAudioCallButton" aria-label="Appel vocal" title="Appel vocal">📞</button><button type="button" id="bcChatMoreButton" class="bc-chat-more" aria-label="Plus d’options" title="Plus d’options">⋮</button></div></div>
      <div id="bcChatMessages" aria-live="polite"></div>
      <div id="bcMessageSelectionBar"><strong id="bcMessageSelectionCount" style="font-size:12px;color:#7f1d1d;margin-right:auto">0 sélectionné</strong><button type="button" data-bulk-action="hide">🗑️ Supprimer</button><button type="button" data-bulk-action="save">⭐ Enregistrer</button><button type="button" data-bulk-action="pin">📌 Épingler</button><button type="button" data-bulk-action="forward">➡️ Transférer</button><button type="button" data-bulk-action="cancel">✕ Annuler</button></div>
      <div id="bcMessageActionShade"></div>
@@ -4806,6 +4806,7 @@ function applyDRoute(route){
   if(error){byId('bcNotificationsList').textContent='Impossible de mettre à jour : '+error.message;return;}await window.bcLoadNotifications();
  };
  let bcActiveChat=null;
+ let bcJobsReturnContext=null;
  let bcChatRefreshTimer=null;
  let bcChatReadTimer=null;
  window.bcLoadConversations=async function(){
@@ -4858,6 +4859,9 @@ function applyDRoute(route){
   bcChatRefreshTimer=setInterval(()=>{if(document.visibilityState==='visible'&&bcActiveChat)window.bcLoadChatMessages();},5000);
  };
  window.bcCloseConversation=function(){if(bcChatRefreshTimer){clearInterval(bcChatRefreshTimer);bcChatRefreshTimer=null;}if(bcChatReadTimer){clearTimeout(bcChatReadTimer);bcChatReadTimer=null;}bcActiveChat=null;byId('bopeCreatorsPage').classList.remove('bc-conversation-open');byId('bcMessagesPanel').classList.remove('bc-chat-fullscreen');document.documentElement.style.overflow='';const contextBox=byId('bcStoryReplyContext');if(contextBox){contextBox.replaceChildren();contextBox.style.display='none';}byId('bcConversationView').style.display='none';};
+ window.bcHandleConversationBack=function(){if(bcJobsReturnContext){window.bcReturnToJobs();return;}window.bcCloseConversation();};
+ window.bcReturnToJobs=function(){const context=bcJobsReturnContext;if(!context)return;bcJobsReturnContext=null;window.bcCloseConversation();const modal=byId('bjWorkflowModal');if(modal)modal.style.display=context.modalDisplay||'block';document.body.style.overflow='hidden';};
+ window.bcReturnToSocial=function(){bcJobsReturnContext=null;window.bcCloseConversation();window.bcNavigate('home');};
  let bcSelectedMessage=null;
  let bcSelectionMode=false;
  let bcSelectedMessageIds=new Set();
@@ -5856,7 +5860,7 @@ window.bcNavigate=function(tab){
   const list=document.createElement('div');list.style.cssText='display:grid;gap:11px';list.textContent='Chargement…';box.append(list);
   const card=(title,detail)=>{const c=document.createElement('article');c.style.cssText='padding:14px;background:#fff;border:1px solid #e2e9f2;border-radius:13px';const h=document.createElement('strong');h.textContent=title;h.style.cssText='display:block;color:#173a70;font-size:15px';const p=document.createElement('p');p.textContent=detail;p.style.cssText='margin:7px 0;color:#64748b;font-size:12px;line-height:1.5';c.append(h,p);return c;};
   const empty=msg=>{list.replaceChildren();const e=card('Rien à afficher',msg);e.style.textAlign='center';list.append(e);};
-  const openChat=async userId=>{const {data:p,error}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').eq('id',userId).maybeSingle();if(error||!p){alert('Profil BOPE indisponible.');return;}bjCloseWorkflow();const socialPage=byId('bopeCreatorsPage');socialPage.classList.remove('bjp-auth-modal');socialPage.classList.add('active');document.body.style.overflow='hidden';window.bcNavigate('messages');await window.bcOpenConversation(p);};
+  const openChat=async userId=>{const {data:p,error}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').eq('id',userId).maybeSingle();if(error||!p){alert('Profil BOPE indisponible.');return;}const jobsModal=byId('bjWorkflowModal');bcJobsReturnContext={modalDisplay:jobsModal?.style.display||'block'};bjCloseWorkflow();const socialPage=byId('bopeCreatorsPage');socialPage.classList.remove('bjp-auth-modal');socialPage.classList.add('active');document.body.style.overflow='hidden';window.bcNavigate('messages');await window.bcOpenConversation(p);const socialBack=byId('bcChatBackSocial');if(socialBack)socialBack.style.display='inline-flex';};
   if(tab==='offers'){
    const {data,error}=await bcClient.from('bope_jobs_offers').select('id,job_title,city,contract_type,status,created_at').eq('employer_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(100);
    if(error){empty('Impossible de charger tes offres : '+error.message);return;}if(!data?.length){empty('Tu n’as pas encore publié d’offre.');return;}
