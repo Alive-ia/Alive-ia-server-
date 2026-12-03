@@ -756,13 +756,29 @@
    </div>
    <section id="bjAdminPanel" class="bj-admin-panel" hidden aria-label="Administration BOPE JOBS">
     <div class="bj-admin-head"><div><span>MODÉRATION</span><h2>Administration BOPE JOBS</h2></div><button type="button" onclick="bjCloseAdminPanel()" aria-label="Fermer">✕</button></div>
-    <div class="bj-admin-tabs" role="tablist" aria-label="Catégories des offres">
-     <button type="button" class="active" data-status="pending" onclick="bjLoadAdminOffers('pending')">En attente</button>
-     <button type="button" data-status="published" onclick="bjLoadAdminOffers('published')">Publiées</button>
-     <button type="button" data-status="rejected" onclick="bjLoadAdminOffers('rejected')">Refusées</button>
+    <div class="bj-admin-tabs" role="tablist" aria-label="Sections de l'administration">
+     <button type="button" class="active" data-admin-section="offers" onclick="bjShowAdminSection('offers')">Offres</button>
+     <button type="button" data-admin-section="applications" onclick="bjShowAdminSection('applications')">Candidatures</button>
     </div>
-    <p id="bjAdminStatus" aria-live="polite">Chargement des offres...</p>
-    <div id="bjAdminOffersList" class="bj-admin-offers"></div>
+    <div id="bjAdminOffersSection">
+     <div class="bj-admin-tabs" role="tablist" aria-label="Catégories des offres">
+      <button type="button" class="active" data-status="pending" onclick="bjLoadAdminOffers('pending')">En attente</button>
+      <button type="button" data-status="published" onclick="bjLoadAdminOffers('published')">Publiées</button>
+      <button type="button" data-status="rejected" onclick="bjLoadAdminOffers('rejected')">Refusées</button>
+     </div>
+     <p id="bjAdminStatus" aria-live="polite">Chargement des offres...</p>
+     <div id="bjAdminOffersList" class="bj-admin-offers"></div>
+    </div>
+    <div id="bjAdminApplicationsSection" hidden>
+     <div class="bj-admin-tabs" role="tablist" aria-label="Statut des candidatures">
+      <button type="button" class="active" data-app-status="all" onclick="bjLoadAdminApplications('all')">Toutes</button>
+      <button type="button" data-app-status="pending" onclick="bjLoadAdminApplications('pending')">En attente</button>
+      <button type="button" data-app-status="accepted" onclick="bjLoadAdminApplications('accepted')">Acceptées</button>
+      <button type="button" data-app-status="rejected" onclick="bjLoadAdminApplications('rejected')">Refusées</button>
+     </div>
+     <p id="bjAdminApplicationsStatus" aria-live="polite">Consulte les candidatures reçues.</p>
+     <div id="bjAdminApplicationsList" class="bj-admin-offers"></div>
+    </div>
    </section>
   </main>
   <nav class="bj-nav" aria-label="Navigation BOPE JOBS">
@@ -1941,7 +1957,45 @@ async function bjOpenAdminPanel(){
  const panel=document.getElementById('bjAdminPanel');
  if(!panel)return;
  panel.hidden=false;
+ bjShowAdminSection('offers');
  await bjLoadAdminOffers('pending');
+}
+function bjShowAdminSection(section='offers'){
+ const offers=document.getElementById('bjAdminOffersSection');
+ const applications=document.getElementById('bjAdminApplicationsSection');
+ if(offers)offers.hidden=section!=='offers';
+ if(applications)applications.hidden=section!=='applications';
+ document.querySelectorAll('#bjAdminPanel [data-admin-section]').forEach(button=>button.classList.toggle('active',button.dataset.adminSection===section));
+ if(section==='applications')bjLoadAdminApplications('all');
+}
+async function bjLoadAdminApplications(status='all'){
+ const statusEl=document.getElementById('bjAdminApplicationsStatus');
+ const list=document.getElementById('bjAdminApplicationsList');
+ if(!statusEl||!list)return;
+ document.querySelectorAll('#bjAdminApplicationsSection [data-app-status]').forEach(button=>button.classList.toggle('active',button.dataset.appStatus===status));
+ statusEl.textContent='Chargement des candidatures...';
+ list.innerHTML='';
+ try{
+  const data=await bjCallAdmin('list_applications',{status});
+  const applications=Array.isArray(data.applications)?data.applications:[];
+  statusEl.textContent=applications.length?applications.length+' candidature(s) affichée(s)'+(applications.length===200?' (maximum de 200 résultats).':'.'):'Aucune candidature dans cette catégorie.';
+  if(!applications.length){list.innerHTML='<p>Aucune candidature à afficher.</p>';return;}
+  const labels={pending:'En attente',accepted:'Acceptée',rejected:'Refusée'};
+  list.innerHTML=applications.map(application=>{
+   const offer=application.offer||{};
+   const date=application.created_at?bjAdminEscape(new Date(application.created_at).toLocaleString('fr-FR')):'Date inconnue';
+   const email=application.email?'<p><strong>E-mail :</strong> '+bjAdminEscape(application.email)+'</p>':'';
+   return '<article class="bj-admin-offer"><h3>'+bjAdminEscape(application.full_name||'Candidat sans nom')+'</h3>'+
+    '<small>'+bjAdminEscape(offer.job_title||'Offre indisponible')+' · '+bjAdminEscape(offer.employer_name||'Employeur non précisé')+'</small>'+
+    '<small>Reçue le '+date+'</small>'+
+    '<p><strong>Téléphone :</strong> '+bjAdminEscape(application.phone||'Non renseigné')+'</p>'+email+
+    '<p><strong>Ville du candidat :</strong> '+bjAdminEscape(application.city||'Non précisée')+'</p>'+
+    '<p><strong>Statut :</strong> '+bjAdminEscape(labels[application.status]||application.status||'Inconnu')+'</p>'+
+    '<p><strong>Ville de l’offre :</strong> '+bjAdminEscape(offer.city||'Non précisée')+'</p></article>';
+  }).join('');
+ }catch(error){
+  statusEl.textContent=error.message||'Impossible de charger les candidatures.';
+ }
 }
 function bjCloseAdminPanel(){
  const panel=document.getElementById('bjAdminPanel');
