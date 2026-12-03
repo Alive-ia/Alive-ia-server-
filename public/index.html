@@ -3360,6 +3360,26 @@ function applyDRoute(route){
         margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
         box-shadow:none!important;overflow:hidden!important;background:#050505!important;
       }
+
+      /* Deux retours distincts, visibles et faciles à toucher sur mobile */
+      #bcMessagesPanel .bc-chat-return-stack{
+        flex:0 0 auto!important;display:flex!important;flex-direction:column!important;
+        align-items:stretch!important;gap:6px!important;max-width:142px!important;
+      }
+      #bcMessagesPanel .bc-chat-return-stack .bc-chat-back,
+      #bcMessagesPanel #bcChatBackSocial{
+        display:flex;align-items:center;justify-content:center;gap:4px;
+        min-height:38px!important;width:100%!important;box-sizing:border-box!important;
+        padding:7px 9px!important;border:1px solid #ef4444!important;border-radius:10px!important;
+        background:#c62828!important;color:#fff!important;font-size:12px!important;
+        line-height:1.15!important;font-weight:800!important;white-space:nowrap!important;
+        text-align:center!important;box-shadow:0 2px 6px rgba(0,0,0,.22)!important;
+      }
+      #bcMessagesPanel #bcChatBackSocial{
+        border-color:#f1b8b8!important;background:#fff7f7!important;color:#7f1d1d!important;
+      }
+      #bcMessagesPanel .bc-chat-return-stack button:active{transform:scale(.97)}
+
       #bcMessagesPanel.bc-chat-fullscreen .bc-chat-head{
         flex:0 0 auto!important;margin:0!important;border:0!important;border-radius:0!important;
         box-shadow:none!important;padding-top:calc(10px + env(safe-area-inset-top))!important;
@@ -3405,7 +3425,7 @@ function applyDRoute(route){
     <p class="bc-msg-subtitle">Tes discussions privées, simplement. 🇨🇩</p>
     <div id="bcConversationList"><p style="color:#667085;font-size:13px;padding:12px">Chargement des discussions…</p></div>
     <div id="bcConversationView" style="display:none">
-     <div class="bc-chat-head"><button type="button" class="bc-chat-back" onclick="bcHandleConversationBack()" aria-label="Retour précédent">←</button><button type="button" id="bcChatBackSocial" onclick="bcReturnToSocial()" aria-label="Retour à BOPE SOCIAL" style="display:none;flex:0 0 auto;border:1px solid #f1b8b8;border-radius:9px;background:#fff7f7;color:#7f1d1d;font-size:10px;font-weight:700;padding:6px 7px;white-space:nowrap">BOPE SOCIAL</button><img id="bcChatAvatar" src="" alt=""><div class="bc-chat-person"><strong id="bcChatName">Conversation</strong><small class="bc-chat-status">en ligne</small></div><div class="bc-chat-head-actions"><button type="button" id="bcVideoCallButton" aria-label="Appel vidéo" title="Appel vidéo">📹</button><button type="button" id="bcAudioCallButton" aria-label="Appel vocal" title="Appel vocal">📞</button><button type="button" id="bcChatMoreButton" class="bc-chat-more" aria-label="Plus d’options" title="Plus d’options">⋮</button></div></div>
+     <div class="bc-chat-head"><div class="bc-chat-return-stack"><button type="button" class="bc-chat-back" onclick="bcHandleConversationBack()" aria-label="Retour à BOPE JOBS">← Retour BOPE JOBS</button><button type="button" id="bcChatBackSocial" onclick="bcReturnToSocial()" aria-label="Retour à BOPE SOCIAL" style="display:none">← BOPE SOCIAL</button></div><img id="bcChatAvatar" src="" alt=""><div class="bc-chat-person"><strong id="bcChatName">Conversation</strong><small class="bc-chat-status">en ligne</small></div><div class="bc-chat-head-actions"><button type="button" id="bcVideoCallButton" aria-label="Appel vidéo" title="Appel vidéo">📹</button><button type="button" id="bcAudioCallButton" aria-label="Appel vocal" title="Appel vocal">📞</button><button type="button" id="bcChatMoreButton" class="bc-chat-more" aria-label="Plus d’options" title="Plus d’options">⋮</button></div></div>
      <div id="bcChatMessages" aria-live="polite"></div>
      <div id="bcMessageSelectionBar"><strong id="bcMessageSelectionCount" style="font-size:12px;color:#7f1d1d;margin-right:auto">0 sélectionné</strong><button type="button" data-bulk-action="hide">🗑️ Supprimer</button><button type="button" data-bulk-action="save">⭐ Enregistrer</button><button type="button" data-bulk-action="pin">📌 Épingler</button><button type="button" data-bulk-action="forward">➡️ Transférer</button><button type="button" data-bulk-action="cancel">✕ Annuler</button></div>
      <div id="bcMessageActionShade"></div>
