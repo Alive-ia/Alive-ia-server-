@@ -725,6 +725,7 @@
 <section id="bopeJobsPage" aria-label="BOPE JOBS">
  <div class="bj-wrap">
   <header class="bj-header">
+   <button type="button" class="bj-back-bope" onclick="closeBopeJobs()">← Retour à BOPE IA</button>
    <div class="bj-brand"><strong>BOPE JOBS</strong></div>
    <label class="bj-language">🌐 <select class="bope-jobs-language" aria-label="Langue"><option value="fr">Français</option><option value="ln">Lingala</option><option value="kg">Kikongo</option><option value="sw">Kiswahili</option><option value="lua">Tshiluba</option></select></label>
    <button type="button" class="bj-location" onclick="bopeJobsNotice('Choix de la ville')">📍</button>
@@ -794,6 +795,7 @@
  <header class="bjs-top">
   <button type="button" class="bjs-back" onclick="closeBopeJobSearch()" aria-label="Retour">‹</button>
   <strong>BOPE JOBS</strong>
+  <button type="button" class="bjs-home-bope" onclick="closeBopeJobs()">← BOPE IA</button>
   <label class="bj-language">🌐 <select class="bope-jobs-language" aria-label="Langue"><option value="fr">Français</option><option value="ln">Lingala</option><option value="kg">Kikongo</option><option value="sw">Kiswahili</option><option value="lua">Tshiluba</option></select></label>
   <button type="button" class="bjs-place" onclick="document.getElementById('bjsCity').focus()" aria-label="Choisir une ville">📍</button>
  </header>
@@ -832,6 +834,8 @@
 #bopeJobsPage .bj-wrap{position:relative;max-width:620px;min-height:100%;margin:auto;padding:calc(0px + env(safe-area-inset-top)) 15px 94px;background:#f1f3f7}
 #bopeJobsPage .bj-header{height:88px;margin:0 -15px;padding:12px 20px;background:linear-gradient(110deg,#1760c9,#3478df);color:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 3px 12px #173b7922}
 #bopeJobsPage .bj-brand strong{font-size:29px;letter-spacing:-.7px}
+#bopeJobsPage .bj-back-bope{border:1px solid #ffffff80;border-radius:10px;padding:8px 9px;background:#ffffff18;color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+#bopeJobSearchPage .bjs-home-bope,#bopeJobPublishPage .bjp-home-bope{border:1px solid #ffffff50;border-radius:9px;padding:7px 8px;background:#ffffff18;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;width:auto;height:auto;line-height:1.2}
 .bj-language{display:flex;align-items:center}.bj-language select{max-width:90px;padding:7px 3px;border-radius:9px;border:1px solid #ffffff70;background:#ffffff20;color:inherit;font-size:11px;font-weight:700}#bopeJobSearchPage .bj-language{color:#173a70}#bopeJobSearchPage .bj-language select{background:#f1f4f8;border-color:#dfe6f0}#bopeJobPublishPage .bj-language{color:white}.bj-language option{color:#17213b;background:white}
 #bopeJobsPage .bj-location{width:42px;height:42px;border:0;background:transparent;color:#fff;font-size:25px}
 #bopeJobsPage .bj-main{padding-top:20px}
@@ -867,6 +871,7 @@
 #bopeJobsPage .bj-nav button span{font-size:23px;line-height:1.1}
 #bopeJobsPage .bj-nav button.active{color:#e87f32;font-weight:800}
 #bopeJobsPage .bj-nav button.bj-add span{width:56px;height:40px;border-radius:12px;background:#f18b42;color:#fff;display:grid;place-items:center;font-size:29px}
+@media(max-width:390px){#bopeJobsPage .bj-header{padding-left:10px;padding-right:10px;gap:6px}#bopeJobsPage .bj-back-bope{font-size:10px;padding:7px 6px}#bopeJobsPage .bj-brand strong{font-size:22px}}
 @media(max-width:360px){#bopeJobsPage .bj-options button{min-height:158px}#bopeJobsPage .bj-options strong{font-size:14px}#bopeJobsPage .bj-important strong{font-size:13px}#bopeJobsPage .bj-important small{font-size:10px}}
 
 #bopeJobPublishPage{display:none;position:fixed;inset:0;z-index:10003;overflow-y:auto;background:#f2f6fc;color:#14213d;font-family:Arial,sans-serif}
@@ -1740,7 +1745,7 @@ function openBopeJobs(){bjpSetLanguage(bjpLang());const page=document.getElement
  window.scrollTo(0,0);
 }
 function closeBopeJobs(){
- const page=document.getElementById('bopeJobsPage');if(page)page.style.display='none';
+ ['bopeJobsPage','bopeJobSearchPage','bopeJobPublishPage'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
  const hub=document.querySelector('.bope-hub'),welcome=document.getElementById('welcome'),chat=document.getElementById('chat'),composer=document.querySelector('.box'),games=document.getElementById('gamesLaunch');
  if(hub)hub.style.display='';if(welcome)welcome.style.display='flex';if(chat)chat.style.display='flex';if(composer)composer.style.display='flex';if(games)games.style.display='block';
 }
@@ -3642,8 +3647,8 @@ function applyDRoute(route){
 </section>
 <section id="bopeJobPublishPage" aria-label="Publier une offre">
  <header class="bjp-header">
-  <button type="button" onclick="closeBopeJobPublish()" aria-label="Retour">‹</button>
-  <strong>BOPE JOBS</strong><label class="bj-language">🌐 <select class="bope-jobs-language" aria-label="Langue"><option value="fr">Français</option><option value="ln">Lingala</option><option value="kg">Kikongo</option><option value="sw">Kiswahili</option><option value="lua">Tshiluba</option></select></label><span class="bjp-location" aria-label="Localisation">📍</span>
+  <button type="button" onclick="closeBopeJobPublish()" aria-label="Retour à BOPE JOBS">‹</button>
+  <strong>BOPE JOBS</strong><button type="button" class="bjp-home-bope" onclick="closeBopeJobs()">← BOPE IA</button><label class="bj-language">🌐 <select class="bope-jobs-language" aria-label="Langue"><option value="fr">Français</option><option value="ln">Lingala</option><option value="kg">Kikongo</option><option value="sw">Kiswahili</option><option value="lua">Tshiluba</option></select></label><span class="bjp-location" aria-label="Localisation">📍</span>
  </header>
  <main class="bjp-main">
   <h1>Publier une offre</h1>
