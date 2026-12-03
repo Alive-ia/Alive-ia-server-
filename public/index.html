@@ -4839,7 +4839,7 @@ function applyDRoute(route){
  window.bcOpenConversation=async function(person,storyContext){
   if(bcChatRefreshTimer){clearInterval(bcChatRefreshTimer);bcChatRefreshTimer=null;}
   if(bcChatReadTimer){clearTimeout(bcChatReadTimer);bcChatReadTimer=null;}
-  bcActiveChat=person;bcRenderedChatSignature='';byId('bopeCreatorsPage').classList.add('bc-conversation-open');byId('bcMessagesPanel').classList.add('bc-chat-fullscreen');document.documentElement.style.overflow='hidden';byId('bcConversationView').style.display='flex';byId('bcChatName').textContent=person.display_name||'Utilisateur BOPE';byId('bcChatAvatar').src=person.avatar_url||'';
+  bcActiveChat=person;bcRenderedChatSignature='';const socialBack=byId('bcChatBackSocial');if(socialBack)socialBack.style.display=bcJobsReturnContext?'inline-flex':'none';byId('bopeCreatorsPage').classList.add('bc-conversation-open');byId('bcMessagesPanel').classList.add('bc-chat-fullscreen');document.documentElement.style.overflow='hidden';byId('bcConversationView').style.display='flex';byId('bcChatName').textContent=person.display_name||'Utilisateur BOPE';byId('bcChatAvatar').src=person.avatar_url||'';
   const contextBox=byId('bcStoryReplyContext');
   if(contextBox){contextBox.replaceChildren();contextBox.style.display=storyContext?'block':'none';
    if(storyContext&&storyContext.reply){
