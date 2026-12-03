@@ -4812,10 +4812,16 @@ function applyDRoute(route){
   const box=byId('bcConversationList');
   if(!bcClient||!bcCurrentUser){box.textContent='Connecte-toi pour utiliser la messagerie.';return;}
   box.textContent='Chargement des amis…';
-  const {data:links,error}=await bcClient.from('bope_friendships').select('user_one,user_two').or('user_one.eq.'+bcCurrentUser.id+',user_two.eq.'+bcCurrentUser.id);
-  if(error){box.textContent='Erreur : '+error.message;return;}
-  const ids=(links||[]).map(f=>f.user_one===bcCurrentUser.id?f.user_two:f.user_one);
-  if(!ids.length){box.textContent='Ajoute des amis BOPE pour commencer une conversation. 🇨🇩';return;}
+  const [friendResult,messageResult]=await Promise.all([
+   bcClient.from('bope_friendships').select('user_one,user_two').or('user_one.eq.'+bcCurrentUser.id+',user_two.eq.'+bcCurrentUser.id),
+   bcClient.from('bope_messages').select('sender_id,recipient_id,created_at').or('sender_id.eq.'+bcCurrentUser.id+',recipient_id.eq.'+bcCurrentUser.id).order('created_at',{ascending:false}).limit(300)
+  ]);
+  if(friendResult.error){box.textContent='Erreur : '+friendResult.error.message;return;}
+  if(messageResult.error){box.textContent='Impossible de charger les conversations : '+messageResult.error.message;return;}
+  const friendIds=(friendResult.data||[]).map(f=>f.user_one===bcCurrentUser.id?f.user_two:f.user_one);
+  const messageIds=(messageResult.data||[]).map(m=>m.sender_id===bcCurrentUser.id?m.recipient_id:m.sender_id);
+  const ids=[...new Set([...friendIds,...messageIds].filter(id=>id&&id!==bcCurrentUser.id))];
+  if(!ids.length){box.textContent='Tes conversations BOPE apparaîtront ici.';return;}
   const {data:people,error:pe}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',ids).order('display_name');
   if(pe){box.textContent='Impossible de charger les contacts : '+pe.message;return;}
   box.replaceChildren();
@@ -5850,7 +5856,7 @@ window.bcNavigate=function(tab){
   const list=document.createElement('div');list.style.cssText='display:grid;gap:11px';list.textContent='Chargement…';box.append(list);
   const card=(title,detail)=>{const c=document.createElement('article');c.style.cssText='padding:14px;background:#fff;border:1px solid #e2e9f2;border-radius:13px';const h=document.createElement('strong');h.textContent=title;h.style.cssText='display:block;color:#173a70;font-size:15px';const p=document.createElement('p');p.textContent=detail;p.style.cssText='margin:7px 0;color:#64748b;font-size:12px;line-height:1.5';c.append(h,p);return c;};
   const empty=msg=>{list.replaceChildren();const e=card('Rien à afficher',msg);e.style.textAlign='center';list.append(e);};
-  const openChat=async userId=>{const {data:p,error}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').eq('id',userId).maybeSingle();if(error||!p){alert('Profil BOPE indisponible.');return;}bjCloseWorkflow();window.bcNavigate('messages');window.bcOpenConversation(p);};
+  const openChat=async userId=>{const {data:p,error}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').eq('id',userId).maybeSingle();if(error||!p){alert('Profil BOPE indisponible.');return;}bjCloseWorkflow();const socialPage=byId('bopeCreatorsPage');socialPage.classList.remove('bjp-auth-modal');socialPage.classList.add('active');document.body.style.overflow='hidden';window.bcNavigate('messages');await window.bcOpenConversation(p);};
   if(tab==='offers'){
    const {data,error}=await bcClient.from('bope_jobs_offers').select('id,job_title,city,contract_type,status,created_at').eq('employer_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(100);
    if(error){empty('Impossible de charger tes offres : '+error.message);return;}if(!data?.length){empty('Tu n’as pas encore publié d’offre.');return;}
