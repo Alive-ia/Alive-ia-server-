@@ -739,7 +739,7 @@
     <button type="button" class="bj-job" onclick="openBopeJobSearch()"><span class="bj-tile-icon">⌕</span><strong>Trouver un emploi</strong><small>Consulter les offres disponibles</small></button>
     <button type="button" class="bj-stage" onclick="openBopeJobSearch('Stage')"><span class="bj-tile-icon">🎓</span><strong>BOPE FORMATION</strong><small>Stages et formations pratiques</small></button>
     <button type="button" class="bj-publish" onclick="openBopeJobPublish()"><span class="bj-tile-icon">📢</span><strong>Publier une offre</strong><small>Recrute rapidement</small></button>
-    <button type="button" class="bj-skills" onclick="bopeJobsNotice('Proposer mes compétences')"><span class="bj-tile-icon">💼</span><strong>Proposer mes compétences</strong><small>Freelance & missions rémunérées</small></button>
+    <button type="button" class="bj-skills" onclick="openBopeJobSkills()"><span class="bj-tile-icon">💼</span><strong>Proposer mes compétences</strong><small>Freelance & missions rémunérées</small></button>
    </div>
    <section class="bj-important">
     <h2>Important</h2>
@@ -759,6 +759,7 @@
     <div class="bj-admin-tabs" role="tablist" aria-label="Sections de l'administration">
      <button type="button" class="active" data-admin-section="offers" onclick="bjShowAdminSection('offers')">Offres</button>
      <button type="button" data-admin-section="applications" onclick="bjShowAdminSection('applications')">Candidatures</button>
+     <button type="button" data-admin-section="skills" onclick="bjShowAdminSection('skills')">Compétences</button>
     </div>
     <div id="bjAdminOffersSection">
      <div class="bj-admin-tabs" role="tablist" aria-label="Catégories des offres">
@@ -769,6 +770,7 @@
      <p id="bjAdminStatus" aria-live="polite">Chargement des offres...</p>
      <div id="bjAdminOffersList" class="bj-admin-offers"></div>
     </div>
+    <div id="bjAdminSkillsSection" hidden><div class="bj-admin-tabs"><button type="button" data-skill-status="pending" onclick="bjLoadAdminSkills('pending')">En attente</button><button type="button" data-skill-status="published" onclick="bjLoadAdminSkills('published')">Publiées</button><button type="button" data-skill-status="rejected" onclick="bjLoadAdminSkills('rejected')">Refusées</button></div><p id="bjAdminSkillsStatus">Gérer les compétences proposées.</p><div id="bjAdminSkillsList" class="bj-admin-offers"></div></div>
     <div id="bjAdminApplicationsSection" hidden>
      <div class="bj-admin-tabs" role="tablist" aria-label="Statut des candidatures">
       <button type="button" class="active" data-app-status="all" onclick="bjLoadAdminApplications('all')">Toutes</button>
@@ -779,6 +781,19 @@
      <p id="bjAdminApplicationsStatus" aria-live="polite">Consulte les candidatures reçues.</p>
      <div id="bjAdminApplicationsList" class="bj-admin-offers"></div>
     </div>
+   </section>
+   <section id="bjSkillsWorkspace" hidden style="margin:16px 0;padding:16px;border:1px solid #d8e3f2;border-radius:18px;background:#fff;color:#17324f">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><small style="color:#2463a6;font-weight:800">BOPE JOBS</small><h2 style="margin:3px 0;font-size:20px">Mes compétences</h2></div><button type="button" onclick="closeBopeJobSkills()">← Retour</button></div>
+    <p style="color:#61748b;font-size:13px">Présente un savoir-faire et propose tes services contre une rémunération.</p>
+    <form id="bjSkillForm" style="display:grid;gap:10px">
+     <label>Quelle compétence proposes-tu ?<input id="bjSkillTitle" required minlength="2" maxlength="120" placeholder="Ex. Couture, informatique, traduction" style="display:block;width:100%;padding:12px"></label>
+     <label>Décris ton savoir-faire<textarea id="bjSkillDescription" required minlength="10" maxlength="2000" rows="4" placeholder="Présente les services que tu peux réaliser..." style="display:block;width:100%;padding:12px"></textarea></label>
+     <label>Dans quelle ville proposes-tu tes services ?<input id="bjSkillCity" required minlength="2" maxlength="120" placeholder="Ex. Kikwit" style="display:block;width:100%;padding:12px"></label>
+     <fieldset><legend>Quelle rémunération demandes-tu ?</legend><label><input type="radio" name="bjSkillPriceType" value="fixed" checked> Prix fixe</label><div id="bjSkillFixedFields"><input id="bjSkillAmount" type="number" min="0.01" step="0.01" placeholder="Montant" required><select id="bjSkillCurrency"><option value="USD">USD</option><option value="CDF">CDF</option></select></div><label><input type="radio" name="bjSkillPriceType" value="negotiable"> Prix à discuter</label></fieldset>
+     <p id="bjSkillFormStatus" aria-live="polite"></p><button id="bjSkillSubmit" type="submit">Publier mes compétences</button>
+    </form>
+    <hr><div style="display:flex;justify-content:space-between;align-items:center"><h3>Compétences disponibles</h3><button type="button" onclick="bjLoadPublicSkills()">Actualiser</button></div>
+    <p id="bjSkillsListStatus">Chargement des compétences...</p><div id="bjPublicSkillsList" style="display:grid;gap:10px"></div>
    </section>
   </main>
   <nav class="bj-nav" aria-label="Navigation BOPE JOBS">
@@ -1749,6 +1764,24 @@ function closeBopeJobs(){
  if(hub)hub.style.display='';if(welcome)welcome.style.display='flex';if(chat)chat.style.display='flex';if(composer)composer.style.display='flex';if(games)games.style.display='block';
 }
 function bopeJobsNotice(section){alert(section+' : cette rubrique sera activée progressivement. 🇨🇩');}
+function openBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w)w.hidden=false;const a=document.getElementById('bjAdminPanel');if(a)a.hidden=true;window.scrollTo(0,0);bjLoadPublicSkills();}
+function closeBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w)w.hidden=true;window.scrollTo(0,0);}
+function bjSkillPriceMode(){const mode=document.querySelector('input[name="bjSkillPriceType"]:checked')?.value||'fixed';const f=document.getElementById('bjSkillFixedFields'),a=document.getElementById('bjSkillAmount');if(f)f.style.display=mode==='fixed'?'block':'none';if(a)a.required=mode==='fixed';}
+document.addEventListener('change',e=>{if(e.target?.name==='bjSkillPriceType')bjSkillPriceMode();});
+async function bjLoadPublicSkills(){
+ const status=document.getElementById('bjSkillsListStatus'),list=document.getElementById('bjPublicSkillsList');if(!status||!list)return;status.textContent='Chargement...';list.replaceChildren();
+ try{const skills=await window.bcListPublishedJobSkills();if(!skills.length){status.textContent='Aucune compétence publiée pour le moment.';return;}status.textContent=skills.length+' compétence(s) disponible(s).';
+ skills.forEach(skill=>{const p=skill.profile||{},card=document.createElement('article');card.style.cssText='padding:12px;border:1px solid #e1e8f0;border-radius:13px;background:#f8fafc;color:#17324f';
+ const name=document.createElement('strong');name.textContent=p.display_name||'Utilisateur BOPE';const title=document.createElement('h4');title.textContent=skill.skill_title;const desc=document.createElement('p');desc.textContent=skill.description;const detail=document.createElement('small');detail.textContent='📍 '+skill.city+' · '+(skill.price_type==='fixed'?Number(skill.price_amount).toLocaleString('fr-FR')+' '+skill.currency:'Prix à discuter');
+ const btn=document.createElement('button');btn.type='button';btn.textContent='Contacter';btn.addEventListener('click',async()=>{btn.disabled=true;try{await window.bcOpenJobSkillContact(skill.user_id);}catch(err){if(String(err.message||err).includes('Connecte-toi'))window.openBopeJobsAuth();else alert(err.message||'Impossible d’ouvrir la conversation.');}finally{btn.disabled=false;}});card.append(name,title,desc,detail,btn);list.append(card);});
+ }catch(err){status.textContent='Impossible de charger les compétences : '+(err.message||err);}
+}
+document.addEventListener('submit',async e=>{if(e.target?.id!=='bjSkillForm')return;e.preventDefault();const f=e.target,b=document.getElementById('bjSkillSubmit'),s=document.getElementById('bjSkillFormStatus'),mode=document.querySelector('input[name="bjSkillPriceType"]:checked')?.value||'fixed';
+ const payload={skill_title:document.getElementById('bjSkillTitle').value.trim(),description:document.getElementById('bjSkillDescription').value.trim(),city:document.getElementById('bjSkillCity').value.trim(),price_type:mode,price_amount:document.getElementById('bjSkillAmount').value,currency:document.getElementById('bjSkillCurrency').value};b.disabled=true;b.textContent='Envoi en cours...';s.textContent='Enregistrement...';
+ try{const result=await window.bcSubmitJobSkill(payload);if(result.error)throw result.error;f.reset();bjSkillPriceMode();s.textContent='Proposition reçue. Elle sera visible après validation par BOPE.';await bjLoadPublicSkills();}
+ catch(err){s.textContent=err.message||String(err);if(String(err.message||'').includes('connecté'))window.openBopeJobsAuth();}
+ finally{b.disabled=false;b.textContent='Publier mes compétences';}
+});
 function bopeJobsNav(section){if(section==='Accueil')return;bopeJobsNotice(section);}
 function openBopeJobSearch(mode=''){bjpSetLanguage(bjpLang());const page=document.getElementById('bopeJobSearchPage'),home=document.getElementById('bopeJobsPage');
  const stage=mode==='Stage';
@@ -1953,10 +1986,10 @@ async function bjCheckJobsAdmin(){
  if(!entry)return;
  bjAdminCheckRunning=true;
  try{
-  const data=await bjCallAdmin('list',{status:'pending'});
+  const [data,skills]=await Promise.all([bjCallAdmin('list',{status:'pending'}),bjCallAdmin('list_skills',{status:'pending'})]);
   entry.hidden=false;
   const count=document.getElementById('bjAdminEntryCount');
-  if(count)count.textContent=(data.offers?.length||0)+' offre(s) en attente de vérification.';
+  if(count)count.textContent=(data.offers?.length||0)+' offre(s) et '+(skills.skills?.length||0)+' compétence(s) en attente.';
  }catch(error){
   entry.hidden=true;
  }finally{bjAdminCheckRunning=false;}
@@ -1971,11 +2004,24 @@ async function bjOpenAdminPanel(){
 function bjShowAdminSection(section='offers'){
  const offers=document.getElementById('bjAdminOffersSection');
  const applications=document.getElementById('bjAdminApplicationsSection');
+ const skills=document.getElementById('bjAdminSkillsSection');
  if(offers)offers.hidden=section!=='offers';
  if(applications)applications.hidden=section!=='applications';
+ if(skills)skills.hidden=section!=='skills';
  document.querySelectorAll('#bjAdminPanel [data-admin-section]').forEach(button=>button.classList.toggle('active',button.dataset.adminSection===section));
  if(section==='applications')bjLoadAdminApplications('all');
+ if(section==='skills')bjLoadAdminSkills('pending');
 }
+let bjAdminCurrentSkillStatus='pending';
+async function bjLoadAdminSkills(status='pending'){
+ bjAdminCurrentSkillStatus=status;const s=document.getElementById('bjAdminSkillsStatus'),list=document.getElementById('bjAdminSkillsList');if(!s||!list)return;
+ document.querySelectorAll('#bjAdminSkillsSection [data-skill-status]').forEach(b=>b.classList.toggle('active',b.dataset.skillStatus===status));s.textContent='Chargement...';list.replaceChildren();
+ try{const data=await bjCallAdmin('list_skills',{status}),skills=data.skills||[];s.textContent=skills.length?skills.length+' compétence(s).':'Aucune compétence dans cette catégorie.';
+ skills.forEach(x=>{const p=x.profile||{},card=document.createElement('article');card.className='bj-admin-offer';const title=document.createElement('h3');title.textContent=x.skill_title;const meta=document.createElement('small');meta.textContent=(p.display_name||'Utilisateur BOPE')+' · '+x.city+' · '+(x.price_type==='fixed'?x.price_amount+' '+x.currency:'Prix à discuter');const desc=document.createElement('p');desc.textContent=x.description;card.append(title,meta,desc);
+ if(status==='pending'){const actions=document.createElement('div');actions.className='bj-admin-actions';for(const [decision,label] of [['publish','Valider'],['reject','Refuser']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=decision==='reject'?'reject':'';b.addEventListener('click',()=>bjModerateSkill(x.id,decision));actions.append(b);}card.append(actions);}list.append(card);});
+ }catch(err){s.textContent='Impossible de charger les compétences : '+(err.message||err);}
+}
+async function bjModerateSkill(id,decision){if(!confirm('Confirmer : '+(decision==='publish'?'valider':'refuser')+' cette compétence ?'))return;try{await bjCallAdmin('moderate_skill',{skill_id:id,decision});await bjLoadAdminSkills(bjAdminCurrentSkillStatus);}catch(err){alert(err.message||'Décision impossible.');}}
 async function bjLoadAdminApplications(status='all'){
  const statusEl=document.getElementById('bjAdminApplicationsStatus');
  const list=document.getElementById('bjAdminApplicationsList');
@@ -3774,6 +3820,20 @@ function applyDRoute(route){
   }catch(e){bcMessage(e.message||'Impossible de préparer la connexion.',true);return false;}
  }
 
+ window.bcSubmitJobSkill=async function(payload){
+  if(!await bcInit())throw new Error('Connexion BOPE indisponible.');
+  const {data,error}=await bcClient.auth.getSession();if(error)throw error;if(!data?.session?.user)throw new Error('Tu dois être connecté à BOPE SOCIAL pour proposer tes compétences.');
+  const row={user_id:data.session.user.id,skill_title:String(payload.skill_title||'').trim(),description:String(payload.description||'').trim(),city:String(payload.city||'').trim(),price_type:payload.price_type,price_amount:payload.price_type==='fixed'?Number(payload.price_amount):null,currency:payload.currency==='CDF'?'CDF':'USD',status:'pending'};
+  if(row.skill_title.length<2||row.description.length<10||row.city.length<2)throw new Error('Complète correctement tous les champs obligatoires.');
+  if(row.price_type==='fixed'&&(!Number.isFinite(row.price_amount)||row.price_amount<=0))throw new Error('Indique un montant supérieur à zéro.');
+  return await bcClient.from('bope_jobs_skills').insert(row).select('id,status').single();
+ };
+ window.bcListPublishedJobSkills=async function(){
+  if(!await bcInit())throw new Error('Connexion BOPE indisponible.');
+  const {data:skills,error}=await bcClient.from('bope_jobs_skills').select('id,user_id,skill_title,description,city,price_type,price_amount,currency,created_at').eq('status','published').order('created_at',{ascending:false}).limit(100);if(error)throw error;
+  const ids=[...new Set((skills||[]).map(x=>x.user_id))];let profiles=[];if(ids.length){const q=await bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',ids);if(q.error)throw q.error;profiles=q.data||[];}
+  const byId=new Map(profiles.map(p=>[p.id,p]));return (skills||[]).map(skill=>({...skill,profile:byId.get(skill.user_id)||null}));
+ };
  window.bcSubmitJobOffer=async function(payload){
   if(!await bcInit())throw new Error('Connexion BOPE indisponible.');
   const {data,error}=await bcClient.auth.getSession();if(error)throw error;
@@ -4876,6 +4936,15 @@ function applyDRoute(route){
   }
   await window.bcLoadChatMessages(true);byId('bcChatInput').focus();
   bcChatRefreshTimer=setInterval(()=>{if(document.visibilityState==='visible'&&bcActiveChat)window.bcLoadChatMessages();},5000);
+ };
+ window.bcOpenJobSkillContact=async function(userId){
+  if(!await bcInit())throw new Error('Connexion BOPE indisponible.');
+  const {data,error}=await bcClient.auth.getSession();if(error)throw error;if(!data?.session?.user)throw new Error('Connecte-toi à BOPE SOCIAL pour contacter ce prestataire.');
+  if(userId===data.session.user.id){alert('Tu consultes déjà tes propres compétences.');return;}
+  const {data:person,error:profileError}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').eq('id',userId).maybeSingle();if(profileError||!person)throw new Error('Profil BOPE indisponible.');
+  const modal=byId('bjWorkflowModal');bcJobsReturnContext={modalDisplay:modal?.style.display||'block'};
+  const social=byId('bopeCreatorsPage');social.classList.remove('bjp-auth-modal');social.classList.add('active');document.body.style.overflow='hidden';window.bcNavigate('messages');await window.bcOpenConversation(person);
+  const back=byId('bcChatBackSocial');if(back)back.style.display='inline-flex';
  };
  window.bcCloseConversation=function(){if(bcChatRefreshTimer){clearInterval(bcChatRefreshTimer);bcChatRefreshTimer=null;}if(bcChatReadTimer){clearTimeout(bcChatReadTimer);bcChatReadTimer=null;}bcActiveChat=null;byId('bopeCreatorsPage').classList.remove('bc-conversation-open');byId('bcMessagesPanel').classList.remove('bc-chat-fullscreen');document.documentElement.style.overflow='';const contextBox=byId('bcStoryReplyContext');if(contextBox){contextBox.replaceChildren();contextBox.style.display='none';}byId('bcConversationView').style.display='none';};
  window.bcHandleConversationBack=function(){if(bcJobsReturnContext){window.bcReturnToJobs();return;}window.bcCloseConversation();};
