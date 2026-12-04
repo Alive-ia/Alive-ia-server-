@@ -735,6 +735,37 @@
 .bj-skill-card-media img,.bj-skill-card-media video{border:1px solid #7EA6D8}
 
 
+/* BOPE JOBS — beige général et bleu nuit uniquement sur les 4 zones demandées */
+.bj-skills-screen{background:#EDE9E3!important;color:#172033!important}
+.bj-skills-content{background:#EDE9E3!important}
+.bj-skills-title,.bj-skills-list-head h3{color:#172033!important}
+.bj-skills-intro{color:#475569!important}
+.bj-skill-field,.bj-skill-media,.bj-skill-upload-card,.bj-skill-price-option{background:#F7F5F2!important;border-color:#E2DED7!important;color:#172033!important;box-shadow:none!important}
+.bj-skill-control strong,.bj-skill-pricing legend strong,.bj-skill-media-title,.bj-skill-upload-head,.bj-skill-upload-head strong{color:#172033!important}
+.bj-skill-icon,.bj-skill-upload-icon{background:#E8E3DC!important;color:#31527A!important}
+.bj-skill-field:has(#bjSkillTitle),.bj-skill-field:has(#bjSkillDescription){background:#0A1A33!important;border-color:#0A1A33!important}
+.bj-skill-field:has(#bjSkillTitle) .bj-skill-control strong,.bj-skill-field:has(#bjSkillDescription) .bj-skill-control strong{color:#FFFFFF!important}
+#bjSkillTitle,#bjSkillDescription{background:#0A1A33!important;color:#FFFFFF!important;border-color:#7EA6D8!important;border-radius:14px!important}
+#bjSkillTitle::placeholder,#bjSkillDescription::placeholder{color:#CBD5E1!important;opacity:1}
+#bjSkillTitle:focus,#bjSkillDescription:focus{border-color:#7EA6D8!important;box-shadow:0 0 0 2px #7EA6D833!important}
+#bjSkillCity,.bj-skill-fixed input,.bj-skill-fixed select{background:#F7F5F2!important;color:#172033!important;border-color:#D6D0C7!important}
+#bjSkillCity::placeholder,.bj-skill-fixed input::placeholder{color:#64748B!important}
+.bj-skill-price-option{border-color:#E2DED7!important;color:#172033!important}
+.bj-skill-photo-slots{background:#F7F5F2!important;border:0!important;padding:0!important}
+.bj-skill-empty-slot{background:#13294B!important;border:1.5px dashed #7EA6D8!important;color:#7EA6D8!important;border-radius:10px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;font-size:0!important}
+.bj-skill-empty-slot::before{content:"▣";font-size:23px!important;color:#7EA6D8!important}
+.bj-skill-empty-slot::after{content:"Ajouter";font-size:11px!important;font-weight:700!important;color:#7EA6D8!important}
+.bj-skill-video-slot{background:#13294B!important;border:1.5px dashed #7EA6D8!important;color:#7EA6D8!important}
+.bj-skill-video-slot::after{content:"Ajouter une vidéo";font-size:13px!important;font-weight:700!important;color:#7EA6D8!important}
+.bj-skill-video-slot>span{color:#7EA6D8!important}
+.bj-skill-add-media{background:#F7F5F2!important;border-color:#7EA6D8!important;color:#315B9C!important}
+.bj-skill-add-media:active{background:#EDE9E3!important}
+.bj-skill-form-status,.bj-skills-list-status{color:#475569!important}
+.bj-skills-toggle,.bj-skills-list-head button{background:#F7F5F2!important;border-color:#D6D0C7!important;color:#315B9C!important}
+.bj-public-skills-list article{background:#F7F5F2!important;border-color:#E2DED7!important;color:#17324F!important}
+.bj-skills-submit{background:#2563EB!important;color:#FFFFFF!important}
+.bj-skill-remove-media{background:#0A1A33!important;color:#FFFFFF!important}
+
 /* BOPE JOBS — agrandir la vidéo des compétences publiées */
 .bj-public-skills-list .bj-skill-card-media video{
   display:block!important;
@@ -900,7 +931,7 @@
       <p class="bj-skills-intro">Présente un savoir-faire et propose tes services contre une rémunération.</p>
       <form id="bjSkillForm" class="bj-skills-form">
        <label class="bj-skill-field"><span class="bj-skill-icon">▣</span><span class="bj-skill-control"><strong>Quelle compétence proposes-tu ?</strong><input id="bjSkillTitle" required minlength="2" maxlength="120" placeholder="Ex. Couture, informatique, traduction"></span></label>
-       <label class="bj-skill-field"><span class="bj-skill-icon">▤</span><span class="bj-skill-control"><strong>Décris ton savoir-faire</strong><textarea id="bjSkillDescription" required minlength="10" maxlength="2000" rows="2" placeholder="Présente les services que tu peux réaliser..."></textarea></span></label>
+       <label class="bj-skill-field"><span class="bj-skill-icon">▤</span><span class="bj-skill-control"><strong>Décris ton savoir-faire</strong><textarea id="bjSkillDescription" required minlength="10" maxlength="2000" rows="2" placeholder="Décris ton expérience, tes spécialités, ta méthode de travail..."></textarea></span></label>
        <label class="bj-skill-field"><span class="bj-skill-icon">♧</span><span class="bj-skill-control"><strong>Dans quelle ville proposes-tu tes services ?</strong><input id="bjSkillCity" required minlength="2" maxlength="120" placeholder="Ex. Kikwit"></span></label>
        <fieldset class="bj-skill-pricing">
         <legend><span class="bj-skill-icon">＄</span><strong>Quelle rémunération demandes-tu ?</strong></legend>
