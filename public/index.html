@@ -782,7 +782,7 @@
      <div id="bjAdminApplicationsList" class="bj-admin-offers"></div>
     </div>
    </section>
-   <section id="bjSkillsWorkspace" hidden style="margin:16px 0;padding:16px;border:1px solid #d8e3f2;border-radius:18px;background:#fff;color:#17324f">
+   <section id="bjSkillsWorkspace" hidden style="position:fixed;inset:0;z-index:10003;width:100%;max-width:620px;height:100dvh;min-height:100vh;overflow-y:auto;margin:0!important;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0;background:#fff;color:#17324f;box-shadow:0 0 0 100vmax rgba(15,30,55,.45)">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><small style="color:#2463a6;font-weight:800">BOPE JOBS</small><h2 style="margin:3px 0;font-size:20px">Mes compétences</h2></div><button type="button" onclick="closeBopeJobSkills()">← Retour</button></div>
     <p style="color:#61748b;font-size:13px">Présente un savoir-faire et propose tes services contre une rémunération.</p>
     <form id="bjSkillForm" style="display:grid;gap:10px">
@@ -1764,7 +1764,7 @@ function closeBopeJobs(){
  if(hub)hub.style.display='';if(welcome)welcome.style.display='flex';if(chat)chat.style.display='flex';if(composer)composer.style.display='flex';if(games)games.style.display='block';
 }
 function bopeJobsNotice(section){alert(section+' : cette rubrique sera activée progressivement. 🇨🇩');}
-function openBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w)w.hidden=false;const a=document.getElementById('bjAdminPanel');if(a)a.hidden=true;window.scrollTo(0,0);bjLoadPublicSkills();}
+function openBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w){w.hidden=false;w.scrollTop=0;}const a=document.getElementById('bjAdminPanel');if(a)a.hidden=true;window.scrollTo(0,0);bjLoadPublicSkills();}
 function closeBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w)w.hidden=true;window.scrollTo(0,0);}
 function bjSkillPriceMode(){const mode=document.querySelector('input[name="bjSkillPriceType"]:checked')?.value||'fixed';const f=document.getElementById('bjSkillFixedFields'),a=document.getElementById('bjSkillAmount');if(f)f.style.display=mode==='fixed'?'block':'none';if(a)a.required=mode==='fixed';}
 document.addEventListener('change',e=>{if(e.target?.name==='bjSkillPriceType')bjSkillPriceMode();});
