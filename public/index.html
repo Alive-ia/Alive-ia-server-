@@ -682,8 +682,29 @@
 .bj-public-skills-list:empty{display:none}
 .bj-public-skills-list article{padding:15px;border:1px solid #e1e7f0;border-radius:16px;background:#f7f8fb;color:#17324f}
 .bj-public-skills-list article button{padding:10px 16px;border:0;border-radius:12px;background:#2861dc;color:#fff;font-weight:700}
- .bj-skill-media{padding:14px;border:1px solid #dce5f3;border-radius:18px;background:#f8faff}.bj-skill-media-label{display:grid;gap:7px;margin-top:11px;padding:11px;border:1px solid #dce3ee;border-radius:12px;background:#fff;color:#233b5c;font-size:13px}.bj-skill-media-label small{color:#69778b}.bj-skill-media-preview,.bj-skill-card-media{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.bj-skill-media-preview:empty{display:none}.bj-skill-media-preview img,.bj-skill-media-preview video{width:82px;height:82px;object-fit:cover;border-radius:10px}.bj-skill-card-media img,.bj-skill-card-media video{width:100px;height:90px;object-fit:cover;border-radius:10px}.bj-skill-card-media video{width:170px}
-@media(max-width:380px){.bj-skills-content{padding-left:15px;padding-right:15px}.bj-skills-title{font-size:32px}.bj-skills-intro{font-size:15px}.bj-skill-field{gap:9px;padding:12px 9px}.bj-skill-icon{flex-basis:42px;width:42px;height:42px;font-size:23px}.bj-skill-control strong,.bj-skill-pricing legend strong{font-size:13px}.bj-skill-price-option{font-size:14px;padding:7px}.bj-skill-fixed input{width:57px}.bj-skills-list-head h3{font-size:17px}}
+ .bj-skill-media{padding:15px;border:1px solid #e2e8f0;border-radius:20px;background:#f1f5f9;color:#0f172a}
+.bj-skill-media-title{display:block;color:#0f172a;font-size:16px;font-weight:800}
+.bj-skill-media-subtitle{margin:6px 0 14px;color:#475569;font-size:13px;line-height:1.45}
+.bj-skill-media-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.bj-skill-upload-card{min-width:0;padding:13px;border:1px solid #e5eaf2;border-radius:17px;background:#fff;box-shadow:0 4px 12px rgba(15,23,42,.07)}
+.bj-skill-upload-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:#0f172a}
+.bj-skill-upload-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:#eff6ff;font-size:21px}
+.bj-skill-upload-head strong{display:block;font-size:14px;font-weight:800}
+.bj-skill-upload-head small{display:block;margin-top:4px;color:#64748b;font-size:11px;line-height:1.35}
+.bj-skill-photo-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;border:1.5px dashed #94a3b8;border-radius:13px;background:#f8fafc}
+.bj-skill-empty-slot,.bj-skill-photo-preview{position:relative;aspect-ratio:1;min-width:0;overflow:hidden;border:1px solid #dbe3ed;border-radius:10px;background:#eef2f7;display:grid;place-items:center;color:#94a3b8;font-size:25px}
+.bj-skill-photo-preview img{width:100%;height:100%;object-fit:cover}
+.bj-skill-video-slot{position:relative;min-height:112px;overflow:hidden;border:1.5px dashed #94a3b8;border-radius:13px;background:#f8fafc;display:grid;place-items:center;color:#94a3b8;font-size:36px}
+.bj-skill-video-slot video{display:block;width:100%;max-height:190px;object-fit:contain;background:#0f172a}
+.bj-skill-native-input{display:none!important}
+.bj-skill-add-media{display:block;width:100%;min-height:42px;margin-top:11px;padding:9px 13px;border:1.5px solid #2563eb;border-radius:12px;background:#fff;color:#2563eb;font-size:14px;font-weight:700;cursor:pointer}
+.bj-skill-add-media:active{background:#eff6ff}
+.bj-skill-remove-media{position:absolute;top:4px;right:4px;z-index:2;width:25px;height:25px;padding:0;border:0;border-radius:50%;background:#0f172a;color:#fff;font-size:17px;line-height:25px;text-align:center;box-shadow:0 1px 5px #0005;cursor:pointer}
+.bj-skill-card-media{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.bj-skill-card-media img,.bj-skill-card-media video{width:100px;height:90px;object-fit:cover;border-radius:10px}.bj-skill-card-media video{width:170px}
+.bj-skill-fixed{flex:1 1 150px;min-width:0}
+.bj-skill-fixed input{width:100%;min-width:96px;flex:1 1 96px;padding:9px 8px}
+@media(min-width:520px){.bj-skill-media-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:380px){.bj-skills-content{padding-left:15px;padding-right:15px}.bj-skills-title{font-size:32px}.bj-skills-intro{font-size:15px}.bj-skill-field{gap:9px;padding:12px 9px}.bj-skill-icon{flex-basis:42px;width:42px;height:42px;font-size:23px}.bj-skill-control strong,.bj-skill-pricing legend strong{font-size:13px}.bj-skill-price-option{font-size:14px;padding:7px;flex-wrap:wrap}.bj-skill-fixed{margin-left:0;flex:1 1 100%}.bj-skill-fixed input{width:100%;min-width:96px}.bj-skills-list-head h3{font-size:17px}}
 
 </style><style id="bope-voice-wave-refresh">
 #bcMessagesPanel #bcChatMessages .bc-voice-waveform{height:30px!important;gap:2px!important;justify-content:space-between!important}
@@ -844,7 +865,24 @@
         <label class="bj-skill-price-option"><input type="radio" name="bjSkillPriceType" value="fixed" checked><span>Prix fixe</span><span id="bjSkillFixedFields" class="bj-skill-fixed"><input id="bjSkillAmount" type="number" min="0.01" step="0.01" placeholder="Montant" required><select id="bjSkillCurrency"><option value="USD">USD</option><option value="CDF">CDF</option></select></span></label>
         <label class="bj-skill-price-option"><input type="radio" name="bjSkillPriceType" value="negotiable"><span>Prix à discuter</span></label>
        </fieldset>
-       <div class="bj-skill-media"><strong>📸 Montre ton savoir-faire (facultatif)</strong><p>Ajoute des photos, une vidéo ou les deux. Tu peux aussi continuer sans média.</p><label class="bj-skill-media-label">Photos (3 maximum)<input id="bjSkillPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>JPG, PNG ou WebP · 1 Mo maximum par photo.</small></label><label class="bj-skill-media-label">Vidéo (1 maximum)<input id="bjSkillVideo" type="file" accept="video/mp4"><small>MP4 · 30 secondes et 5 Mo maximum.</small></label><div id="bjSkillMediaPreview" class="bj-skill-media-preview"></div></div>
+       <div class="bj-skill-media">
+        <strong class="bj-skill-media-title">Montre ton savoir-faire (facultatif)</strong>
+        <p class="bj-skill-media-subtitle">Ajoute des photos, une vidéo ou les deux. Tu peux aussi continuer sans média.</p>
+        <div id="bjSkillMediaPreview" class="bj-skill-media-grid">
+         <section class="bj-skill-upload-card">
+          <div class="bj-skill-upload-head"><span class="bj-skill-upload-icon">📷</span><div><strong>Photos (3 maximum)</strong><small>JPG, PNG ou WebP - 1 Mo maximum par photo</small></div></div>
+          <div id="bjSkillPhotoSlots" class="bj-skill-photo-slots"><div class="bj-skill-empty-slot">▧</div><div class="bj-skill-empty-slot">▧</div><div class="bj-skill-empty-slot">▧</div></div>
+          <input id="bjSkillPhotos" class="bj-skill-native-input" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <button class="bj-skill-add-media" type="button" onclick="document.getElementById('bjSkillPhotos').click()">+ Ajouter des photos</button>
+         </section>
+         <section class="bj-skill-upload-card">
+          <div class="bj-skill-upload-head"><span class="bj-skill-upload-icon">▶️</span><div><strong>Vidéo (1 maximum)</strong><small>MP4 - 30 secondes et 5 Mo maximum</small></div></div>
+          <div id="bjSkillVideoSlot" class="bj-skill-video-slot"><span>▣</span></div>
+          <input id="bjSkillVideo" class="bj-skill-native-input" type="file" accept="video/mp4">
+          <button class="bj-skill-add-media" type="button" onclick="document.getElementById('bjSkillVideo').click()">+ Ajouter une vidéo</button>
+         </section>
+        </div>
+       </div>
        <p id="bjSkillFormStatus" class="bj-skill-form-status" aria-live="polite"></p>
        <button id="bjSkillSubmit" class="bj-skills-submit" type="submit">Publier mes compétences</button>
       </form>
@@ -1829,9 +1867,16 @@ function openBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace'
 function bjTogglePublicSkills(){const p=document.getElementById('bjSkillsPublicPanel'),b=document.getElementById('bjSkillsToggle');if(!p||!b)return;const show=p.hidden;p.hidden=!show;b.textContent=show?'Masquer les compétences':'👁 Voir les compétences publiées';b.setAttribute('aria-expanded',show?'true':'false');if(show)bjLoadPublicSkills();}
 function closeBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w)w.hidden=true;window.scrollTo(0,0);}
 function bjSkillPriceMode(){const mode=document.querySelector('input[name="bjSkillPriceType"]:checked')?.value||'fixed';const f=document.getElementById('bjSkillFixedFields'),a=document.getElementById('bjSkillAmount');if(f)f.style.display=mode==='fixed'?'block':'none';if(a)a.required=mode==='fixed';}
-function bjPreviewSkillMedia(){const photos=document.getElementById('bjSkillPhotos')?.files||[],video=document.getElementById('bjSkillVideo')?.files?.[0],p=document.getElementById('bjSkillMediaPreview');if(!p)return;p.replaceChildren();[...photos].slice(0,3).forEach(file=>{const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt='Aperçu';p.append(img);});if(video){const v=document.createElement('video');v.src=URL.createObjectURL(video);v.controls=true;v.muted=true;p.append(v);}}
+window.bjSkillSelectedPhotos=window.bjSkillSelectedPhotos||[];
+window.bjSkillSelectedVideo=window.bjSkillSelectedVideo||null;
+window.bjSkillPreviewUrls=window.bjSkillPreviewUrls||[];
+function bjSkillSyncFiles(input,files){const dt=new DataTransfer();files.forEach(file=>dt.items.add(file));input.files=dt.files;}
+function bjSkillReleasePreviewUrls(){(window.bjSkillPreviewUrls||[]).forEach(url=>URL.revokeObjectURL(url));window.bjSkillPreviewUrls=[];}
+function bjPreviewSkillMedia(){const photoSlots=document.getElementById('bjSkillPhotoSlots'),videoSlot=document.getElementById('bjSkillVideoSlot');if(!photoSlots||!videoSlot)return;bjSkillReleasePreviewUrls();photoSlots.replaceChildren();const photos=window.bjSkillSelectedPhotos||[];for(let i=0;i<3;i++){if(photos[i]){const box=document.createElement('div');box.className='bj-skill-photo-preview';const img=document.createElement('img');const url=URL.createObjectURL(photos[i]);window.bjSkillPreviewUrls.push(url);img.src=url;img.alt='Aperçu de la photo '+(i+1);const remove=document.createElement('button');remove.type='button';remove.className='bj-skill-remove-media';remove.textContent='×';remove.setAttribute('aria-label','Supprimer cette photo');remove.onclick=()=>{window.bjSkillSelectedPhotos.splice(i,1);bjSkillSyncFiles(document.getElementById('bjSkillPhotos'),window.bjSkillSelectedPhotos);bjPreviewSkillMedia();};box.append(img,remove);photoSlots.append(box);}else{const empty=document.createElement('div');empty.className='bj-skill-empty-slot';empty.textContent='▧';photoSlots.append(empty);}}
+const video=window.bjSkillSelectedVideo;videoSlot.replaceChildren();if(video){const v=document.createElement('video');const url=URL.createObjectURL(video);window.bjSkillPreviewUrls.push(url);v.src=url;v.controls=true;v.playsInline=true;v.preload='metadata';const remove=document.createElement('button');remove.type='button';remove.className='bj-skill-remove-media';remove.textContent='×';remove.setAttribute('aria-label','Supprimer la vidéo');remove.onclick=()=>{window.bjSkillSelectedVideo=null;bjSkillSyncFiles(document.getElementById('bjSkillVideo'),[]);bjPreviewSkillMedia();};videoSlot.append(v,remove);}else{const icon=document.createElement('span');icon.textContent='▣';videoSlot.append(icon);}}
+function bjHandleSkillMediaChange(input){if(input.id==='bjSkillPhotos'){const incoming=[...input.files],current=window.bjSkillSelectedPhotos||[];if(current.length+incoming.length>3)alert('Tu ne peux ajouter que 3 photos maximum');const valid=[];for(const file of incoming){if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Format refusé : utilise JPG, PNG ou WebP.');continue;}if(file.size>1048576){alert('Chaque photo doit peser 1 Mo maximum.');continue;}if(current.length+valid.length<3)valid.push(file);}window.bjSkillSelectedPhotos=[...current,...valid];bjSkillSyncFiles(input,window.bjSkillSelectedPhotos);}else if(input.id==='bjSkillVideo'){const file=input.files?.[0];if(!file)return;if(window.bjSkillSelectedVideo){alert('Une seule vidéo est autorisée');bjSkillSyncFiles(input,[window.bjSkillSelectedVideo]);return;}if(file.type!=='video/mp4'){alert('La vidéo doit être au format MP4.');bjSkillSyncFiles(input,[]);return;}if(file.size>5242880){alert('La vidéo doit peser 5 Mo maximum.');bjSkillSyncFiles(input,[]);return;}window.bjSkillSelectedVideo=file;bjSkillSyncFiles(input,[file]);}bjPreviewSkillMedia();}
 async function bjValidateSkillMedia(){const photos=[...(document.getElementById('bjSkillPhotos')?.files||[])],video=document.getElementById('bjSkillVideo')?.files?.[0];if(photos.length>3)throw new Error('3 photos maximum.');for(const file of photos){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>1048576)throw new Error('Chaque photo doit être JPG, PNG ou WebP et peser 1 Mo maximum.');}if(video){if(video.type!=='video/mp4'||video.size>5242880)throw new Error('La vidéo doit être MP4 et peser 5 Mo maximum.');const url=URL.createObjectURL(video);try{const d=await new Promise((resolve,reject)=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>resolve(v.duration);v.onerror=()=>reject(new Error('Vidéo illisible.'));v.src=url;});if(!Number.isFinite(d)||d>30)throw new Error('La vidéo ne doit pas dépasser 30 secondes.');}finally{URL.revokeObjectURL(url);}}return {photo_files:photos,video_file:video||null};}
-document.addEventListener('change',e=>{if(e.target?.name==='bjSkillPriceType')bjSkillPriceMode();if(e.target?.id==='bjSkillPhotos'||e.target?.id==='bjSkillVideo')bjPreviewSkillMedia();});
+document.addEventListener('change',e=>{if(e.target?.name==='bjSkillPriceType')bjSkillPriceMode();if(e.target?.id==='bjSkillPhotos'||e.target?.id==='bjSkillVideo')bjHandleSkillMediaChange(e.target);});
 async function bjLoadPublicSkills(){
  const status=document.getElementById('bjSkillsListStatus'),list=document.getElementById('bjPublicSkillsList');if(!status||!list)return;status.textContent='Chargement...';list.replaceChildren();
  try{const skills=await window.bcListPublishedJobSkills();if(!skills.length){status.textContent='Aucune compétence publiée pour le moment.';return;}status.textContent=skills.length+' compétence(s) disponible(s).';
@@ -1843,7 +1888,7 @@ async function bjLoadPublicSkills(){
 }
 document.addEventListener('submit',async e=>{if(e.target?.id!=='bjSkillForm')return;e.preventDefault();const f=e.target,b=document.getElementById('bjSkillSubmit'),s=document.getElementById('bjSkillFormStatus'),mode=document.querySelector('input[name="bjSkillPriceType"]:checked')?.value||'fixed';
  const payload={skill_title:document.getElementById('bjSkillTitle').value.trim(),description:document.getElementById('bjSkillDescription').value.trim(),city:document.getElementById('bjSkillCity').value.trim(),price_type:mode,price_amount:document.getElementById('bjSkillAmount').value,currency:document.getElementById('bjSkillCurrency').value};b.disabled=true;b.textContent='Envoi en cours...';s.textContent='Enregistrement...';
- try{Object.assign(payload,await bjValidateSkillMedia());s.textContent='Enregistrement...';const result=await window.bcSubmitJobSkill(payload);if(result.error)throw result.error;f.reset();bjSkillPriceMode();document.getElementById('bjSkillMediaPreview')?.replaceChildren();s.textContent='Proposition reçue. Elle sera visible après validation par BOPE.';await bjLoadPublicSkills();}
+ try{Object.assign(payload,await bjValidateSkillMedia());s.textContent='Enregistrement...';const result=await window.bcSubmitJobSkill(payload);if(result.error)throw result.error;f.reset();window.bjSkillSelectedPhotos=[];window.bjSkillSelectedVideo=null;bjSkillSyncFiles(document.getElementById('bjSkillPhotos'),[]);bjSkillSyncFiles(document.getElementById('bjSkillVideo'),[]);bjPreviewSkillMedia();bjSkillPriceMode();s.textContent='Proposition reçue. Elle sera visible après validation par BOPE.';await bjLoadPublicSkills();}
  catch(err){s.textContent=err.message||String(err);if(String(err.message||'').includes('connecté'))window.openBopeJobsAuth();}
  finally{b.disabled=false;b.textContent='Publier mes compétences';}
 });
