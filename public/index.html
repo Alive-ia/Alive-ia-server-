@@ -641,6 +641,47 @@
 #bopeSportsPage .bs-tab-panel.active{display:block}
 @media(max-width:360px){#bopeSportsPage .bs-hero h1{font-size:25px}#bopeSportsPage .bs-nav button{font-size:9px}#bopeSportsPage .bs-nav button span{font-size:18px}}
 
+
+/* BOPE JOBS — présentation de la page Mes compétences */
+.bj-skills-screen{position:fixed;inset:0;z-index:10003;width:100%;max-width:620px;height:100dvh;min-height:100vh;margin:0!important;padding:0 0 calc(18px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;background:#f7f8fb;color:#102b49;box-shadow:0 0 0 100vmax rgba(15,30,55,.45);font-family:Arial,sans-serif}
+.bj-skills-topbar{height:180px;padding:calc(18px + env(safe-area-inset-top)) 22px 42px;display:flex;align-items:center;gap:14px;background:linear-gradient(145deg,#09213e,#123b65);color:#fff}
+.bj-skills-topbar>strong{font-size:21px;letter-spacing:.2px}
+.bj-skills-back{width:42px;height:42px;border:0;background:transparent;color:#fff;font-size:38px;line-height:1;cursor:pointer;padding:0;text-align:left}
+.bj-skills-profile{margin-left:auto;width:48px;height:48px;border:1.5px solid #dce9f8;border-radius:50%;display:grid;place-items:center}
+.bj-skills-profile svg{width:29px;height:29px;fill:none;stroke:#fff;stroke-width:1.3}
+.bj-skills-content{position:relative;margin-top:-24px;padding:27px 20px 30px;border-radius:28px 28px 0 0;background:#fff;min-height:calc(100% - 156px)}
+.bj-skills-title{margin:0;color:#102b49;font-size:clamp(32px,8vw,44px);line-height:1.08;font-weight:800;letter-spacing:-1.2px}
+.bj-skills-intro{margin:12px 0 23px;color:#657080;font-size:17px;line-height:1.4}
+.bj-skills-form{display:grid;gap:13px}
+.bj-skill-field{display:flex;align-items:center;gap:13px;padding:15px 13px;border-radius:20px;background:#f0f1f5;box-shadow:0 5px 9px #14243a1c;min-width:0}
+.bj-skill-icon{flex:0 0 48px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#dce7ff;color:#2863c7;font-size:27px;font-weight:700}
+.bj-skill-control{display:grid;gap:9px;min-width:0;flex:1}
+.bj-skill-control strong,.bj-skill-pricing legend strong{font-size:15px;line-height:1.25;color:#101d31}
+.bj-skill-control input,.bj-skill-control textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid #aeb4bf;border-radius:17px;background:#fff;color:#1a2638;font:15px Arial,sans-serif;outline:none}
+.bj-skill-control textarea{resize:vertical;min-height:66px;line-height:1.35}
+.bj-skill-control input:focus,.bj-skill-control textarea:focus{border-color:#2863d8;box-shadow:0 0 0 2px #2863d822}
+.bj-skill-pricing{border:0;padding:0;margin:4px 0 0;min-width:0}
+.bj-skill-pricing legend{display:flex;align-items:center;gap:13px;margin-bottom:10px;padding:0;font-size:15px}
+.bj-skill-pricing legend .bj-skill-icon{flex-basis:48px}
+.bj-skill-price-option{min-height:49px;margin:8px 0;padding:7px 11px;display:flex;align-items:center;gap:10px;border:1px solid #c7cbd3;border-radius:17px;background:#f5f6f8;color:#182337;font-size:15px}
+.bj-skill-price-option>input{width:19px;height:19px;accent-color:#2863d8;flex:0 0 auto}
+.bj-skill-fixed{margin-left:auto;display:flex;align-items:center;gap:5px;min-width:0}
+.bj-skill-fixed input{width:65px;min-width:0;padding:9px 6px;border:1px solid #9ca3af;border-radius:12px;background:#fff;color:#14243a;font-size:14px}
+.bj-skill-fixed select{max-width:78px;padding:9px 5px;border:1px solid #9ca3af;border-radius:12px;background:#fff;color:#14243a;font-size:14px}
+.bj-skills-submit{width:100%;min-height:60px;margin-top:5px;padding:14px;border:0;border-radius:16px;background:#2861dc;color:#fff;font-size:18px;font-weight:800;box-shadow:0 6px 12px #1748a944;cursor:pointer}
+.bj-skills-submit:disabled{opacity:.65}
+.bj-skill-form-status{margin:0;color:#2456a5;font-size:13px;line-height:1.4}
+.bj-skills-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:32px 0 16px}
+.bj-skills-list-head h3{margin:0;color:#102b49;font-size:20px}
+.bj-skills-list-head button{padding:8px 11px;border:1px solid #aeb8c8;border-radius:13px;background:#fff;color:#315b9c;font-size:13px;white-space:nowrap}
+.bj-skills-list-head button span{font-size:18px;margin-left:3px}
+.bj-skills-list-status{margin:0;padding:30px 16px;border-radius:18px;background:#f0f1f5;color:#606775;text-align:center;font-size:14px;line-height:1.5;box-shadow:0 5px 9px #14243a14}
+.bj-public-skills-list{display:grid;gap:12px}
+.bj-public-skills-list:empty{display:none}
+.bj-public-skills-list article{padding:15px;border:1px solid #e1e7f0;border-radius:16px;background:#f7f8fb;color:#17324f}
+.bj-public-skills-list article button{padding:10px 16px;border:0;border-radius:12px;background:#2861dc;color:#fff;font-weight:700}
+@media(max-width:380px){.bj-skills-content{padding-left:15px;padding-right:15px}.bj-skills-title{font-size:32px}.bj-skills-intro{font-size:15px}.bj-skill-field{gap:9px;padding:12px 9px}.bj-skill-icon{flex-basis:42px;width:42px;height:42px;font-size:23px}.bj-skill-control strong,.bj-skill-pricing legend strong{font-size:13px}.bj-skill-price-option{font-size:14px;padding:7px}.bj-skill-fixed input{width:57px}.bj-skills-list-head h3{font-size:17px}}
+
 </style><style id="bope-voice-wave-refresh">
 #bcMessagesPanel #bcChatMessages .bc-voice-waveform{height:30px!important;gap:2px!important;justify-content:space-between!important}
 #bcMessagesPanel #bcChatMessages .bc-voice-waveform i{flex:1 1 4px!important;min-width:3px!important;max-width:5px!important;border-radius:2px!important;opacity:1!important}
@@ -782,19 +823,32 @@
      <div id="bjAdminApplicationsList" class="bj-admin-offers"></div>
     </div>
    </section>
-   <section id="bjSkillsWorkspace" hidden style="position:fixed;inset:0;z-index:10003;width:100%;max-width:620px;height:100dvh;min-height:100vh;overflow-y:auto;margin:0!important;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0;background:#fff;color:#17324f;box-shadow:0 0 0 100vmax rgba(15,30,55,.45)">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><small style="color:#2463a6;font-weight:800">BOPE JOBS</small><h2 style="margin:3px 0;font-size:20px">Mes compétences</h2></div><button type="button" onclick="closeBopeJobSkills()">← Retour</button></div>
-    <p style="color:#61748b;font-size:13px">Présente un savoir-faire et propose tes services contre une rémunération.</p>
-    <form id="bjSkillForm" style="display:grid;gap:10px">
-     <label>Quelle compétence proposes-tu ?<input id="bjSkillTitle" required minlength="2" maxlength="120" placeholder="Ex. Couture, informatique, traduction" style="display:block;width:100%;padding:12px"></label>
-     <label>Décris ton savoir-faire<textarea id="bjSkillDescription" required minlength="10" maxlength="2000" rows="4" placeholder="Présente les services que tu peux réaliser..." style="display:block;width:100%;padding:12px"></textarea></label>
-     <label>Dans quelle ville proposes-tu tes services ?<input id="bjSkillCity" required minlength="2" maxlength="120" placeholder="Ex. Kikwit" style="display:block;width:100%;padding:12px"></label>
-     <fieldset><legend>Quelle rémunération demandes-tu ?</legend><label><input type="radio" name="bjSkillPriceType" value="fixed" checked> Prix fixe</label><div id="bjSkillFixedFields"><input id="bjSkillAmount" type="number" min="0.01" step="0.01" placeholder="Montant" required><select id="bjSkillCurrency"><option value="USD">USD</option><option value="CDF">CDF</option></select></div><label><input type="radio" name="bjSkillPriceType" value="negotiable"> Prix à discuter</label></fieldset>
-     <p id="bjSkillFormStatus" aria-live="polite"></p><button id="bjSkillSubmit" type="submit">Publier mes compétences</button>
-    </form>
-    <hr><div style="display:flex;justify-content:space-between;align-items:center"><h3>Compétences disponibles</h3><button type="button" onclick="bjLoadPublicSkills()">Actualiser</button></div>
-    <p id="bjSkillsListStatus">Chargement des compétences...</p><div id="bjPublicSkillsList" style="display:grid;gap:10px"></div>
-   </section>
+   <section id="bjSkillsWorkspace" class="bj-skills-screen" hidden>
+     <header class="bj-skills-topbar">
+      <button class="bj-skills-back" type="button" onclick="closeBopeJobSkills()" aria-label="Retour">←</button>
+      <strong>BOPE JOBS</strong>
+      <span class="bj-skills-profile" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"></path></svg></span>
+     </header>
+     <div class="bj-skills-content">
+      <h2 class="bj-skills-title">Mes compétences</h2>
+      <p class="bj-skills-intro">Présente un savoir-faire et propose tes services contre une rémunération.</p>
+      <form id="bjSkillForm" class="bj-skills-form">
+       <label class="bj-skill-field"><span class="bj-skill-icon">▣</span><span class="bj-skill-control"><strong>Quelle compétence proposes-tu ?</strong><input id="bjSkillTitle" required minlength="2" maxlength="120" placeholder="Ex. Couture, informatique, traduction"></span></label>
+       <label class="bj-skill-field"><span class="bj-skill-icon">▤</span><span class="bj-skill-control"><strong>Décris ton savoir-faire</strong><textarea id="bjSkillDescription" required minlength="10" maxlength="2000" rows="2" placeholder="Présente les services que tu peux réaliser..."></textarea></span></label>
+       <label class="bj-skill-field"><span class="bj-skill-icon">♧</span><span class="bj-skill-control"><strong>Dans quelle ville proposes-tu tes services ?</strong><input id="bjSkillCity" required minlength="2" maxlength="120" placeholder="Ex. Kikwit"></span></label>
+       <fieldset class="bj-skill-pricing">
+        <legend><span class="bj-skill-icon">＄</span><strong>Quelle rémunération demandes-tu ?</strong></legend>
+        <label class="bj-skill-price-option"><input type="radio" name="bjSkillPriceType" value="fixed" checked><span>Prix fixe</span><span id="bjSkillFixedFields" class="bj-skill-fixed"><input id="bjSkillAmount" type="number" min="0.01" step="0.01" placeholder="Montant" required><select id="bjSkillCurrency"><option value="USD">USD</option><option value="CDF">CDF</option></select></span></label>
+        <label class="bj-skill-price-option"><input type="radio" name="bjSkillPriceType" value="negotiable"><span>Prix à discuter</span></label>
+       </fieldset>
+       <p id="bjSkillFormStatus" class="bj-skill-form-status" aria-live="polite"></p>
+       <button id="bjSkillSubmit" class="bj-skills-submit" type="submit">Publier mes compétences</button>
+      </form>
+      <div class="bj-skills-list-head"><h3>Compétences disponibles</h3><button type="button" onclick="bjLoadPublicSkills()">Actualiser <span>⟳</span></button></div>
+      <p id="bjSkillsListStatus" class="bj-skills-list-status">Chargement des compétences...</p>
+      <div id="bjPublicSkillsList" class="bj-public-skills-list"></div>
+     </div>
+    </section>
   </main>
   <nav class="bj-nav" aria-label="Navigation BOPE JOBS">
    <button class="active" type="button" onclick="bopeJobsNav('Accueil')"><span>⌂</span>Accueil</button>
