@@ -734,6 +734,20 @@
 .bj-skill-remove-media{background:#0A1A33!important;color:#FFFFFF!important}
 .bj-skill-card-media img,.bj-skill-card-media video{border:1px solid #7EA6D8}
 
+
+/* BOPE JOBS — agrandir la vidéo des compétences publiées */
+.bj-public-skills-list .bj-skill-card-media video{
+  display:block!important;
+  flex:1 1 100%!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:clamp(180px,56.25vw,320px)!important;
+  max-height:320px!important;
+  object-fit:contain!important;
+  background:#0A1A33!important;
+  border-radius:12px!important;
+}
+
 </style><style id="bope-voice-wave-refresh">
 #bcMessagesPanel #bcChatMessages .bc-voice-waveform{height:30px!important;gap:2px!important;justify-content:space-between!important}
 #bcMessagesPanel #bcChatMessages .bc-voice-waveform i{flex:1 1 4px!important;min-width:3px!important;max-width:5px!important;border-radius:2px!important;opacity:1!important}
