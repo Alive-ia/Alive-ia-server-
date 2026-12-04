@@ -672,6 +672,8 @@
 .bj-skills-submit:disabled{opacity:.65}
 .bj-skill-form-status{margin:0;color:#2456a5;font-size:13px;line-height:1.4}
 .bj-skills-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:32px 0 16px}
+.bj-skills-toggle{display:block;width:100%;margin:26px 0 8px;padding:13px 16px;border:1px solid #c8d6ee;border-radius:14px;background:#eef4ff;color:#2459b8;font-size:15px;font-weight:700;text-align:center;cursor:pointer}
+.bj-skills-toggle:active{transform:scale(.99)}
 .bj-skills-list-head h3{margin:0;color:#102b49;font-size:20px}
 .bj-skills-list-head button{padding:8px 11px;border:1px solid #aeb8c8;border-radius:13px;background:#fff;color:#315b9c;font-size:13px;white-space:nowrap}
 .bj-skills-list-head button span{font-size:18px;margin-left:3px}
@@ -844,9 +846,12 @@
        <p id="bjSkillFormStatus" class="bj-skill-form-status" aria-live="polite"></p>
        <button id="bjSkillSubmit" class="bj-skills-submit" type="submit">Publier mes compétences</button>
       </form>
-      <div class="bj-skills-list-head"><h3>Compétences disponibles</h3><button type="button" onclick="bjLoadPublicSkills()">Actualiser <span>⟳</span></button></div>
-      <p id="bjSkillsListStatus" class="bj-skills-list-status">Chargement des compétences...</p>
-      <div id="bjPublicSkillsList" class="bj-public-skills-list"></div>
+      <button id="bjSkillsToggle" class="bj-skills-toggle" type="button" aria-expanded="false" aria-controls="bjSkillsPublicPanel" onclick="bjTogglePublicSkills()">👁 Voir les compétences publiées</button>
+      <div id="bjSkillsPublicPanel" hidden>
+       <div class="bj-skills-list-head"><h3>Compétences disponibles</h3><button type="button" onclick="bjLoadPublicSkills()">Actualiser <span>⟳</span></button></div>
+       <p id="bjSkillsListStatus" class="bj-skills-list-status">Compétences publiées.</p>
+       <div id="bjPublicSkillsList" class="bj-public-skills-list"></div>
+      </div>
      </div>
     </section>
   </main>
@@ -1818,7 +1823,8 @@ function closeBopeJobs(){
  if(hub)hub.style.display='';if(welcome)welcome.style.display='flex';if(chat)chat.style.display='flex';if(composer)composer.style.display='flex';if(games)games.style.display='block';
 }
 function bopeJobsNotice(section){alert(section+' : cette rubrique sera activée progressivement. 🇨🇩');}
-function openBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w){w.hidden=false;w.scrollTop=0;}const a=document.getElementById('bjAdminPanel');if(a)a.hidden=true;window.scrollTo(0,0);bjLoadPublicSkills();}
+function openBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w){w.hidden=false;w.scrollTop=0;}const p=document.getElementById('bjSkillsPublicPanel'),b=document.getElementById('bjSkillsToggle');if(p)p.hidden=true;if(b){b.textContent='👁 Voir les compétences publiées';b.setAttribute('aria-expanded','false');}const a=document.getElementById('bjAdminPanel');if(a)a.hidden=true;window.scrollTo(0,0);}
+function bjTogglePublicSkills(){const p=document.getElementById('bjSkillsPublicPanel'),b=document.getElementById('bjSkillsToggle');if(!p||!b)return;const show=p.hidden;p.hidden=!show;b.textContent=show?'Masquer les compétences':'👁 Voir les compétences publiées';b.setAttribute('aria-expanded',show?'true':'false');if(show)bjLoadPublicSkills();}
 function closeBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w)w.hidden=true;window.scrollTo(0,0);}
 function bjSkillPriceMode(){const mode=document.querySelector('input[name="bjSkillPriceType"]:checked')?.value||'fixed';const f=document.getElementById('bjSkillFixedFields'),a=document.getElementById('bjSkillAmount');if(f)f.style.display=mode==='fixed'?'block':'none';if(a)a.required=mode==='fixed';}
 document.addEventListener('change',e=>{if(e.target?.name==='bjSkillPriceType')bjSkillPriceMode();});
