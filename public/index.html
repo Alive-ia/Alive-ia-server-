@@ -924,7 +924,7 @@
    <section class="bj-important">
     <h2>Important</h2>
     <button type="button" onclick="bjOpenEmployerSpace()"><span class="bj-row-icon bj-company">🏢</span><span><strong>Espace employeur</strong><small>Gérer tes offres et les candidatures</small></span><b>›</b></button>
-    <button type="button" id="bjNotificationsButton" onclick="alert('TEST BOPE JOBS : le clic sur Notifications fonctionne.')"><span class="bj-row-icon bj-notif" style="position:relative">♟</span><span><strong>Notifications</strong><small>Retrouve les nouveautés de BOPE JOBS</small></span><b>›</b></button>
+    <button type="button" id="bjNotificationsButton" onclick="if(typeof window.bjOpenNotifications==='function'){window.bjOpenNotifications();}else{alert('Les notifications ne sont pas encore disponibles. Recharge la page.');}"><span class="bj-row-icon bj-notif" style="position:relative">♟</span><span><strong>Notifications</strong><small>Retrouve les nouveautés de BOPE JOBS</small></span><b>›</b></button>
     <button type="button" onclick="bopeJobsNotice('Opportunités récentes')"><span class="bj-row-icon bj-urgent">ϟ</span><span><strong>Opportunités récentes</strong><small>Découvre les offres nouvellement publiées</small></span><b>›</b></button>
     <button type="button" onclick="bopeJobsNotice('Entreprises qui recrutent')"><span class="bj-row-icon bj-company">▦</span><span><strong>Entreprises qui recrutent</strong><small>Explore les employeurs présents sur BOPE</small></span><b>›</b></button>
     <button type="button" onclick="bopeJobsNotice('Aide et contact')"><span class="bj-row-icon bj-help">?</span><span><strong>Aide et contact</strong><small>Besoin d’assistance ?</small></span><b>›</b></button>
