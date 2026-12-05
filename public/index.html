@@ -924,7 +924,7 @@
    <section class="bj-important">
     <h2>Important</h2>
     <button type="button" onclick="bjOpenEmployerSpace()"><span class="bj-row-icon bj-company">🏢</span><span><strong>Espace employeur</strong><small>Gérer tes offres et les candidatures</small></span><b>›</b></button>
-    <button type="button" onclick="bopeJobsNotice('Notifications')"><span class="bj-row-icon bj-notif">♟</span><span><strong>Notifications</strong><small>Retrouve les nouveautés de BOPE JOBS</small></span><b>›</b></button>
+    <button type="button" onclick="bjOpenNotifications()"><span class="bj-row-icon bj-notif" style="position:relative">♟</span><span><strong>Notifications</strong><small>Retrouve les nouveautés de BOPE JOBS</small></span><b>›</b></button>
     <button type="button" onclick="bopeJobsNotice('Opportunités récentes')"><span class="bj-row-icon bj-urgent">ϟ</span><span><strong>Opportunités récentes</strong><small>Découvre les offres nouvellement publiées</small></span><b>›</b></button>
     <button type="button" onclick="bopeJobsNotice('Entreprises qui recrutent')"><span class="bj-row-icon bj-company">▦</span><span><strong>Entreprises qui recrutent</strong><small>Explore les employeurs présents sur BOPE</small></span><b>›</b></button>
     <button type="button" onclick="bopeJobsNotice('Aide et contact')"><span class="bj-row-icon bj-help">?</span><span><strong>Aide et contact</strong><small>Besoin d’assistance ?</small></span><b>›</b></button>
@@ -1967,6 +1967,7 @@ const bjpWords={"fr":{"welcome":"Bonjour, bienvenue !","desc":"Découvre les opp
 },"lua":{"welcome":"Moyo, moyo muakidila!","desc":"Sangisha misala ne malu a mudimu kumpala kudi wewe.","find":"Sangisha mudimu","finds":"Tala misala idi","formation":"Dilongesha dia mudimu","publish":"Tuma malu a mudimu","skills":"Lombola malu obe","important":"Dikambo dia mushinga","profile":"Profil wanyi wa mudimu","notifications":"Makonko","recent":"Malu mampa","companies":"Bantu ba kusangisha misala","help":"Buakidila ne kuakula","home":"Ku nzo","jobs":"Misala","messages":"Malu","search":"Sangisha","city":"Muji","contract":"Mutindu wa mudimu","available":"Misala idi","pubtitle":"Tuma malu a mudimu","intro":"Tudila malu pa kutuma mudimu obe.","employer":"💼 Dîna dia entreprise","title":"💼 Mudimu usangishibua","stageTitle":"🎓 Dilongesha dia stage","salary":"💵 Difuta dia mudimu","fees":"💳 Difuta dia stage didi muntu ulipila","learn":"🎓 Tshintu tshia kulongoka","description":"📝 Nsatshisha wa mudimu","note":"Misala idi ne bua kulombola difuta. Stage idi ne bua kulombola difuta ne dilongesha.","submit":"Tuma mudimu"}};function bjpLang(){try{return localStorage.getItem('bope_jobs_language')||'fr'}catch(e){return'fr'}}function bjpT(k){return (bjpWords[bjpLang()]||bjpWords.fr)[k]||bjpWords.fr[k]||k}function bjpSetLanguage(l){if(!bjpWords[l])l='fr';try{localStorage.setItem('bope_jobs_language',l)}catch(e){}document.querySelectorAll('.bope-jobs-language').forEach(x=>x.value=l);const set=(q,k)=>{const e=document.querySelector(q);if(e)e.textContent=bjpT(k)};set('#bopeJobsPage .bj-intro h1','welcome');set('#bopeJobsPage .bj-intro p','desc');const homeSearch=document.querySelector('#bopeJobsPage .bj-search input');if(homeSearch)homeSearch.placeholder=bjpT('searchPlaceholder');set('#bopeJobsPage .bj-publish small','publishSmall');set('#bopeJobsPage .bj-skills small','skillsSmall');const rowSmall=['employerSpaceSmall','notificationsSmall','recentSmall','companiesSmall','helpSmall'];document.querySelectorAll('#bopeJobsPage .bj-important>button').forEach((b,i)=>{const e=b.querySelector('small');if(e)e.textContent=bjpT(rowSmall[i])});set('#bopeJobsPage .bj-fairness','fairness');set('#bopeJobsPage .bj-options .bj-job strong','find');set('#bopeJobsPage .bj-options .bj-job small','finds');set('#bopeJobsPage .bj-options .bj-stage small','formation');set('#bopeJobsPage .bj-options .bj-publish strong','publish');set('#bopeJobsPage .bj-options .bj-skills strong','skills');set('#bopeJobsPage .bj-important h2','important');const rows=['employerSpace','notifications','recent','companies','help'];document.querySelectorAll('#bopeJobsPage .bj-important>button').forEach((b,i)=>{const e=b.querySelector('strong');if(e)e.textContent=bjpT(rows[i])});const n=['home','jobs','publish','messages','navProfile'];document.querySelectorAll('#bopeJobsPage .bj-nav button,#bopeJobSearchPage .bjs-nav button').forEach((b,i)=>{const ic=b.querySelector('span');b.textContent='';if(ic)b.append(ic);b.append(document.createTextNode(bjpT(n[i]||'home')))});set('#bjsPageTitle','searchTitle');set('#bopeJobSearchPage .bjs-search button','search');set('#bopeJobSearchPage .bjs-results-head strong','available');const p=document.getElementById('bopeJobPublishPage');if(p){set('#bopeJobPublishPage h1','pubtitle');const intro=p.querySelector('.bjp-intro');if(intro)intro.textContent=bjpT(document.getElementById('bjpContract')?.value==='Stage'?'stageIntro':'intro');const lab=(id,k)=>{const e=document.getElementById(id),s=e?.closest('label')?.querySelector('span');if(s)s.textContent=bjpT(k)};lab('bjpEmployer','employer');lab('bjpTitle','title');lab('bjpSalary','salary');lab('bjpStageFee','fees');lab('bjpTrainingDetails','learn');lab('bjpDescription','description');const tl=document.getElementById('bjpTitleLabel');if(tl)tl.textContent=bjpT(document.getElementById('bjpContract')?.value==='Stage'?'stageTitle':'title');set('#bopeJobPublishPage .bjp-note','note');const sb=document.getElementById('bjpSubmitBtn');if(sb&&!sb.disabled)sb.textContent=bjpT('submit')}bjSetSkillsLanguage(l)}document.addEventListener('change',e=>{if(e.target?.classList.contains('bope-jobs-language'))bjpSetLanguage(e.target.value)});document.addEventListener('DOMContentLoaded',()=>bjpSetLanguage(bjpLang()));
 function openBopeJobs(){bjpSetLanguage(bjpLang());const page=document.getElementById('bopeJobsPage');if(!page)return;page.style.display='block';
  bjCheckJobsAdmin();
+ bjRefreshNotificationBadge();
  ['welcome','chat'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
  const composer=document.querySelector('.box'),games=document.getElementById('gamesLaunch'),hub=document.querySelector('.bope-hub');
  if(composer)composer.style.display='none';if(games)games.style.display='none';if(hub)hub.style.display='none';
@@ -1977,6 +1978,60 @@ function closeBopeJobs(){
  const hub=document.querySelector('.bope-hub'),welcome=document.getElementById('welcome'),chat=document.getElementById('chat'),composer=document.querySelector('.box'),games=document.getElementById('gamesLaunch');
  if(hub)hub.style.display='';if(welcome)welcome.style.display='flex';if(chat)chat.style.display='flex';if(composer)composer.style.display='flex';if(games)games.style.display='block';
 }
+
+const bjNotificationWords={
+ fr:{page:"Notifications BOPE JOBS",all:"Tout marquer comme lu",loading:"Chargement des notifications…",empty:"Tu n’as pas encore de notification.",error:"Impossible de charger les notifications.",read:"Lu",unread:"Non lu",types:{job_application:["Nouvelle candidature","Une nouvelle candidature a été reçue pour ton offre : « {name} »."] ,accepted:["Candidature acceptée","Bonne nouvelle ! Ta candidature pour « {name} » a été acceptée."],rejected:["Candidature non retenue","Ta candidature pour « {name} » n’a pas été retenue."],skill_approved:["Compétence approuvée","Ta compétence « {name} » a été approuvée et peut être consultée."],skill_rejected:["Compétence non approuvée","Ta compétence « {name} » n’a pas été approuvée par BOPE."]}},
+ ln:{page:"Ba notifications BOPE JOBS",all:"Tanga nyonso lokola etángami",loading:"Ba notifications ezali ko charger…",empty:"Ozwi naino notification te.",error:"Tokoki te kolakisa ba notifications.",read:"Etángami",unread:"Etángami naino te",types:{job_application:["Candidature ya sika","Candidature ya sika eyeli offre na yo : « {name} »."] ,accepted:["Candidature endimami","Sango ya esengo ! Bandimaki candidature na yo mpo na « {name} »."] ,rejected:["Candidature endimami te","Bandimaki te candidature na yo mpo na « {name} »."] ,skill_approved:["Mayele endimami","Bandimaki mayele na yo « {name} »."] ,skill_rejected:["Mayele endimami te","BOPE endimaki te mayele na yo « {name} »."]}},
+ kg:{page:"Bansangu ya BOPE JOBS",all:"Tala bansangu yonso bonso yina me tangama",loading:"Bansangu ke nata…",empty:"Nge me baka nsangu ve ntete.",error:"Kukanga ve na kutala bansangu.",read:"Me tangama",unread:"Me tangama ve",types:{job_application:["Candidature ya mpa","Candidature ya mpa me kuma sambu na offre na nge : « {name} »."] ,accepted:["Candidature ndimami","Nsangu ya mbote ! Bame ndimaka candidature na nge sambu na « {name} »."] ,rejected:["Candidature ndimami ve","Bame ndimaka ve candidature na nge sambu na « {name} »."] ,skill_approved:["Mayele ndimami","BOPE me ndimaka mayele na nge « {name} »."] ,skill_rejected:["Mayele ndimami ve","BOPE ndimaka ve mayele na nge « {name} »."]}},
+ sw:{page:"Arifa za BOPE JOBS",all:"Weka arifa zote kuwa zimesomwa",loading:"Inapakia arifa…",empty:"Bado huna arifa.",error:"Imeshindikana kupakia arifa.",read:"Imesomwa",unread:"Haijasomwa",types:{job_application:["Ombi jipya la kazi","Ombi jipya limepokelewa kwa nafasi yako: « {name} »."] ,accepted:["Ombi limekubaliwa","Habari njema! Ombi lako la « {name} » limekubaliwa."],rejected:["Ombi halikuchaguliwa","Ombi lako la « {name} » halikuchaguliwa."],skill_approved:["Ujuzi umeidhinishwa","Ujuzi wako « {name} » umeidhinishwa na unaweza kuonekana."],skill_rejected:["Ujuzi haujaidhinishwa","Ujuzi wako « {name} » haujaidhinishwa na BOPE."]}}
+};
+function bjNotificationCopy(n){
+ const w=bjNotificationWords[bjpLang()]||bjNotificationWords.fr;
+ let key=n.notification_type;
+ if(key==="job_application_decision")key=(n.title||"").toLowerCase().includes("accept")?"accepted":"rejected";
+ const pair=w.types[key]||[n.title||"BOPE JOBS",n.message||""];
+ const name=n.related_name||"BOPE JOBS";
+ return [pair[0],pair[1].replaceAll("{name}",name)];
+}
+function bjSetNotificationBadge(count){
+ const icon=document.querySelector("#bopeJobsPage .bj-notif");
+ if(!icon)return;
+ let badge=document.getElementById("bjNotificationsBadge");
+ if(!badge){badge=document.createElement("span");badge.id="bjNotificationsBadge";badge.style.cssText="position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:12px;background:#e41e3f;color:#fff;font:700 10px/17px Arial;text-align:center;box-shadow:0 1px 4px #0003";icon.style.position="relative";icon.append(badge);}
+ badge.textContent=count>99?"99+":String(count);
+ badge.style.display=count>0?"block":"none";
+}
+async function bjRefreshNotificationBadge(){
+ if(!bcClient||!bcCurrentUser){bjSetNotificationBadge(0);return;}
+ try{const {count,error}=await bcClient.from("bope_jobs_notifications").select("id",{count:"exact",head:true}).eq("recipient_id",bcCurrentUser.id).eq("is_read",false);if(!error)bjSetNotificationBadge(count||0);}catch(e){}
+}
+window.bjOpenNotifications=async function(){
+ if(!bcClient||!bcCurrentUser){alert("Connecte-toi à BOPE SOCIAL pour consulter tes notifications.");return;}
+ const words=bjNotificationWords[bjpLang()]||bjNotificationWords.fr;
+ const modal=document.getElementById("bjWorkflowModal"),box=document.getElementById("bjWorkflowContent"),title=document.getElementById("bjWorkflowTitle");
+ modal.style.display="block";title.textContent=words.page;box.replaceChildren();
+ const all=document.createElement("button");all.type="button";all.textContent=words.all;all.style.cssText="width:100%;padding:11px 13px;margin:0 0 14px;border:1px solid #cbdaf0;border-radius:10px;background:#eaf2ff;color:#1859ad;font-weight:800;font-size:13px";
+ all.onclick=async()=>{all.disabled=true;const {error}=await bcClient.from("bope_jobs_notifications").update({is_read:true}).eq("recipient_id",bcCurrentUser.id).eq("is_read",false);if(error){all.disabled=false;alert(words.error);return;}await bjOpenNotifications();};
+ box.append(all);
+ const list=document.createElement("div");list.style.cssText="display:grid;gap:9px";list.textContent=words.loading;box.append(list);
+ const {data,error}=await bcClient.from("bope_jobs_notifications").select("id,notification_type,title,message,related_name,is_read,created_at").eq("recipient_id",bcCurrentUser.id).order("created_at",{ascending:false}).limit(100);
+ if(error){list.textContent=words.error;return;}
+ const rows=data||[];bjSetNotificationBadge(rows.filter(x=>!x.is_read).length);list.replaceChildren();
+ if(!rows.length){const empty=document.createElement("div");empty.textContent=words.empty;empty.style.cssText="padding:30px 14px;text-align:center;color:#667085;background:#fff;border:1px solid #e2e9f2;border-radius:13px";list.append(empty);return;}
+ rows.forEach(n=>{
+  const copy=bjNotificationCopy(n),card=document.createElement("button");card.type="button";card.style.cssText="display:flex;gap:11px;align-items:flex-start;width:100%;padding:13px;text-align:left;border:1px solid "+(n.is_read?"#e2e9f2":"#b8d2f5")+";border-radius:13px;background:"+(n.is_read?"#fff":"#edf5ff")+";color:#172b4d";
+  const icon=document.createElement("span");icon.textContent=({job_application:"📩",job_application_decision:"📋",skill_approved:"✅",skill_rejected:"⚠️"}[n.notification_type]||"🔔");icon.style.cssText="width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:11px;background:#e1ecff;font-size:19px";
+  const body=document.createElement("span");body.style.cssText="display:block;min-width:0;flex:1";
+  const heading=document.createElement("strong");heading.textContent=copy[0];heading.style.cssText="display:block;font-size:14px;color:#173a70";
+  const message=document.createElement("span");message.textContent=copy[1];message.style.cssText="display:block;margin-top:5px;font-size:12px;line-height:1.45;color:#53657d";
+  const date=document.createElement("small");date.textContent=new Date(n.created_at).toLocaleString(({fr:"fr-FR",ln:"fr-FR",kg:"fr-FR",sw:"sw-KE"}[bjpLang()]||"fr-FR"));date.style.cssText="display:block;margin-top:7px;font-size:10px;color:#8992a2";
+  const status=document.createElement("small");status.textContent=n.is_read?words.read:words.unread;status.style.cssText="display:block;margin-top:4px;font-size:10px;font-weight:700;color:"+(n.is_read?"#8992a2":"#2169d2");
+  body.append(heading,message,date,status);card.append(icon,body);
+  card.onclick=async()=>{if(n.is_read)return;card.disabled=true;const {error:updateError}=await bcClient.from("bope_jobs_notifications").update({is_read:true}).eq("id",n.id);if(!updateError){n.is_read=true;status.textContent=words.read;status.style.color="#8992a2";card.style.background="#fff";card.style.borderColor="#e2e9f2";bjSetNotificationBadge(rows.filter(x=>!x.is_read).length);}};
+  list.append(card);
+ });
+};
+
 function bopeJobsNotice(section){alert(section+' : cette rubrique sera activée progressivement. 🇨🇩');}
 
 const bjSkillsWords={
