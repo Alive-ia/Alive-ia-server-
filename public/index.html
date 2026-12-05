@@ -924,7 +924,7 @@
    <section class="bj-important">
     <h2>Important</h2>
     <button type="button" onclick="bjOpenEmployerSpace()"><span class="bj-row-icon bj-company">🏢</span><span><strong>Espace employeur</strong><small>Gérer tes offres et les candidatures</small></span><b>›</b></button>
-    <button type="button" onclick="bjOpenNotifications()"><span class="bj-row-icon bj-notif" style="position:relative">♟</span><span><strong>Notifications</strong><small>Retrouve les nouveautés de BOPE JOBS</small></span><b>›</b></button>
+    <button type="button" id="bjNotificationsButton"><span class="bj-row-icon bj-notif" style="position:relative">♟</span><span><strong>Notifications</strong><small>Retrouve les nouveautés de BOPE JOBS</small></span><b>›</b></button>
     <button type="button" onclick="bopeJobsNotice('Opportunités récentes')"><span class="bj-row-icon bj-urgent">ϟ</span><span><strong>Opportunités récentes</strong><small>Découvre les offres nouvellement publiées</small></span><b>›</b></button>
     <button type="button" onclick="bopeJobsNotice('Entreprises qui recrutent')"><span class="bj-row-icon bj-company">▦</span><span><strong>Entreprises qui recrutent</strong><small>Explore les employeurs présents sur BOPE</small></span><b>›</b></button>
     <button type="button" onclick="bopeJobsNotice('Aide et contact')"><span class="bj-row-icon bj-help">?</span><span><strong>Aide et contact</strong><small>Besoin d’assistance ?</small></span><b>›</b></button>
@@ -2031,6 +2031,61 @@ window.bjOpenNotifications=async function(){
   list.append(card);
  });
 };
+
+/* Ouverture fiable de l'écran Notifications BOPE JOBS. */
+window.bjCloseWorkflow = function(){
+ const modal=document.getElementById("bjWorkflowModal");
+ if(modal)modal.style.display="none";
+};
+(function(){
+ const ensureWorkflowModal=function(){
+  let modal=document.getElementById("bjWorkflowModal");
+  if(!modal){
+   modal=document.createElement("div");
+   modal.id="bjWorkflowModal";
+   modal.setAttribute("role","dialog");
+   modal.setAttribute("aria-modal","true");
+   modal.style.cssText="display:none;position:fixed;inset:0;z-index:10030;background:#f3f6fb;overflow-y:auto;font-family:Arial,sans-serif;color:#172b4d";
+   const header=document.createElement("header");
+   header.style.cssText="position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(110deg,#173f78,#286bd0);color:#fff";
+   const close=document.createElement("button");
+   close.type="button";close.textContent="‹";close.setAttribute("aria-label","Fermer");
+   close.style.cssText="border:0;border-radius:50%;width:36px;height:36px;background:#ffffff25;color:#fff;font-size:24px";
+   close.addEventListener("click",window.bjCloseWorkflow);
+   const title=document.createElement("strong");title.id="bjWorkflowTitle";title.textContent="BOPE JOBS";title.style.fontSize="18px";
+   header.append(close,title);
+   const content=document.createElement("main");content.id="bjWorkflowContent";content.style.cssText="max-width:620px;margin:auto;padding:18px 15px 35px";
+   modal.append(header,content);document.body.append(modal);
+  }
+  if(!document.getElementById("bjWorkflowTitle")){
+   const title=document.createElement("strong");title.id="bjWorkflowTitle";title.textContent="BOPE JOBS";modal.prepend(title);
+  }
+  if(!document.getElementById("bjWorkflowContent")){
+   const content=document.createElement("main");content.id="bjWorkflowContent";content.style.cssText="max-width:620px;margin:auto;padding:18px 15px 35px";modal.append(content);
+  }
+  return modal;
+ };
+ const previousOpen=window.bjOpenNotifications;
+ if(typeof previousOpen==="function"){
+  window.bjOpenNotifications=async function(){
+   try{
+    ensureWorkflowModal();
+    await previousOpen();
+   }catch(error){
+    console.error("BOPE JOBS notifications:",error);
+    const box=document.getElementById("bjWorkflowContent");
+    if(box)box.textContent="Impossible d’ouvrir les notifications. Réessaie dans un instant.";
+    else alert("Impossible d’ouvrir les notifications. Réessaie dans un instant.");
+   }
+  };
+ }
+ document.addEventListener("click",function(event){
+  const button=event.target&&event.target.closest?event.target.closest("#bjNotificationsButton"):null;
+  if(!button)return;
+  event.preventDefault();
+  if(typeof window.bjOpenNotifications==="function")window.bjOpenNotifications();
+ },true);
+})();
 
 function bopeJobsNotice(section){alert(section+' : cette rubrique sera activée progressivement. 🇨🇩');}
 
