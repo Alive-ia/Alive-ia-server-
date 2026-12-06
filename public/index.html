@@ -967,37 +967,50 @@
       <span class="bj-skills-profile" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"></path></svg></span>
      </header>
      <div class="bj-skills-content">
-      <h2 class="bj-skills-title">Mes compétences</h2>
-      <p class="bj-skills-intro">Présente un savoir-faire et propose tes services contre une rémunération.</p>
+      <div class="bj-skill-progress" aria-live="polite">
+       <strong id="bjSkillStepLabel">Étape 1 sur 2</strong>
+       <div class="bj-skill-progress-track"><span id="bjSkillProgressFill" style="width:50%"></span></div>
+      </div>
       <form id="bjSkillForm" class="bj-skills-form">
-       <label class="bj-skill-field"><span class="bj-skill-icon">▣</span><span class="bj-skill-control"><strong>Quelle compétence proposes-tu ?</strong><input id="bjSkillTitle" required minlength="2" maxlength="120" placeholder="Ex. Couture, informatique, traduction"></span></label>
-       <label class="bj-skill-field"><span class="bj-skill-icon">▤</span><span class="bj-skill-control"><strong>Décris ton savoir-faire</strong><textarea id="bjSkillDescription" required minlength="10" maxlength="2000" rows="2" placeholder="Décris ton expérience, tes spécialités, ta méthode de travail..."></textarea></span></label>
-       <label class="bj-skill-field"><span class="bj-skill-icon">♧</span><span class="bj-skill-control"><strong>Dans quelle ville proposes-tu tes services ?</strong><input id="bjSkillCity" required minlength="2" maxlength="120" placeholder="Ex. Kikwit"></span></label>
-       <fieldset class="bj-skill-pricing">
-        <legend><span class="bj-skill-icon">＄</span><strong>Quelle rémunération demandes-tu ?</strong></legend>
-        <label class="bj-skill-price-option"><input type="radio" name="bjSkillPriceType" value="fixed" checked><span>Prix fixe</span><span id="bjSkillFixedFields" class="bj-skill-fixed"><input id="bjSkillAmount" type="number" min="0.01" step="0.01" placeholder="Montant" required><select id="bjSkillCurrency"><option value="USD">USD</option><option value="CDF">CDF</option></select></span></label>
-        <label class="bj-skill-price-option"><input type="radio" name="bjSkillPriceType" value="negotiable"><span>Prix à discuter</span></label>
-       </fieldset>
-       <div class="bj-skill-media">
-        <strong class="bj-skill-media-title">Montre ton savoir-faire (facultatif)</strong>
-        <p class="bj-skill-media-subtitle">Ajoute des photos, une vidéo ou les deux. Tu peux aussi continuer sans média.</p>
-        <div id="bjSkillMediaPreview" class="bj-skill-media-grid">
-         <section class="bj-skill-upload-card">
-          <div class="bj-skill-upload-head"><span class="bj-skill-upload-icon">📷</span><div><strong>Photos (3 maximum)</strong><small>JPG, PNG ou WebP - 1 Mo maximum par photo</small></div></div>
-          <div id="bjSkillPhotoSlots" class="bj-skill-photo-slots"><div class="bj-skill-empty-slot">▧</div><div class="bj-skill-empty-slot">▧</div><div class="bj-skill-empty-slot">▧</div></div>
-          <input id="bjSkillPhotos" class="bj-skill-native-input" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-          <button class="bj-skill-add-media" type="button" onclick="document.getElementById('bjSkillPhotos').click()">+ Ajouter des photos</button>
-         </section>
-         <section class="bj-skill-upload-card">
-          <div class="bj-skill-upload-head"><span class="bj-skill-upload-icon">▶️</span><div><strong>Vidéo (1 maximum)</strong><small>MP4 - 30 secondes et 5 Mo maximum</small></div></div>
-          <div id="bjSkillVideoSlot" class="bj-skill-video-slot"><span>▣</span></div>
-          <input id="bjSkillVideo" class="bj-skill-native-input" type="file" accept="video/mp4">
-          <button class="bj-skill-add-media" type="button" onclick="document.getElementById('bjSkillVideo').click()">+ Ajouter une vidéo</button>
-         </section>
+       <section id="bjSkillStep1" class="bj-skill-step">
+        <h2 class="bj-skills-title">Tes infos</h2>
+        <p class="bj-skills-intro">Présente un savoir-faire et propose tes services contre une rémunération.</p>
+        <div class="bj-skill-step-fields">
+         <label class="bj-skill-field"><span class="bj-skill-icon">▣</span><span class="bj-skill-control"><strong>Quelle compétence proposes-tu ?</strong><input id="bjSkillTitle" required minlength="2" maxlength="120" placeholder="Ex. Couture, informatique, traduction"></span></label>
+         <label class="bj-skill-field"><span class="bj-skill-icon">▤</span><span class="bj-skill-control"><strong>Décris ton savoir-faire</strong><textarea id="bjSkillDescription" required minlength="10" maxlength="2000" rows="2" placeholder="Décris ton expérience, tes spécialités, ta méthode de travail..."></textarea></span></label>
+         <label class="bj-skill-field"><span class="bj-skill-icon">♧</span><span class="bj-skill-control"><strong>Dans quelle ville proposes-tu tes services ?</strong><input id="bjSkillCity" required minlength="2" maxlength="120" placeholder="Ex. Kikwit"></span></label>
+         <fieldset class="bj-skill-pricing">
+          <legend><span class="bj-skill-icon">＄</span><strong>Quelle rémunération demandes-tu ?</strong></legend>
+          <label class="bj-skill-price-option"><input type="radio" name="bjSkillPriceType" value="fixed" checked><span>Prix fixe</span><span id="bjSkillFixedFields" class="bj-skill-fixed"><input id="bjSkillAmount" type="number" min="0.01" step="0.01" placeholder="Montant" required><select id="bjSkillCurrency"><option value="USD">USD</option><option value="CDF">CDF</option></select></span></label>
+          <label class="bj-skill-price-option"><input type="radio" name="bjSkillPriceType" value="negotiable"><span>Prix à discuter</span></label>
+         </fieldset>
         </div>
-       </div>
-       <p id="bjSkillFormStatus" class="bj-skill-form-status" aria-live="polite"></p>
-       <button id="bjSkillSubmit" class="bj-skills-submit" type="submit">Publier mes compétences</button>
+        <button id="bjSkillNext" class="bj-skill-step-button" type="button" onclick="bjSkillGoToStep(2)">Suivant →</button>
+       </section>
+       <section id="bjSkillStep2" class="bj-skill-step" hidden>
+        <h2 class="bj-skills-title">Montre ton savoir-faire</h2>
+        <p class="bj-skill-media-subtitle bj-skill-step2-intro">Envoyez des photos et vidéos de votre travail</p>
+        <div class="bj-skill-media">
+         <div id="bjSkillMediaPreview" class="bj-skill-media-grid">
+          <section class="bj-skill-upload-card">
+           <div class="bj-skill-upload-head"><span class="bj-skill-upload-icon">📷</span><div><strong>Photos (3 maximum)</strong><small>JPG, PNG ou WebP - 1 Mo maximum par photo</small></div></div>
+           <div id="bjSkillPhotoSlots" class="bj-skill-photo-slots"><div class="bj-skill-empty-slot">▧</div><div class="bj-skill-empty-slot">▧</div><div class="bj-skill-empty-slot">▧</div></div>
+           <input id="bjSkillPhotos" class="bj-skill-native-input" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+           <button class="bj-skill-add-media" type="button" onclick="document.getElementById('bjSkillPhotos').click()">+ Ajouter des photos</button>
+          </section>
+          <section class="bj-skill-upload-card">
+           <div class="bj-skill-upload-head"><span class="bj-skill-upload-icon">▶️</span><div><strong>Vidéo (1 maximum)</strong><small>MP4 - 30 secondes et 5 Mo maximum</small></div></div>
+           <div id="bjSkillVideoSlot" class="bj-skill-video-slot"><span>▣</span></div>
+           <input id="bjSkillVideo" class="bj-skill-native-input" type="file" accept="video/mp4">
+           <button class="bj-skill-add-media" type="button" onclick="document.getElementById('bjSkillVideo').click()">+ Ajouter une vidéo</button>
+          </section>
+         </div>
+        </div>
+        <p id="bjSkillFormStatus" class="bj-skill-form-status" aria-live="polite"></p>
+        <button id="bjSkillSubmit" class="bj-skills-submit" type="submit">Publier mes compétences</button>
+        <p class="bj-skill-terms">En publiant, vous acceptez les conditions d’utilisation de BOPE JOBS.</p>
+        <button class="bj-skill-step-back" type="button" onclick="bjSkillGoToStep(1)">← Retour à l’étape 1</button>
+       </section>
       </form>
       <button id="bjSkillsToggle" class="bj-skills-toggle" type="button" aria-expanded="false" aria-controls="bjSkillsPublicPanel" onclick="bjTogglePublicSkills()">👁 Voir les compétences publiées</button>
       <div id="bjSkillsPublicPanel" hidden>
@@ -2166,6 +2179,15 @@ function bjSetSkillsLanguage(lang){
 function openBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w){w.hidden=false;w.scrollTop=0;}const p=document.getElementById('bjSkillsPublicPanel'),b=document.getElementById('bjSkillsToggle');if(p)p.hidden=true;if(b)b.setAttribute('aria-expanded','false');bjSetSkillsLanguage(bjpLang());const a=document.getElementById('bjAdminPanel');if(a)a.hidden=true;window.scrollTo(0,0);}
 function bjTogglePublicSkills(){const p=document.getElementById('bjSkillsPublicPanel'),b=document.getElementById('bjSkillsToggle');if(!p||!b)return;const show=p.hidden;p.hidden=!show;const t=bjSkillsWords[bjpLang()]||bjSkillsWords.fr;b.textContent=show?t.hide:t.view;b.setAttribute('aria-expanded',show?'true':'false');if(show)bjLoadPublicSkills();}
 function closeBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w)w.hidden=true;window.scrollTo(0,0);}
+const bjSkillStepLabels={fr:["Étape 1 sur 2","Étape 2 sur 2"],ln:["Etape 1 kati na 2","Etape 2 kati na 2"],kg:["Etape 1 na 2","Etape 2 na 2"],sw:["Hatua ya 1 kati ya 2","Hatua ya 2 kati ya 2"]};
+function bjSkillGoToStep(step){
+ const one=document.getElementById('bjSkillStep1'),two=document.getElementById('bjSkillStep2'),label=document.getElementById('bjSkillStepLabel'),fill=document.getElementById('bjSkillProgressFill'),workspace=document.getElementById('bjSkillsWorkspace');
+ if(!one||!two)return;
+ const n=step===2?2:1;one.hidden=n!==1;two.hidden=n!==2;
+ const lang=typeof bjpLang==='function'?bjpLang():'fr',words=bjSkillStepLabels[lang]||bjSkillStepLabels.fr;
+ if(label)label.textContent=words[n-1];if(fill)fill.style.width=n===1?'50%':'100%';
+ if(workspace)workspace.scrollTop=0;
+}
 function bjSkillPriceMode(){const mode=document.querySelector('input[name="bjSkillPriceType"]:checked')?.value||'fixed';const f=document.getElementById('bjSkillFixedFields'),a=document.getElementById('bjSkillAmount');if(f)f.style.display=mode==='fixed'?'block':'none';if(a)a.required=mode==='fixed';}
 window.bjSkillSelectedPhotos=window.bjSkillSelectedPhotos||[];
 window.bjSkillSelectedVideo=window.bjSkillSelectedVideo||null;
@@ -2188,7 +2210,7 @@ async function bjLoadPublicSkills(){
 }
 document.addEventListener('submit',async e=>{if(e.target?.id!=='bjSkillForm')return;e.preventDefault();const f=e.target,b=document.getElementById('bjSkillSubmit'),s=document.getElementById('bjSkillFormStatus'),mode=document.querySelector('input[name="bjSkillPriceType"]:checked')?.value||'fixed';
  const payload={skill_title:document.getElementById('bjSkillTitle').value.trim(),description:document.getElementById('bjSkillDescription').value.trim(),city:document.getElementById('bjSkillCity').value.trim(),price_type:mode,price_amount:document.getElementById('bjSkillAmount').value,currency:document.getElementById('bjSkillCurrency').value};b.disabled=true;b.textContent=(bjSkillsWords[bjpLang()]||bjSkillsWords.fr).sending;s.textContent=(bjSkillsWords[bjpLang()]||bjSkillsWords.fr).saving;
- try{Object.assign(payload,await bjValidateSkillMedia());s.textContent=(bjSkillsWords[bjpLang()]||bjSkillsWords.fr).saving;const result=await window.bcSubmitJobSkill(payload);if(result.error)throw result.error;f.reset();window.bjSkillSelectedPhotos=[];window.bjSkillSelectedVideo=null;bjSkillSyncFiles(document.getElementById('bjSkillPhotos'),[]);bjSkillSyncFiles(document.getElementById('bjSkillVideo'),[]);bjPreviewSkillMedia();bjSkillPriceMode();s.textContent=(bjSkillsWords[bjpLang()]||bjSkillsWords.fr).received;await bjLoadPublicSkills();}
+ try{Object.assign(payload,await bjValidateSkillMedia());s.textContent=(bjSkillsWords[bjpLang()]||bjSkillsWords.fr).saving;const result=await window.bcSubmitJobSkill(payload);if(result.error)throw result.error;f.reset();window.bjSkillSelectedPhotos=[];window.bjSkillSelectedVideo=null;bjSkillSyncFiles(document.getElementById('bjSkillPhotos'),[]);bjSkillSyncFiles(document.getElementById('bjSkillVideo'),[]);bjPreviewSkillMedia();bjSkillPriceMode();bjSkillGoToStep(1);s.textContent=(bjSkillsWords[bjpLang()]||bjSkillsWords.fr).received;await bjLoadPublicSkills();}
  catch(err){s.textContent=err.message||String(err);if(String(err.message||'').includes('connecté'))window.openBopeJobsAuth();}
  finally{b.disabled=false;b.textContent=(bjSkillsWords[bjpLang()]||bjSkillsWords.fr).submit;}
 });
@@ -7414,6 +7436,38 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
  </header>
  <main id="bjWorkflowContent" style="max-width:620px;margin:auto;padding:18px 15px 35px"></main>
 </div>
+
+<style id="bope-jobs-skills-two-steps">
+/* BOPE JOBS — formulaire Mes compétences en deux étapes */
+#bjSkillsWorkspace .bj-skills-content{padding-top:10px!important}
+#bjSkillsWorkspace .bj-skill-progress{margin:0 0 16px;padding:0 2px}
+#bjSkillsWorkspace .bj-skill-progress strong{display:block;margin:0 0 8px;color:#0F3D2E;font-size:14px;font-weight:800}
+#bjSkillsWorkspace .bj-skill-progress-track{height:7px;overflow:hidden;border-radius:20px;background:#E5E7EB}
+#bjSkillsWorkspace .bj-skill-progress-track span{display:block;height:100%;border-radius:20px;background:#0F3D2E;transition:width .2s ease}
+#bjSkillsWorkspace .bj-skill-step[hidden]{display:none!important}
+#bjSkillsWorkspace .bj-skill-step-fields{display:grid;gap:12px}
+#bjSkillsWorkspace .bj-skill-step .bj-skills-title{margin:0 0 7px;font-size:23px!important}
+#bjSkillsWorkspace .bj-skill-step .bj-skills-intro{margin:0 0 14px;font-size:14px}
+#bjSkillsWorkspace .bj-skill-field,
+#bjSkillsWorkspace .bj-skill-pricing{box-sizing:border-box;background:#0F3D2E!important;border:1px solid #0F3D2E!important;border-radius:16px;padding:13px!important;color:#FFFFFF!important;box-shadow:none!important}
+#bjSkillsWorkspace .bj-skill-control strong,
+#bjSkillsWorkspace .bj-skill-pricing legend strong{color:#FFFFFF!important}
+#bjSkillsWorkspace .bj-skill-icon{background:#FFFFFF!important;color:#0F3D2E!important}
+#bjSkillsWorkspace .bj-skill-control input,
+#bjSkillsWorkspace .bj-skill-control textarea,
+#bjSkillsWorkspace .bj-skill-fixed input,
+#bjSkillsWorkspace .bj-skill-fixed select{background:#FFFFFF!important;color:#0F3D2E!important;border:1px solid #E5E7EB!important}
+#bjSkillsWorkspace .bj-skill-price-option{background:transparent!important;color:#FFFFFF!important;border:0!important}
+#bjSkillsWorkspace .bj-skill-price-option>input{accent-color:#FFFFFF!important}
+#bjSkillsWorkspace .bj-skill-step-button,
+#bjSkillsWorkspace .bj-skills-submit{width:100%;min-height:52px;margin:14px 0 0;padding:13px 16px;border:0;border-radius:13px;background:#0F3D2E!important;color:#FFFFFF!important;font-size:17px;font-weight:800;box-shadow:none!important}
+#bjSkillsWorkspace .bj-skill-step2-intro{margin:0 0 16px!important;color:#64748B!important;font-size:14px}
+#bjSkillsWorkspace .bj-skill-media{margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#bjSkillsWorkspace .bj-skill-media-grid{display:grid;gap:14px}
+#bjSkillsWorkspace .bj-skill-upload-card{padding:15px!important;border:1px solid #E5E7EB!important;border-radius:15px;background:#FFFFFF!important}
+#bjSkillsWorkspace .bj-skill-terms{margin:9px 0 0;color:#64748B;font-size:11px;text-align:center;line-height:1.4}
+#bjSkillsWorkspace .bj-skill-step-back{display:block;margin:12px auto 0;padding:8px 12px;border:0;background:transparent;color:#0F3D2E;font-size:13px;font-weight:700}
+</style>
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
 #bopeSportsPage .bs-wrap{background:radial-gradient(ellipse at 50% -12%,#145b32 0%,#0a2e1a 48%,#061d11 100%);padding-top:12px}
