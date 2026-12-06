@@ -1027,6 +1027,7 @@
  </header>
  <main class="bjs-main">
   <h1 id="bjsPageTitle">Trouver un emploi</h1>
+  <button type="button" id="bjsFormationPublish" style="display:none" onclick="openBopeJobPublish('Stage')">＋ Proposer un stage pratique</button>
   <p class="bjs-subtitle" id="bjsPageSubtitle">Découvre les opportunités professionnelles qui te correspondent.</p>
   <form class="bjs-search" onsubmit="event.preventDefault();bopeJobSearchApply()">
    <span>⌕</span><input id="bjsKeyword" type="search" placeholder="Quel emploi recherches-tu ?" aria-label="Rechercher un emploi ou un stage">
@@ -1041,7 +1042,7 @@
   </div>
   <div class="bjs-filter-row">
    <label>Ville<select id="bjsCity" onchange="bopeJobSearchApply()"><option value="">Toutes les villes</option><option>Kinshasa</option><option>Kikwit</option><option>Matadi</option><option>Lubumbashi</option><option>Goma</option><option>Kananga</option><option>Mbuji-Mayi</option><option>Autre</option></select></label>
-   <label>Contrat<select id="bjsContract" onchange="bopeJobSearchApply()"><option value="">Tous les contrats</option><option>CDI</option><option>CDD</option><option>Temps partiel</option><option>Mission rémunérée</option><option>Stage</option></select></label>
+   <label>Contrat<select id="bjsContract" onchange="bopeJobSearchApply()"><option value="">Tous les contrats</option><option value="CDI">Travail à long terme (CDI)</option><option value="CDD">Travail à durée limitée (CDD)</option></select></label>
   </div>
   <div class="bjs-results-head"><strong>Offres disponibles</strong><span id="bjsResultCount">Chargement…</span></div>
   <div id="bjsOffersList" class="bjs-offers-empty" aria-live="polite"><div class="bjs-empty-icon">💼</div><strong>Recherche des offres…</strong><p>Les offres publiées et vérifiées apparaîtront ici.</p></div>
@@ -2189,11 +2190,13 @@ document.addEventListener('submit',async e=>{if(e.target?.id!=='bjSkillForm')ret
 function bopeJobsNav(section){if(section==='Accueil')return;bopeJobsNotice(section);}
 function openBopeJobSearch(mode=''){bjpSetLanguage(bjpLang());const page=document.getElementById('bopeJobSearchPage'),home=document.getElementById('bopeJobsPage');
  const stage=mode==='Stage';
+ window.bjsSearchMode=stage?'Stage':'Jobs';
+ const formationPublish=document.getElementById('bjsFormationPublish');if(formationPublish)formationPublish.style.display=stage?'block':'none';
  const title=document.getElementById('bjsPageTitle'),subtitle=document.getElementById('bjsPageSubtitle'),keyword=document.getElementById('bjsKeyword'),contract=document.getElementById('bjsContract');
  if(title)title.textContent=stage?'BOPE FORMATION':bjpT('searchTitle');
  if(subtitle)subtitle.textContent=stage?'Découvre les stages pratiques, avec frais et contenu de formation clairement indiqués.':bjpT('searchSubtitle');
  if(keyword){keyword.value='';keyword.placeholder=stage?'Quel domaine de formation recherches-tu ?':bjpT('searchPlaceholder');}
- if(contract)contract.value=stage?'Stage':'';
+ if(contract){contract.innerHTML=stage?'<option value="Stage">Stages pratiques</option>':'<option value="">Tous les contrats</option><option value="CDI">Travail à long terme (CDI)</option><option value="CDD">Travail à durée limitée (CDD)</option>';contract.value=stage?'Stage':'';}
  if(page)page.style.display='block';if(home)home.style.display='none';window.scrollTo(0,0);bopeJobSearchApply();
 }
 function closeBopeJobSearch(){
@@ -2201,6 +2204,8 @@ function closeBopeJobSearch(){
  if(page)page.style.display='none';if(home)home.style.display='block';window.scrollTo(0,0);
 }
 let bjsPublishedOffers=[];
+window.bjsSearchMode='Jobs';
+function bjsContractLabel(type){return type==='CDI'?'Travail à long terme (CDI)':type==='CDD'?'Travail à durée limitée (CDD)':type==='Stage'?'Stage pratique':String(type||'');}
 function bjsQuickSearch(value,type){
  if(type==='city'){const city=document.getElementById('bjsCity');if(city)city.value=value;}
  else {const input=document.getElementById('bjsKeyword');if(input)input.value=value;}
@@ -2237,7 +2242,7 @@ function bjsRenderOffers(items){
   const employer=document.createElement('span');employer.className='bjs-employer';employer.textContent=offer.employer_name||'Employeur';
   const verified=document.createElement('span');verified.className='bjs-verified';verified.textContent='✓ Offre vérifiée';top.append(employer,verified);
   const title=document.createElement('h2');title.textContent=offer.job_title||'Poste';
-  const meta=document.createElement('div');meta.className='bjs-meta';meta.textContent='📍 '+(offer.city||'')+' · '+(offer.contract_type||'');
+  const meta=document.createElement('div');meta.className='bjs-meta';meta.textContent='📍 '+(offer.city||'')+' · '+bjsContractLabel(offer.contract_type);
   const salary=document.createElement('div');salary.className='bjs-salary';salary.textContent=bjsSalaryLabel(offer);
   const desc=document.createElement('p');desc.className='bjs-description';desc.textContent=(offer.contract_type==='Stage'?'':(offer.description||'').slice(0,170)+(String(offer.description||'').length>170?'…':''));
   let training=null;if(offer.contract_type==='Stage'){training=document.createElement('p');training.className='bjs-description';training.textContent='Formation et encadrement : '+(offer.training_details||'Détails à confirmer auprès de la structure.');}
@@ -2258,19 +2263,24 @@ async function bopeJobSearchApply(){
   catch(error){const box=document.getElementById('bjsOffersList');if(box){box.className='bjs-offers-empty';box.replaceChildren();const title=document.createElement('strong');title.textContent='Connexion momentanément indisponible';const detail=document.createElement('p');detail.textContent='Réessaie dans quelques instants.';box.append(title,detail);}if(count)count.textContent='';return;}
  }
  const filtered=bjsPublishedOffers.filter(o=>{
+  const inMode=window.bjsSearchMode==='Stage'?o.contract_type==='Stage':o.contract_type!=='Stage';
   const hay=normalizeSearch([o.job_title,o.employer_name,o.description,o.training_details,o.city].join(' '));
-  return (!keyword||hay.includes(keyword))&&(!city||normalizeSearch(o.city)===city)&&(!contract||normalizeSearch(o.contract_type)===contract);
+  return inMode&&(!keyword||hay.includes(keyword))&&(!city||normalizeSearch(o.city)===city)&&(!contract||normalizeSearch(o.contract_type)===contract);
  });
  bjsRenderOffers(filtered);
 }
 
 
-function openBopeJobPublish(){bjpSetLanguage(bjpLang());const page=document.getElementById('bopeJobPublishPage'),home=document.getElementById('bopeJobsPage'),search=document.getElementById('bopeJobSearchPage');
+let bjpPublishMode='Jobs';
+function openBopeJobPublish(mode='Jobs'){bjpPublishMode=mode==='Stage'?'Stage':'Jobs';bjpSetLanguage(bjpLang());const typeWrap=document.getElementById('bjpContractTypeWrap'),formTitle=document.getElementById('bjpFormTitle');if(typeWrap)typeWrap.style.display=bjpPublishMode==='Stage'?'none':'block';if(formTitle)formTitle.textContent=bjpPublishMode==='Stage'?'Proposer un stage pratique':'Publier une offre';const contract=document.getElementById('bjpContract');if(contract){contract.value=bjpPublishMode==='Stage'?'Stage':'CDI';bjpToggleStageFields(bjpPublishMode==='Stage');}const page=document.getElementById('bopeJobPublishPage'),home=document.getElementById('bopeJobsPage'),search=document.getElementById('bopeJobSearchPage');
  if(page)page.style.display='block';if(home)home.style.display='none';if(search)search.style.display='none';window.scrollTo(0,0);
 }
 function closeBopeJobPublish(){
- const page=document.getElementById('bopeJobPublishPage'),home=document.getElementById('bopeJobsPage');
- if(page)page.style.display='none';if(home)home.style.display='block';window.scrollTo(0,0);
+ const page=document.getElementById('bopeJobPublishPage'),home=document.getElementById('bopeJobsPage'),search=document.getElementById('bopeJobSearchPage');
+ if(page)page.style.display='none';
+ if(bjpPublishMode==='Stage'){if(search)search.style.display='block';if(home)home.style.display='none';bopeJobSearchApply();}
+ else{if(home)home.style.display='block';if(search)search.style.display='none';}
+ window.scrollTo(0,0);
 }
 function bjpSetStatus(message,isError=false){
  const el=document.getElementById('bjpStatus');if(!el)return;
@@ -2353,7 +2363,8 @@ async function bopeJobPublishSubmit(event){
   if(typeof window.bcSubmitJobOffer!=='function')throw new Error('Le module de connexion BOPE n’est pas disponible. Recharge la page puis réessaie.');
   const result=await window.bcSubmitJobOffer(payload);if(result.error)throw result.error;
   form.reset();document.getElementById('bjpCity').value='Kinshasa';
-  document.querySelector('#bopeJobPublishPage .bjp-types button[data-contract="CDI"]').click();
+  if(bjpPublishMode==='Stage'){document.getElementById('bjpContract').value='Stage';bjpToggleStageFields(true);}
+  else{document.querySelector('#bopeJobPublishPage .bjp-types button[data-contract="CDI"]').click();}
   bjpSetStatus('✅ Offre reçue ! Elle est enregistrée en attente de vérification. Elle ne sera visible qu’après validation par BOPE.');
  }catch(error){
   const message=error&&error.message?error.message:String(error);
@@ -4121,7 +4132,7 @@ function applyDRoute(route){
   <strong>BOPE JOBS</strong><button type="button" class="bjp-home-bope" onclick="closeBopeJobs()">← BOPE IA</button><label class="bj-language">🌐 <select class="bope-jobs-language" aria-label="Langue"><option value="fr">Français</option><option value="ln">Lingala</option><option value="kg">Kikongo</option><option value="sw">Kiswahili</option><option value="lua">Tshiluba</option></select></label><span class="bjp-location" aria-label="Localisation">📍</span>
  </header>
  <main class="bjp-main">
-  <h1>Publier une offre</h1>
+  <h1 id="bjpFormTitle">Publier une offre</h1>
   <p class="bjp-intro">Complétez les informations pour publier votre offre.</p>
    <p class="bjp-help">🇨🇩 Publiez en français, lingala, kikongo, swahili ou tshiluba. Écrivez dans la langue que vous maîtrisez.</p>
   <form class="bjp-form" id="bjpOfferForm" onsubmit="bopeJobPublishSubmit(event)">
@@ -4137,11 +4148,10 @@ function applyDRoute(route){
     </div></div>
     <label><span>🎓 Ce que le candidat va apprendre</span><textarea id="bjpTrainingDetails" minlength="30" maxlength="3000" placeholder="Ex. Soins infirmiers, pratique en laboratoire, encadrement..."></textarea></label>
    </div>
-   <div class="bjp-type-wrap"><span class="bjp-field-title">Type de contrat</span>
-    <div class="bjp-types" role="group" aria-label="Type de contrat">
-     <button type="button" class="selected" data-contract="CDI" aria-pressed="true" onclick="bjpChooseContract(this)">CDI</button>
-     <button type="button" data-contract="CDD" aria-pressed="false" onclick="bjpChooseContract(this)">CDD</button>
-     <button type="button" data-contract="Stage" aria-pressed="false" onclick="bjpChooseContract(this)">Stage</button>
+   <div class="bjp-type-wrap" id="bjpContractTypeWrap"><span class="bjp-field-title">Type de travail</span>
+    <div class="bjp-types" role="group" aria-label="Type de travail">
+     <button type="button" class="selected" data-contract="CDI" aria-pressed="true" onclick="bjpChooseContract(this)">Travail à long terme (CDI)</button>
+     <button type="button" data-contract="CDD" aria-pressed="false" onclick="bjpChooseContract(this)">Travail à durée limitée (CDD)</button>
     </div>
     <select id="bjpContract" required hidden><option value="CDI" selected>CDI</option><option value="CDD">CDD</option><option value="Stage">Stage</option></select>
    </div>
