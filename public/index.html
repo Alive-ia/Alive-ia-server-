@@ -7854,74 +7854,81 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 
 
 <style id="bope-jobs-skills-inputs-readable">
-/* BOPE JOBS — champs bleu nuit, texte blanc et cartes plus compactes */
+/* BOPE JOBS — champs bleu nuit permanents et carte rémunération lisible */
 #bjSkillsWorkspace .bj-skill-field,
 #bjSkillsWorkspace .bj-skill-pricing{
-  padding:10px!important;
-  border-radius:12px!important;
-  background:#0F3D2E!important;
-  border:1px solid #0F3D2E!important;
+  padding:10px!important;border-radius:12px!important;
+  background:#0F3D2E!important;border:1px solid #0F3D2E!important;
 }
 #bjSkillsWorkspace .bj-skill-step-fields{gap:9px!important}
 #bjSkillsWorkspace .bj-skill-icon{
-  width:40px!important;height:40px!important;flex-basis:40px!important;
+  width:40px!important;height:40px!important;flex:0 0 40px!important;
 }
-#bjSkillsWorkspace .bj-skill-control{gap:7px!important}
-#bjSkillsWorkspace .bj-skill-control strong,
+#bjSkillsWorkspace .bj-skill-control{gap:7px!important;min-width:0!important}
+#bjSkillsWorkspace .bj-skill-control strong{
+  color:#FFFFFF!important;display:block!important;
+}
+#bjSkillsWorkspace .bj-skill-pricing legend{
+  display:flex!important;align-items:flex-start!important;gap:10px!important;
+  width:100%!important;max-width:100%!important;white-space:normal!important;
+  padding:0!important;margin:0 0 9px!important;
+}
+#bjSkillsWorkspace .bj-skill-pricing legend .bj-skill-icon{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 40px!important;margin:0!important;
+}
 #bjSkillsWorkspace .bj-skill-pricing legend strong{
-  color:#FFFFFF!important;
+  display:block!important;flex:1 1 auto!important;min-width:0!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;
+  color:#FFFFFF!important;line-height:1.25!important;padding-top:2px!important;
 }
 #bjSkillsWorkspace .bj-skill-control input,
 #bjSkillsWorkspace .bj-skill-control textarea,
 #bjSkillsWorkspace .bj-skill-fixed input,
 #bjSkillsWorkspace .bj-skill-fixed select,
 #bjSkillsWorkspace #bjSkillCity{
-  box-sizing:border-box!important;
-  background:#132E4D!important;
-  color:#FFFFFF!important;
-  border:1px solid #8AA8C8!important;
-  font-family:Arial,sans-serif!important;
-  font-size:16px!important;
-  font-weight:800!important;
+  box-sizing:border-box!important;background-color:#132E4D!important;
+  background-image:none!important;color:#FFFFFF!important;
   -webkit-text-fill-color:#FFFFFF!important;
-  opacity:1!important;
+  border:1px solid #8AA8C8!important;font-family:Arial,sans-serif!important;
+  font-size:16px!important;font-weight:800!important;opacity:1!important;
+  color-scheme:dark!important;
 }
 #bjSkillsWorkspace .bj-skill-control input,
 #bjSkillsWorkspace .bj-skill-control textarea{
-  min-height:46px!important;
-  padding:11px 12px!important;
-  border-radius:11px!important;
+  min-height:46px!important;padding:11px 12px!important;border-radius:11px!important;
 }
 #bjSkillsWorkspace .bj-skill-control textarea{min-height:76px!important}
 #bjSkillsWorkspace .bj-skill-control input::placeholder,
 #bjSkillsWorkspace .bj-skill-control textarea::placeholder,
 #bjSkillsWorkspace .bj-skill-fixed input::placeholder{
-  color:#FFFFFF!important;
-  -webkit-text-fill-color:#FFFFFF!important;
-  opacity:1!important;
-  font-size:16px!important;
-  font-weight:500!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+  opacity:1!important;font-size:16px!important;font-weight:500!important;
 }
 #bjSkillsWorkspace .bj-skill-control input:focus,
+#bjSkillsWorkspace .bj-skill-control input:active,
 #bjSkillsWorkspace .bj-skill-control textarea:focus,
+#bjSkillsWorkspace .bj-skill-control textarea:active,
 #bjSkillsWorkspace .bj-skill-fixed input:focus,
-#bjSkillsWorkspace .bj-skill-fixed select:focus{
-  border-color:#8AA8C8!important;
-  box-shadow:0 0 0 2px #8AA8C833!important;
-  outline:none!important;
+#bjSkillsWorkspace .bj-skill-fixed input:active,
+#bjSkillsWorkspace .bj-skill-fixed select:focus,
+#bjSkillsWorkspace .bj-skill-fixed select:active,
+#bjSkillsWorkspace #bjSkillCity:focus,
+#bjSkillsWorkspace #bjSkillCity:active{
+  background:#132E4D!important;background-color:#132E4D!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+  border:2px solid #4CAF50!important;outline:none!important;
+  box-shadow:0 0 0 2px #4CAF5030!important;
 }
 #bjSkillsWorkspace .bj-skill-fixed select{
-  min-height:42px!important;
-  padding:8px 9px!important;
-  border-radius:9px!important;
-  color:#FFFFFF!important;
+  min-height:42px!important;padding:8px 9px!important;border-radius:9px!important;
+  background:#132E4D!important;color:#FFFFFF!important;
 }
 #bjSkillsWorkspace .bj-skill-fixed select option{
   background:#132E4D!important;color:#FFFFFF!important;
 }
 #bjSkillsWorkspace .bj-skill-price-option{
-  color:#FFFFFF!important;
-  background:transparent!important;
+  color:#FFFFFF!important;background:transparent!important;
 }
 #bjSkillsWorkspace .bj-skill-step-button,
 #bjSkillsWorkspace .bj-skills-submit{
@@ -7929,7 +7936,6 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 }
 #bjSkillsWorkspace .bj-skill-step2-intro,
 #bjSkillsWorkspace .bj-skills-intro{
-  color:#132E4D!important;
-  font-weight:700!important;
+  color:#132E4D!important;font-weight:700!important;
 }
 </style>
