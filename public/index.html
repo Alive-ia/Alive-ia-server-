@@ -1012,13 +1012,17 @@
         <button class="bj-skill-step-back" type="button" onclick="bjSkillGoToStep(1)">← Retour à l’étape 1</button>
        </section>
       </form>
-      <button id="bjSkillsToggle" class="bj-skills-toggle" type="button" aria-expanded="false" aria-controls="bjSkillsPublicPanel" onclick="bjTogglePublicSkills()">👁 Voir les compétences publiées</button>
+      <button id="bjSkillsToggle" class="bj-skills-toggle" type="button" aria-expanded="false" aria-controls="bjPublicSkillsPage" onclick="bjOpenPublicSkillsPage()">👁 Voir les compétences publiées</button>
       <div id="bjSkillsPublicPanel" hidden>
        <div class="bj-skills-list-head"><h3>Compétences disponibles</h3><button type="button" onclick="bjLoadPublicSkills()">Actualiser <span>⟳</span></button></div>
        <p id="bjSkillsListStatus" class="bj-skills-list-status">Compétences publiées.</p>
        <div id="bjPublicSkillsList" class="bj-public-skills-list"></div>
       </div>
      </div>
+    </section>
+    <section id="bjPublicSkillsPage" class="bj-public-skills-page" hidden aria-label="Compétences disponibles">
+     <header class="bj-public-skills-topbar"><button type="button" onclick="bjClosePublicSkillsPage()" aria-label="Retour">←</button><strong>BOPE JOBS</strong><span aria-hidden="true">💼</span></header>
+     <main id="bjPublicSkillsPageContent" class="bj-public-skills-content"></main>
     </section>
   </main>
   <nav class="bj-nav" aria-label="Navigation BOPE JOBS">
@@ -2172,13 +2176,31 @@ function bjSetSkillsLanguage(lang){
  if(cards[1]){const s=cards[1].querySelector('.bj-skill-upload-head strong'),small=cards[1].querySelector('.bj-skill-upload-head small'),btn=cards[1].querySelector('.bj-skill-add-media');if(s)s.textContent=t.video;if(small)small.textContent=t.videoInfo;if(btn)btn.textContent=t.addVideo;}
  set('bjSkillSubmit',t.submit);
  const toggle=document.getElementById('bjSkillsToggle'),panel=document.getElementById('bjSkillsPublicPanel');if(toggle)toggle.textContent=panel&&!panel.hidden?t.hide:t.view;
- const heading=root.querySelector('.bj-skills-list-head h3');if(heading)heading.textContent=t.available;
- const refresh=root.querySelector('.bj-skills-list-head button');if(refresh){refresh.textContent=t.refresh+' ';const span=document.createElement('span');span.textContent='⟳';refresh.append(span);}
+ const heading=document.querySelector('#bjPublicSkillsPage .bj-skills-list-head h3, #bjSkillsPublicPanel .bj-skills-list-head h3');if(heading)heading.textContent=t.available;
+ const refresh=document.querySelector('#bjPublicSkillsPage .bj-skills-list-head button, #bjSkillsPublicPanel .bj-skills-list-head button');if(refresh){refresh.textContent=t.refresh+' ';const span=document.createElement('span');span.textContent='⟳';refresh.append(span);}
 }
 
 function openBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w){w.hidden=false;w.scrollTop=0;}const p=document.getElementById('bjSkillsPublicPanel'),b=document.getElementById('bjSkillsToggle');if(p)p.hidden=true;if(b)b.setAttribute('aria-expanded','false');bjSetSkillsLanguage(bjpLang());const a=document.getElementById('bjAdminPanel');if(a)a.hidden=true;window.scrollTo(0,0);}
-function bjTogglePublicSkills(){const p=document.getElementById('bjSkillsPublicPanel'),b=document.getElementById('bjSkillsToggle');if(!p||!b)return;const show=p.hidden;p.hidden=!show;const t=bjSkillsWords[bjpLang()]||bjSkillsWords.fr;b.textContent=show?t.hide:t.view;b.setAttribute('aria-expanded',show?'true':'false');if(show)bjLoadPublicSkills();}
-function closeBopeJobSkills(){const w=document.getElementById('bjSkillsWorkspace');if(w)w.hidden=true;window.scrollTo(0,0);}
+function bjOpenPublicSkillsPage(){
+ const workspace=document.getElementById('bjSkillsWorkspace'),panel=document.getElementById('bjSkillsPublicPanel'),page=document.getElementById('bjPublicSkillsPage'),main=document.getElementById('bjPublicSkillsPageContent'),toggle=document.getElementById('bjSkillsToggle');
+ if(!panel||!page||!main)return;
+ ['.bj-skills-list-head','#bjSkillsListStatus','#bjPublicSkillsList'].forEach(selector=>{const node=panel.querySelector(selector);if(node)main.append(node);});
+ panel.hidden=true;if(workspace)workspace.hidden=true;page.hidden=false;
+ if(toggle){toggle.setAttribute('aria-expanded','true');}
+ const t=bjSkillsWords[bjpLang()]||bjSkillsWords.fr;
+ const heading=page.querySelector('.bj-skills-list-head h3');if(heading)heading.textContent=t.available;
+ const refresh=page.querySelector('.bj-skills-list-head button');if(refresh){refresh.textContent=t.refresh+' ';const span=document.createElement('span');span.textContent='⟳';refresh.append(span);}
+ window.scrollTo(0,0);bjLoadPublicSkills();
+}
+function bjClosePublicSkillsPage(){
+ const workspace=document.getElementById('bjSkillsWorkspace'),panel=document.getElementById('bjSkillsPublicPanel'),page=document.getElementById('bjPublicSkillsPage'),main=document.getElementById('bjPublicSkillsPageContent'),toggle=document.getElementById('bjSkillsToggle');
+ if(panel&&main){['.bj-skills-list-head','#bjSkillsListStatus','#bjPublicSkillsList'].forEach(selector=>{const node=main.querySelector(selector);if(node)panel.append(node);});}
+ if(page)page.hidden=true;if(workspace)workspace.hidden=false;if(panel)panel.hidden=true;
+ if(toggle){toggle.setAttribute('aria-expanded','false');const t=bjSkillsWords[bjpLang()]||bjSkillsWords.fr;toggle.textContent='👁 '+t.view;}
+ window.scrollTo(0,0);
+}
+function bjTogglePublicSkills(){bjOpenPublicSkillsPage();}
+function closeBopeJobSkills(){const page=document.getElementById('bjPublicSkillsPage');if(page&&!page.hidden){bjClosePublicSkillsPage();return;}const w=document.getElementById('bjSkillsWorkspace');if(w)w.hidden=true;window.scrollTo(0,0);}
 const bjSkillStepLabels={fr:["Étape 1 sur 2","Étape 2 sur 2"],ln:["Etape 1 kati na 2","Etape 2 kati na 2"],kg:["Etape 1 na 2","Etape 2 na 2"],sw:["Hatua ya 1 kati ya 2","Hatua ya 2 kati ya 2"]};
 function bjSkillGoToStep(step){
  const one=document.getElementById('bjSkillStep1'),two=document.getElementById('bjSkillStep2'),label=document.getElementById('bjSkillStepLabel'),fill=document.getElementById('bjSkillProgressFill'),workspace=document.getElementById('bjSkillsWorkspace');
@@ -7473,6 +7495,45 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bjSkillsWorkspace .bj-skill-upload-card{padding:15px!important;border:1px solid #E5E7EB!important;border-radius:15px;background:#FFFFFF!important}
 #bjSkillsWorkspace .bj-skill-terms{margin:9px 0 0;color:#64748B;font-size:11px;text-align:center;line-height:1.4}
 #bjSkillsWorkspace .bj-skill-step-back{display:block;margin:12px auto 0;padding:8px 12px;border:0;background:transparent;color:#0F3D2E;font-size:13px;font-weight:700}
+
+/* Lisibilité des champs Mes compétences — bleu nuit et texte blanc */
+#bjSkillsWorkspace .bj-skill-field,
+#bjSkillsWorkspace .bj-skill-pricing{padding:9px!important;border-radius:12px!important}
+#bjSkillsWorkspace .bj-skill-step-fields{gap:9px!important}
+#bjSkillsWorkspace .bj-skill-icon{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:21px!important}
+#bjSkillsWorkspace .bj-skill-control{gap:6px!important}
+#bjSkillsWorkspace .bj-skill-control input,
+#bjSkillsWorkspace .bj-skill-control textarea,
+#bjSkillsWorkspace .bj-skill-fixed input,
+#bjSkillsWorkspace .bj-skill-fixed select{
+ background:#132E4D!important;color:#FFFFFF!important;border:1px solid #8AA8C8!important;
+ font-size:16px!important;font-weight:800!important;box-shadow:none!important;
+}
+#bjSkillsWorkspace .bj-skill-control input::placeholder,
+#bjSkillsWorkspace .bj-skill-control textarea::placeholder,
+#bjSkillsWorkspace .bj-skill-fixed input::placeholder{color:#FFFFFF!important;opacity:1!important;font-size:16px!important;font-weight:400!important}
+#bjSkillsWorkspace .bj-skill-fixed select{background-color:#132E4D!important;color:#FFFFFF!important}
+#bjSkillsWorkspace .bj-skill-price-option{padding:5px 7px!important}
+#bjSkillsWorkspace .bj-skill-price-option>span{color:#FFFFFF!important}
+#bjSkillsWorkspace .bj-skill-step-button{background:#0F3D2E!important;color:#FFFFFF!important}
+#bjSkillsWorkspace .bj-skill-field,#bjSkillsWorkspace .bj-skill-pricing{background:#0F3D2E!important;border-color:#0F3D2E!important}
+#bjPublicSkillsPage[hidden]{display:none!important}
+#bjPublicSkillsPage{position:fixed!important;inset:0!important;z-index:10005!important;width:100%!important;max-width:620px!important;height:100dvh!important;overflow-y:auto!important;margin:0!important;background:#FFFFFF!important;color:#0F3D2E!important;font-family:Arial,sans-serif!important;box-shadow:0 0 0 100vmax rgba(15,30,55,.45)}
+#bjPublicSkillsPage .bj-public-skills-topbar{height:56px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;background:#0F3D2E;color:#FFFFFF}
+#bjPublicSkillsPage .bj-public-skills-topbar button{width:32px;height:40px;border:0;background:transparent;color:#FFFFFF;font-size:28px}
+#bjPublicSkillsPage .bj-public-skills-topbar strong{font-size:18px;color:#FFFFFF}
+#bjPublicSkillsPage .bj-public-skills-topbar span{width:32px;text-align:center;font-size:21px}
+#bjPublicSkillsPage .bj-public-skills-content{max-width:620px;margin:0 auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+#bjPublicSkillsPage .bj-skills-list-head{margin:0 0 14px!important}
+#bjPublicSkillsPage .bj-skills-list-head h3{color:#0F3D2E!important;font-size:20px!important}
+#bjPublicSkillsPage .bj-skills-list-head button{background:#0F3D2E!important;color:#FFFFFF!important;border:0!important}
+#bjPublicSkillsPage .bj-skills-list-status{background:#132E4D!important;color:#FFFFFF!important;border:1px solid #8AA8C8!important}
+#bjPublicSkillsPage .bj-public-skills-list article{background:#132E4D!important;border:1px solid #8AA8C8!important;color:#FFFFFF!important}
+#bjPublicSkillsPage .bj-public-skills-list article h4,
+#bjPublicSkillsPage .bj-public-skills-list article p,
+#bjPublicSkillsPage .bj-public-skills-list article small,
+#bjPublicSkillsPage .bj-public-skills-list article strong{color:#FFFFFF!important}
+#bjPublicSkillsPage .bj-public-skills-list article button{background:#0F3D2E!important;color:#FFFFFF!important}
 </style>
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
