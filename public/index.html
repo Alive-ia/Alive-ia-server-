@@ -5345,7 +5345,7 @@ function applyDRoute(route){
    const social=byId('bopeCreatorsPage');social.classList.remove('bjp-auth-modal');social.classList.add('active');document.body.style.overflow='hidden';window.bcNavigate('messages');await window.bcOpenConversation(person);
    const back=byId('bcChatBackSocial');if(back)back.style.display='inline-flex';
    const input=byId('bcChatInput'),form=byId('bcChatForm');if(!input||!form)throw new Error('Messagerie BOPE SOCIAL indisponible.');
-   const {error:sendError}=await bcClient.from('bope_messages').insert({sender_id:bcCurrentUser.id,recipient_id:userId,content:'[BOPE JOBS - '+category+']\\n'+message});if(sendError)throw sendError;input.value='';await window.bcLoadChatMessages(true);
+   const {error:sendError}=await bcClient.from('bope_messages').insert({sender_id:bcCurrentUser.id,recipient_id:userId,content:'[BOPE JOBS - '+category+']\n'+message});if(sendError)throw sendError;input.value='';await window.bcLoadChatMessages(true);
   };
   window.bcCloseConversation=function(){if(bcChatRefreshTimer){clearInterval(bcChatRefreshTimer);bcChatRefreshTimer=null;}if(bcChatReadTimer){clearTimeout(bcChatReadTimer);bcChatReadTimer=null;}bcActiveChat=null;byId('bopeCreatorsPage').classList.remove('bc-conversation-open');byId('bcMessagesPanel').classList.remove('bc-chat-fullscreen');document.documentElement.style.overflow='';const contextBox=byId('bcStoryReplyContext');if(contextBox){contextBox.replaceChildren();contextBox.style.display='none';}byId('bcConversationView').style.display='none';};
  window.bcHandleConversationBack=function(){if(bcJobsReturnContext){window.bcReturnToJobs();return;}window.bcCloseConversation();};
