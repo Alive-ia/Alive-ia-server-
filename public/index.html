@@ -5321,7 +5321,18 @@ function applyDRoute(route){
   const social=byId('bopeCreatorsPage');social.classList.remove('bjp-auth-modal');social.classList.add('active');document.body.style.overflow='hidden';window.bcNavigate('messages');await window.bcOpenConversation(person);
   const back=byId('bcChatBackSocial');if(back)back.style.display='inline-flex';
  };
- window.bcCloseConversation=function(){if(bcChatRefreshTimer){clearInterval(bcChatRefreshTimer);bcChatRefreshTimer=null;}if(bcChatReadTimer){clearTimeout(bcChatReadTimer);bcChatReadTimer=null;}bcActiveChat=null;byId('bopeCreatorsPage').classList.remove('bc-conversation-open');byId('bcMessagesPanel').classList.remove('bc-chat-fullscreen');document.documentElement.style.overflow='';const contextBox=byId('bcStoryReplyContext');if(contextBox){contextBox.replaceChildren();contextBox.style.display='none';}byId('bcConversationView').style.display='none';};
+ window.bcOpenJobSupportContact=async function(userId,category,message){
+   if(!await bcInit())throw new Error('Connexion BOPE indisponible.');
+   const {data,error}=await bcClient.auth.getSession();if(error)throw error;if(!data?.session?.user)throw new Error('Connecte-toi à BOPE SOCIAL pour contacter l’administration.');
+   if(userId===data.session.user.id)throw new Error('Le compte administrateur ne peut pas ouvrir une conversation avec lui-même.');
+   const {data:person,error:profileError}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').eq('id',userId).maybeSingle();if(profileError||!person)throw new Error('Profil de l’administration BOPE indisponible.');
+   const modal=byId('bjWorkflowModal');bcJobsReturnContext={modalDisplay:modal?.style.display||'block'};
+   const social=byId('bopeCreatorsPage');social.classList.remove('bjp-auth-modal');social.classList.add('active');document.body.style.overflow='hidden';window.bcNavigate('messages');await window.bcOpenConversation(person);
+   const back=byId('bcChatBackSocial');if(back)back.style.display='inline-flex';
+   const input=byId('bcChatInput'),form=byId('bcChatForm');if(!input||!form)throw new Error('Messagerie BOPE SOCIAL indisponible.');
+   input.value='[BOPE JOBS - '+category+']\\n'+message;form.requestSubmit();
+  };
+  window.bcCloseConversation=function(){if(bcChatRefreshTimer){clearInterval(bcChatRefreshTimer);bcChatRefreshTimer=null;}if(bcChatReadTimer){clearTimeout(bcChatReadTimer);bcChatReadTimer=null;}bcActiveChat=null;byId('bopeCreatorsPage').classList.remove('bc-conversation-open');byId('bcMessagesPanel').classList.remove('bc-chat-fullscreen');document.documentElement.style.overflow='';const contextBox=byId('bcStoryReplyContext');if(contextBox){contextBox.replaceChildren();contextBox.style.display='none';}byId('bcConversationView').style.display='none';};
  window.bcHandleConversationBack=function(){if(bcJobsReturnContext){window.bcReturnToJobs();return;}window.bcCloseConversation();};
  window.bcReturnToJobs=function(){if(!bcJobsReturnContext)return;bcJobsReturnContext=null;window.bcCloseConversation();if(typeof window.closeBopeCreators==='function')window.closeBopeCreators();const modal=byId('bjWorkflowModal');if(modal)modal.style.display='none';if(typeof window.closeBopeJobs==='function')window.closeBopeJobs();if(typeof window.openBopeJobs==='function')window.openBopeJobs();document.body.style.overflow='';window.scrollTo(0,0);};
  window.bcReturnToSocial=function(){bcJobsReturnContext=null;window.bcCloseConversation();window.bcNavigate('home');};
