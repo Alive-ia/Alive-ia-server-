@@ -2183,7 +2183,13 @@ const bjSkillStepLabels={fr:["Étape 1 sur 2","Étape 2 sur 2"],ln:["Etape 1 kat
 function bjSkillGoToStep(step){
  const one=document.getElementById('bjSkillStep1'),two=document.getElementById('bjSkillStep2'),label=document.getElementById('bjSkillStepLabel'),fill=document.getElementById('bjSkillProgressFill'),workspace=document.getElementById('bjSkillsWorkspace');
  if(!one||!two)return;
- const n=step===2?2:1;one.hidden=n!==1;two.hidden=n!==2;
+ const n=step===2?2:1;
+ if(n===2){
+  bjSkillPriceMode();
+  const requiredIds=['bjSkillTitle','bjSkillDescription','bjSkillCity','bjSkillAmount'];
+  for(const id of requiredIds){const field=document.getElementById(id);if(field&&field.required&&!field.checkValidity()){field.reportValidity();return;}}
+ }
+ one.hidden=n!==1;two.hidden=n!==2;
  const lang=typeof bjpLang==='function'?bjpLang():'fr',words=bjSkillStepLabels[lang]||bjSkillStepLabels.fr;
  if(label)label.textContent=words[n-1];if(fill)fill.style.width=n===1?'50%':'100%';
  if(workspace)workspace.scrollTop=0;
