@@ -1145,7 +1145,12 @@
 #bopeJobPublishPage .bjp-form label>span,#bopeJobPublishPage .bjp-field-title{color:#06469b!important}
 #bopeJobPublishPage .bjp-form input,#bopeJobPublishPage .bjp-form select,#bopeJobPublishPage .bjp-form textarea{background:#f2f7ff!important;border:1.5px solid #9dbce9!important;color:#102b50!important}
 #bopeJobPublishPage .bjp-form input:focus,#bopeJobPublishPage .bjp-form select:focus,#bopeJobPublishPage .bjp-form textarea:focus{background:#fff!important;border:2px solid #1769df!important;box-shadow:0 0 0 4px #1769df25!important}
-#bopeJobPublishPage #bjpSalary{background:#fff8ed!important;border:2px solid #f5a34d!important}
+#bopeJobPublishPage #bjpSalaryAmount,#bopeJobPublishPage #bjpSalaryCurrency,#bopeJobPublishPage #bjpSalaryPeriod{background:#fff!important;border:1.5px solid #FF6A00!important;color:#0A2540!important}
+#bopeJobPublishPage #bjpSalaryWrap .bjp-field-title,#bopeJobPublishPage #bjpSalaryWrap .bjp-salary-grid label>span{color:#0A2540!important}
+#bopeJobPublishPage .bjp-salary-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+#bopeJobPublishPage .bjp-salary-grid label{display:flex;flex-direction:column;gap:6px;margin:0;font-size:11px;color:#0A2540}
+#bopeJobPublishPage .bjp-salary-grid .bjp-salary-period{grid-column:1/-1}
+#bopeJobPublishPage #bjpSalaryAmount:focus,#bopeJobPublishPage #bjpSalaryCurrency:focus,#bopeJobPublishPage #bjpSalaryPeriod:focus{border:2px solid #FF6A00!important;box-shadow:0 0 0 3px #FF6A0025!important}
 #bopeJobPublishPage .bjp-types button{background:#e7f0ff!important;border:1.5px solid #7da9e8!important;color:#174b8d!important}
 #bopeJobPublishPage .bjp-types button.selected{background:linear-gradient(135deg,#1976ed,#08469e)!important;border:2px solid #ff9a24!important;color:#fff!important;box-shadow:0 5px 13px #1769df55!important}
 #bopeJobPublishPage .bjp-note{background:#e7f8ec!important;border:2px solid #48b66b!important;color:#176331!important}
@@ -2212,6 +2217,7 @@ function bjsQuickSearch(value,type){
  bopeJobSearchApply();
 }
 function bjsSalaryLabel(offer){
+ if(offer.contract_type!=='Stage'&&(offer.compensation_type==='À négocier'||offer.compensation_min==null||offer.compensation_period==='Negocier'))return 'Salaire à négocier';
  if(offer.contract_type==='Stage'){
   const amount=Number(offer.stage_fee_amount||0);
   const formatted=Number.isFinite(amount)?new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(amount):'';
@@ -2222,7 +2228,7 @@ function bjsSalaryLabel(offer){
  const amount=Number(offer.compensation_min||0);
  const formatted=Number.isFinite(amount)?new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(amount):'';
  const currency=offer.currency==='CDF'?'CDF':offer.currency==='EUR'?'€':'USD';
- const period=offer.compensation_period==='Mois'?' / mois':offer.compensation_period==='Jour'?' / jour':offer.compensation_period==='Heure'?' / heure':' / mission';
+ const period=offer.compensation_period==='Mois'?' / mois':offer.compensation_period==='Semaine'?' / semaine':offer.compensation_period==='Jour'?' / jour':offer.compensation_period==='Heure'?' / heure':' / mission';
  return 'Salaire : '+formatted+' '+currency+period;
 }
 function bjsRenderOffers(items){
@@ -2293,9 +2299,10 @@ function bjpChooseContract(button){
  bjpToggleStageFields(button.dataset.contract==='Stage');
 }
 function bjpToggleStageFields(isStage){
- const salaryWrap=document.getElementById('bjpSalaryWrap'),salary=document.getElementById('bjpSalary'),stageFields=document.getElementById('bjpStageFields'),fee=document.getElementById('bjpStageFee'),details=document.getElementById('bjpTrainingDetails'),descriptionWrap=document.getElementById('bjpDescriptionWrap'),description=document.getElementById('bjpDescription'),titleLabel=document.getElementById('bjpTitleLabel');
+ const salaryWrap=document.getElementById('bjpSalaryWrap'),salary=document.getElementById('bjpSalaryAmount'),stageFields=document.getElementById('bjpStageFields'),fee=document.getElementById('bjpStageFee'),details=document.getElementById('bjpTrainingDetails'),descriptionWrap=document.getElementById('bjpDescriptionWrap'),description=document.getElementById('bjpDescription'),titleLabel=document.getElementById('bjpTitleLabel');
  if(salaryWrap)salaryWrap.style.display=isStage?'none':'block';
  if(salary)salary.required=!isStage;
+ bjpUpdateSalaryRequirement();
  if(stageFields)stageFields.style.display=isStage?'block':'none';
  if(fee)fee.required=isStage;
  if(details)details.required=isStage;
@@ -2305,21 +2312,21 @@ function bjpToggleStageFields(isStage){
  const intro=document.querySelector('#bopeJobPublishPage .bjp-intro');
  if(intro)intro.textContent=bjpT(isStage?'stageIntro':'intro');
 }
-function bjpParseSalary(raw){
- const value=String(raw||'').trim().toUpperCase();
- const amountMatch=value.replace(/\s/g,'').match(/(\d+(?:[.,]\d+)?)/);
- if(!amountMatch)return null;
- const amount=Number(amountMatch[1].replace(',','.'));
- if(!(amount>0))return null;
- let currency='USD';
- if(/\bCDF\b|FC\b|FRANC/.test(value))currency='CDF';
- else if(/\bEUR\b|€/.test(value))currency='EUR';
- let period='Mois';
- if(/\bHEURE\b|\/H\b|PAR H/.test(value))period='Heure';
- else if(/\bJOUR\b|\/J\b|PAR JOUR/.test(value))period='Jour';
- else if(/\bMISSION\b/.test(value))period='Mission';
- else if(!/\bMOIS\b|\/MOIS|PAR MOIS/.test(value))return null;
- return {amount,currency,period};
+function bjpUpdateSalaryRequirement(){
+ const period=document.getElementById('bjpSalaryPeriod'),amount=document.getElementById('bjpSalaryAmount'),currency=document.getElementById('bjpSalaryCurrency');
+ const negotiable=period?.value==='Negocier';
+ if(amount)amount.required=!negotiable&&bjpPublishMode!=='Stage';
+ if(amount)amount.disabled=bjpPublishMode==='Stage';
+ if(currency)currency.disabled=bjpPublishMode==='Stage';
+ if(period)period.disabled=bjpPublishMode==='Stage';
+ if(amount&&negotiable){amount.value='';amount.placeholder='Facultatif';}
+}
+function bjpParseSalary(){
+ const period=document.getElementById('bjpSalaryPeriod')?.value||'Mois';
+ if(period==='Negocier')return {amount:null,currency:null,period:null,negotiable:true};
+ const raw=String(document.getElementById('bjpSalaryAmount')?.value||'').trim();
+ if(!/^\d+$/.test(raw)||Number(raw)<=0)return null;
+ return {amount:Number(raw),currency:document.getElementById('bjpSalaryCurrency')?.value||'USD',period,negotiable:false};
 }
 async function bopeJobPublishSubmit(event){
  event.preventDefault();
@@ -2343,9 +2350,9 @@ async function bopeJobPublishSubmit(event){
    application_instructions:'Les modalités de candidature seront communiquées par la structure d’accueil.',application_deadline:null
   };
  }else{
-  const salary=bjpParseSalary(document.getElementById('bjpSalary').value);
+  const salary=bjpParseSalary();
   const description=document.getElementById('bjpDescription').value.trim();
-  if(!salary){bjpSetStatus('Indique le salaire réel avec sa devise et sa période.',true);return;}
+  if(!salary){bjpSetStatus('Indique un montant en chiffres, ou choisis « À négocier ».',true);return;}
   if(description.length<30){bjpSetStatus('Décris le travail avec au moins 30 caractères.',true);return;}
   payload={
    employer_name:document.getElementById('bjpEmployer').value.trim(),
@@ -2353,7 +2360,7 @@ async function bopeJobPublishSubmit(event){
    description,
    city:document.getElementById('bjpCity').value.trim(),
    contract_type:contract,
-   compensation_type:'Salaire',compensation_min:salary.amount,compensation_max:null,currency:salary.currency,
+   compensation_type:salary.negotiable?'À négocier':'Salaire',compensation_min:salary.amount,compensation_max:null,currency:salary.currency,
    compensation_period:salary.period,stage_fee_amount:null,stage_fee_currency:null,stage_fee_period:null,training_details:null,
    application_instructions:'Les modalités de candidature seront communiquées par l’employeur.',application_deadline:null
   };
@@ -2362,7 +2369,7 @@ async function bopeJobPublishSubmit(event){
  try{
   if(typeof window.bcSubmitJobOffer!=='function')throw new Error('Le module de connexion BOPE n’est pas disponible. Recharge la page puis réessaie.');
   const result=await window.bcSubmitJobOffer(payload);if(result.error)throw result.error;
-  form.reset();document.getElementById('bjpCity').value='Kinshasa';
+  form.reset();document.getElementById('bjpCity').value='Kinshasa';bjpUpdateSalaryRequirement();
   if(bjpPublishMode==='Stage'){document.getElementById('bjpContract').value='Stage';bjpToggleStageFields(true);}
   else{document.querySelector('#bopeJobPublishPage .bjp-types button[data-contract="CDI"]').click();}
   bjpSetStatus('✅ Offre reçue ! Elle est enregistrée en attente de vérification. Elle ne sera visible qu’après validation par BOPE.');
@@ -4139,7 +4146,15 @@ function applyDRoute(route){
    <label><span>💼 Nom de l'entreprise</span><input id="bjpEmployer" maxlength="160" required placeholder="Ex. Boutique Mode Kin"></label>
    <label><span id="bjpTitleLabel">💼 Poste recherché</span><input id="bjpTitle" maxlength="180" required placeholder="Ex. Vendeuse"></label>
    <label><span>📍 Ville</span><input id="bjpCity" maxlength="120" required value="Kinshasa" placeholder="Ex. Kinshasa"></label>
-   <label id="bjpSalaryWrap"><span>💵 Salaire proposé</span><input id="bjpSalary" required inputmode="text" placeholder="Ex. 300 USD par mois"><small class="bjp-help">Indiquez la rémunération réelle proposée.</small></label>
+   <div id="bjpSalaryWrap" class="bjp-salary-fields">
+    <span class="bjp-field-title">💵 Salaire proposé</span>
+    <div class="bjp-salary-grid">
+     <label><span>Montant</span><input id="bjpSalaryAmount" type="number" min="1" step="1" inputmode="numeric" pattern="[0-9]*" placeholder="Ex. 300" required></label>
+     <label><span>Monnaie</span><select id="bjpSalaryCurrency" aria-label="Monnaie"><option value="USD">USD</option><option value="CDF">CDF</option></select></label>
+     <label class="bjp-salary-period"><span>Durée</span><select id="bjpSalaryPeriod" aria-label="Durée du salaire" onchange="bjpUpdateSalaryRequirement()"><option value="Mois">Par mois</option><option value="Semaine">Par semaine</option><option value="Jour">Par jour</option><option value="Heure">Par heure</option><option value="Mission">Par mission</option><option value="Negocier">À négocier</option></select></label>
+    </div>
+    <small class="bjp-help">Indiquez la rémunération réelle proposée.</small>
+   </div>
    <div id="bjpStageFields" style="display:none;border:1px solid #f0a23b;border-radius:12px;padding:12px;background:#fff8ed">
     <label><span>💳 Frais de stage à payer par le candidat</span><input id="bjpStageFee" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Montant des frais"><small class="bjp-help">La somme que le candidat devra payer à la structure d’accueil.</small></label>
     <div class="bjp-type-wrap"><span class="bjp-field-title">Devise et fréquence</span><div style="display:flex;gap:8px;flex-wrap:wrap">
