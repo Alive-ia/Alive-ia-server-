@@ -934,7 +934,7 @@
      <label>Ville<input id="baCity" maxlength="100" required placeholder="Ex. Kikwit"></label>
      <label>Quartier / Commune<input id="baArea" maxlength="120" placeholder="Préciser le quartier"></label>
     </div>
-    <label>Institution à contacter
+    <label>Institution concernée
      <select id="baInstitution" required>
       <option value="">Choisir une institution</option>
       <option>Police nationale</option><option>Pompiers</option>
@@ -942,6 +942,7 @@
       <option>Autorité locale</option><option>Autorité provinciale</option>
       <option>ANR</option><option>MONUSCO</option><option>Autre institution</option>
      </select>
+     <small>L'institution choisie sera indiquée dans l'alerte. Le contact direct sera activé après vérification de ses coordonnées et de son canal officiel.</small>
     </label>
     <label class="ba-upload">Photo ou vidéo (facultatif)
      <input id="baMedia" type="file" accept="image/*,video/*">
@@ -953,11 +954,11 @@
    </form>
    <section class="ba-card ba-recent">
     <h2>Alertes récentes</h2>
-    <p>Les alertes publiées apparaîtront ici lorsque le service de publication sera connecté.</p>
+    <div id="baRecentList"><p>Chargement des alertes…</p></div>
    </section>
    <section class="ba-card ba-recent">
     <h2>Mes alertes</h2>
-    <p>Tu pourras retrouver ici tes signalements et leur état de traitement.</p>
+    <div id="baMyList"><p>Connecte-toi pour retrouver tes signalements.</p></div>
    </section>
   </main>
  </div>
@@ -1974,9 +1975,9 @@
 
   function openCampus(){document.getElementById('campusPage').classList.add('show');}
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
-   function openBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.add('show');}
+   function openBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.add('show');if(window.bcLoadAlertLists)window.bcLoadAlertLists();}
    function closeBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.remove('show');}
-   function submitBopeAlert(event){event.preventDefault();const status=document.getElementById('baFormStatus');status.textContent='Interface prête. La publication publique, la republication sur BOPE SOCIALE et la transmission à l’institution seront activées après connexion sécurisée au serveur et vérification des contacts. Aucun signalement n’a encore été envoyé.';status.classList.add('visible');}
+   function submitBopeAlert(event){event.preventDefault();if(window.bcSubmitAlert){window.bcSubmitAlert(event);return;}const status=document.getElementById('baFormStatus');status.textContent='Connexion BOPE indisponible. Recharge la page et réessaie.';status.classList.add('visible');}
    function bopeFeatureNotice(name){alert(name+' : cet espace est en préparation. BOPE l’activera progressivement. 🇨🇩');}
   
 
@@ -4953,6 +4954,67 @@ function applyDRoute(route){
   }else{
    byId('bcPostStatus').textContent='🕒 Fil chronologique : les publications les plus récentes en premier.';
   }
+ };
+ window.bcLoadAlertLists=async function(){
+  const recentBox=byId('baRecentList'),mineBox=byId('baMyList');
+  if(!recentBox||!mineBox)return;
+  try{
+   if(!await bcInit())throw new Error('Connexion BOPE indisponible.');
+   const {data:sessionData,error:sessionError}=await bcClient.auth.getSession();if(sessionError)throw sessionError;
+   const user=sessionData?.session?.user||bcCurrentUser;
+   const render=(box,rows,emptyText)=>{
+    box.replaceChildren();
+    if(!rows||!rows.length){const p=document.createElement('p');p.textContent=emptyText;box.appendChild(p);return;}
+    rows.forEach(row=>{
+     const card=document.createElement('article');card.style.cssText='padding:12px;margin:9px 0;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#172033';
+     const title=document.createElement('strong');title.textContent='🚨 BOPE ALERTE';title.style.display='block';
+     const body=document.createElement('p');body.textContent=row.content.replace(/^🚨 BOPE ALERTE\s*/,'');body.style.cssText='white-space:pre-wrap;margin:7px 0;font-size:13px';
+     const meta=document.createElement('small');meta.textContent=(row.profiles?.display_name?row.profiles.display_name+' • ':'')+new Date(row.created_at).toLocaleString('fr-FR');meta.style.color='#667085';
+     card.append(title,body,meta);box.appendChild(card);
+    });
+   };
+   const query=()=>bcClient.from('bope_posts').select('id,content,created_at,profiles(display_name)').like('content','🚨 BOPE ALERTE%').order('created_at',{ascending:false}).limit(20);
+   const [recent,mine]=await Promise.all([query(),user?query().eq('author_id',user.id):Promise.resolve({data:[],error:null})]);
+   if(recent.error)throw recent.error;if(mine.error)throw mine.error;
+   render(recentBox,recent.data,'Aucune alerte publiée pour le moment.');
+   render(mineBox,mine.data,user?'Tu n’as pas encore publié d’alerte.':'Connecte-toi à BOPE SOCIAL pour retrouver tes alertes.');
+  }catch(error){
+   recentBox.textContent=error.message||'Impossible de charger les alertes.';
+   mineBox.textContent='Connecte-toi à BOPE SOCIAL pour retrouver tes alertes.';
+  }
+ };
+ window.bcSubmitAlert=async function(event){
+  event.preventDefault();
+  const status=byId('baFormStatus'),button=document.querySelector('#baAlertForm .ba-submit');
+  const type=byId('baType').value,description=byId('baDescription').value.trim(),city=byId('baCity').value.trim(),area=byId('baArea').value.trim(),institution=byId('baInstitution').value,file=byId('baMedia').files[0];
+  if(!type||!description||!city||!institution){status.textContent='Complète les champs obligatoires avant de publier.';status.classList.add('visible');return;}
+  if(description.length<10){status.textContent='Décris un peu plus précisément la situation (10 caractères minimum).';status.classList.add('visible');return;}
+  const allowed=['image/jpeg','image/png','image/webp','video/mp4','video/webm'];
+  if(file&&(!allowed.includes(file.type)||file.size>50*1024*1024)){status.textContent='Format non accepté ou média supérieur à 50 Mo.';status.classList.add('visible');return;}
+  if(!await bcInit()){status.textContent='Connexion BOPE indisponible. Réessaie dans un instant.';status.classList.add('visible');return;}
+  const {data:sessionData,error:sessionError}=await bcClient.auth.getSession();
+  if(sessionError||!sessionData?.session?.user){status.textContent='Connecte-toi d’abord à BOPE SOCIAL pour publier une alerte.';status.classList.add('visible');return;}
+  const user=sessionData.session.user;let mediaPath=null,mediaUrl=null,mediaType='none';
+  const content='🚨 BOPE ALERTE\nType : '+type+'\nInstitution concernée : '+institution+'\nLocalisation : '+city+(area?' • '+area:'')+'\nDescription : '+description;
+  button.disabled=true;button.textContent='Publication…';status.textContent='Enregistrement de ton alerte et publication sur BOPE SOCIAL…';status.classList.add('visible');
+  try{
+   if(file){
+    const ext=(file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'')||'file';
+    mediaPath=user.id+'/alert-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+    const upload=await bcClient.storage.from('bope-posts').upload(mediaPath,file,{upsert:false,contentType:file.type});
+    if(upload.error)throw new Error('Envoi du média impossible : '+upload.error.message);
+    mediaUrl=bcClient.storage.from('bope-posts').getPublicUrl(mediaPath).data.publicUrl;
+    mediaType=file.type.startsWith('video/')?'video':'image';
+   }
+   const {error:insertError}=await bcClient.from('bope_posts').insert({author_id:user.id,content,media_url:mediaUrl,media_type:mediaType,background_style:'default'});
+   if(insertError)throw insertError;
+   byId('baAlertForm').reset();
+   status.textContent='✓ Alerte publiée sur BOPE ALERTE et BOPE SOCIAL. L’institution choisie est indiquée dans le signalement, mais elle n’a pas encore été contactée automatiquement.';
+   await window.bcLoadAlertLists();
+  }catch(error){
+   if(mediaPath)await bcClient.storage.from('bope-posts').remove([mediaPath]);
+   status.textContent=error.message||'Une erreur est survenue pendant la publication.';
+  }finally{button.disabled=false;button.textContent='🚨 Publier une alerte';}
  };
  window.bcPublishPost=async function(){
   if(!bcClient||!bcCurrentUser){byId('bcPostStatus').textContent='Connecte-toi pour publier.';return;}
