@@ -890,7 +890,7 @@
       <button class="bope-hub-btn social" onclick="openBopeCreators()"><span class="hub-icon" style="background:#080808;border:1px solid #a51c2d;flex-direction:column;gap:1px"><strong style="color:#e00000;font-size:24px;line-height:1;font-weight:900">B.S</strong><span style="color:#fff;font-size:7px;line-height:1.1;font-weight:700">bope sociale</span></span><span class="hub-name">BOPE SOCIAL</span></button>
       <button class="bope-hub-btn money" onclick="bopeFeatureNotice('BOPE MONÉTISATION')"><span class="hub-icon">💰</span><span class="hub-name">BOPE MONÉTISATION</span><small>RÉCOMPENSES CRÉATEURS</small></button>
       <button class="bope-hub-btn campus" onclick="openCampus()"><span class="hub-icon">🎓</span><span class="hub-name">BOPE CAMPUS</span><small>ÉTUDES & FORMATION</small></button>
-      <button class="bope-hub-btn services" onclick="bopeFeatureNotice('BOPE SERVICES')"><span class="hub-icon">🛠️</span><span class="hub-name">BOPE SERVICES</span><small>PROS & SERVICES</small></button>
+      <button class="bope-hub-btn alert" onclick="openBopeAlert()"><span class="hub-icon">🚨</span><span class="hub-name">BOPE ALERTE</span><small>ALERTES & SIGNALEMENTS</small></button>
       <button class="bope-hub-btn voice" onclick="bopeFeatureNotice('BOPE VOICE')"><span class="hub-icon">🎙️</span><span class="hub-name">BOPE VOICE</span><small>ASSISTANT VOCAL</small></button>
       <button class="bope-hub-btn business" onclick="bopeFeatureNotice('BOPE BUSINESS')"><span class="hub-icon">📈</span><span class="hub-name">BOPE BUSINESS</span><small>OUTILS POUR COMMERÇANTS</small></button>
       <button class="bope-hub-btn sports" onclick="openBopeSports()"><span class="hub-icon">⚽</span><span class="hub-name">BOPE SPORTS</span><small>SCORES & ACTUALITÉS SPORTIVES</small></button>
@@ -902,6 +902,66 @@
 
 
 
+
+<section id="bopeAlertPage" aria-label="BOPE ALERTE">
+ <div class="ba-wrap">
+  <header class="ba-header">
+   <button type="button" class="ba-back" onclick="closeBopeAlert()">← BOPE IA</button>
+   <div><strong>🚨 BOPE ALERTE</strong><small>Signaler. Informer. Protéger.</small></div>
+  </header>
+  <main class="ba-main">
+   <div class="ba-hero">
+    <span>🚨</span>
+    <h1>Un problème à signaler ?</h1>
+    <p>Décris la situation et choisis le service de l'État concerné.</p>
+    <button type="button" onclick="document.getElementById('baAlertForm').scrollIntoView({behavior:'smooth',block:'start'})">＋ Publier une alerte</button>
+   </div>
+   <form id="baAlertForm" class="ba-card" onsubmit="submitBopeAlert(event)">
+    <h2>Nouvelle alerte</h2>
+    <label>Type de problème
+     <select id="baType" required>
+      <option value="">Choisir le type d'alerte</option>
+      <option>Accident</option><option>Incendie</option><option>Vol ou cambriolage</option>
+      <option>Agression ou menace</option><option>Personne disparue</option>
+      <option>Inondation</option><option>Catastrophe naturelle</option>
+      <option>Urgence sanitaire</option><option>Autre danger</option>
+     </select>
+    </label>
+    <label>Description du problème
+     <textarea id="baDescription" rows="4" maxlength="1500" required placeholder="Explique clairement ce qui se passe..."></textarea>
+    </label>
+    <div class="ba-two">
+     <label>Ville<input id="baCity" maxlength="100" required placeholder="Ex. Kikwit"></label>
+     <label>Quartier / Commune<input id="baArea" maxlength="120" placeholder="Préciser le quartier"></label>
+    </div>
+    <label>Institution à contacter
+     <select id="baInstitution" required>
+      <option value="">Choisir une institution</option>
+      <option>Police nationale</option><option>Pompiers</option>
+      <option>Protection civile</option><option>Hôpital / Ambulance</option>
+      <option>Autorité locale</option><option>Autorité provinciale</option>
+      <option>ANR</option><option>MONUSCO</option><option>Autre institution</option>
+     </select>
+    </label>
+    <label class="ba-upload">Photo ou vidéo (facultatif)
+     <input id="baMedia" type="file" accept="image/*,video/*">
+     <small>Ajoute uniquement un média utile au signalement. Évite de montrer des victimes sans leur consentement.</small>
+    </label>
+    <button class="ba-submit" type="submit">🚨 Publier une alerte</button>
+    <p id="baFormStatus" class="ba-status" role="status" aria-live="polite"></p>
+    <p class="ba-disclaimer">En cas de danger immédiat, contacte aussi directement les services d'urgence locaux. L'envoi de ce formulaire ne signifie pas encore que l'institution a reçu ton signalement.</p>
+   </form>
+   <section class="ba-card ba-recent">
+    <h2>Alertes récentes</h2>
+    <p>Les alertes publiées apparaîtront ici lorsque le service de publication sera connecté.</p>
+   </section>
+   <section class="ba-card ba-recent">
+    <h2>Mes alertes</h2>
+    <p>Tu pourras retrouver ici tes signalements et leur état de traitement.</p>
+   </section>
+  </main>
+ </div>
+</section>
 <section id="bopeJobsPage" aria-label="BOPE JOBS">
  <div class="bj-wrap">
   <header class="bj-header">
@@ -1914,6 +1974,9 @@
 
   function openCampus(){document.getElementById('campusPage').classList.add('show');}
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
+   function openBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.add('show');}
+   function closeBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.remove('show');}
+   function submitBopeAlert(event){event.preventDefault();const status=document.getElementById('baFormStatus');status.textContent='Interface prête. La publication publique, la republication sur BOPE SOCIALE et la transmission à l’institution seront activées après connexion sécurisée au serveur et vérification des contacts. Aucun signalement n’a encore été envoyé.';status.classList.add('visible');}
    function bopeFeatureNotice(name){alert(name+' : cet espace est en préparation. BOPE l’activera progressivement. 🇨🇩');}
   
 
@@ -7536,6 +7599,33 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bjPublicSkillsPage .bj-public-skills-list article strong{color:#FFFFFF!important}
 #bjPublicSkillsPage .bj-public-skills-list article button{background:#0F3D2E!important;color:#FFFFFF!important}
 </style>
+<style id="bope-alert-style">
+ .bope-hub-btn.alert{--hub-a:#991b1b;--hub-b:#ef4444;--hub-border:#fca5a5}
+ #bopeAlertPage{display:none;position:fixed;inset:0;z-index:10020;overflow-y:auto;background:#f3f5f9;color:#14213d;font-family:Arial,sans-serif}
+ #bopeAlertPage.show{display:block}
+ #bopeAlertPage *{box-sizing:border-box}
+ .ba-wrap{max-width:620px;min-height:100%;margin:0 auto;padding-bottom:28px}
+ .ba-header{min-height:72px;padding:10px 15px;background:#102544;color:#fff;display:flex;align-items:center;gap:13px}
+ .ba-header>div{display:flex;flex-direction:column;gap:3px}.ba-header strong{font-size:19px}.ba-header small{font-size:11px;color:#d5e2f5}
+ .ba-back{border:1px solid #ffffff65;border-radius:9px;background:#ffffff16;color:#fff;padding:9px 10px;font-weight:700;font-size:12px}
+ .ba-main{padding:15px}
+ .ba-hero{padding:22px 16px;border-radius:17px;background:linear-gradient(145deg,#7f1d1d,#dc2626);color:#fff;text-align:center;box-shadow:0 6px 18px #991b1b30}
+ .ba-hero>span{font-size:35px}.ba-hero h1{font-size:22px;margin:7px 0}.ba-hero p{font-size:13px;line-height:1.45;margin:0 0 15px;color:#fee2e2}
+ .ba-hero button{border:0;border-radius:10px;background:#fff;color:#991b1b;padding:12px 18px;font-weight:800}
+ .ba-card{margin-top:15px;padding:16px;border:1px solid #dce3ed;border-radius:15px;background:#fff;box-shadow:0 3px 12px #14213a0b}
+ .ba-card h2{margin:0 0 14px;font-size:18px;color:#14213d}
+ .ba-card label{display:block;margin:0 0 13px;font-size:13px;font-weight:700;color:#243b5a}
+ .ba-card input,.ba-card select,.ba-card textarea{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#14213d;font:14px Arial,sans-serif;min-height:44px}
+ .ba-card textarea{resize:vertical;line-height:1.45}
+ .ba-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .ba-upload small{display:block;margin-top:6px;font-size:11px;line-height:1.4;color:#64748b;font-weight:400}
+ .ba-submit{width:100%;min-height:49px;border:0;border-radius:11px;background:#dc2626;color:#fff;font-size:15px;font-weight:800}
+ .ba-status{display:none;padding:11px;border-radius:9px;background:#fff7ed;color:#9a3412;font-size:12px;line-height:1.5}
+ .ba-status.visible{display:block}
+ .ba-disclaimer{font-size:11px;line-height:1.5;color:#64748b}
+ .ba-recent p{font-size:13px;line-height:1.5;color:#64748b;margin:0}
+ @media(max-width:380px){.ba-main{padding:10px}.ba-header{gap:8px;padding:9px}.ba-header strong{font-size:17px}.ba-back{font-size:10px;padding:8px 7px}.ba-two{grid-template-columns:1fr}}
+ </style>
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
 #bopeSportsPage .bs-wrap{background:radial-gradient(ellipse at 50% -12%,#145b32 0%,#0a2e1a 48%,#061d11 100%);padding-top:12px}
