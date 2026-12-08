@@ -925,7 +925,7 @@
 <label>Décris le besoin<textarea id="bhDescription" rows="4" maxlength="1500" required placeholder="Explique simplement l'aide nécessaire..."></textarea></label>
 <div class="ba-two"><label>Nombre approximatif de personnes<input id="bhPeople" type="number" min="1" max="100000"></label><label>Téléphone (facultatif)<input id="bhPhone" type="tel" maxlength="30"></label></div>
 <button class="ba-submit bh-submit" type="submit">Envoyer ma demande</button><p id="bhRequestStatus" class="ba-status" role="status" aria-live="polite"></p><p class="ba-disclaimer">Ne publie pas de coordonnées sensibles ni la position précise de personnes déplacées ou en danger. Aucun document d'identité n'est demandé.</p></form>
-<section class="ba-card ba-recent"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">🔔 Mes notifications</h2><button type="button" onclick="window.bcLoadHumanitarianNotifications&&window.bcLoadHumanitarianNotifications('bhRequesterNotifications')" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#174c80;font-weight:700">Actualiser</button></div><div id="bhRequesterNotifications"></div></section><section class="ba-card ba-recent"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">📋 Mes demandes d'aide</h2><button type="button" onclick="window.bcLoadHumanitarianRequests&&window.bcLoadHumanitarianRequests()" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#174c80;font-weight:700">Actualiser</button></div><div id="bhMyRequests"><p>Connecte-toi à BOPE SOCIAL pour retrouver tes demandes.</p></div></section>
+<section class="ba-card ba-recent"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">🔔 Mes notifications</h2><button type="button" class="bhSoundToggle" onclick="window.bcToggleHumanitarianSound&&window.bcToggleHumanitarianSound(this)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#eff6ff;color:#174c80;font-weight:700">🔔 Activer le son</button></div><button type="button" onclick="window.bcLoadHumanitarianNotifications&&window.bcLoadHumanitarianNotifications('bhRequesterNotifications')" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#174c80;font-weight:700">Actualiser</button></div><div id="bhRequesterNotifications"></div></section><section class="ba-card ba-recent"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">📋 Mes demandes d'aide</h2><button type="button" onclick="window.bcLoadHumanitarianRequests&&window.bcLoadHumanitarianRequests()" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#174c80;font-weight:700">Actualiser</button></div><div id="bhMyRequests"><p>Connecte-toi à BOPE SOCIAL pour retrouver tes demandes.</p></div></section>
 </section>
 <section id="bhOrganizationPage" class="bh-subpage" aria-label="Organisation ou association">
  <button type="button" class="ba-back bh-page-back" onclick="closeHumanitarianPage()">← Retour à AIDE HUMANITAIRE</button>
@@ -939,7 +939,7 @@
   <button type="button" onclick="window.bcLoadHumanitarianOrganizationWorkspace&&window.bcLoadHumanitarianOrganizationWorkspace()" style="padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#174c80;font-weight:700">Actualiser</button>
  </div>
  <p style="font-size:12px;color:#64748b;line-height:1.5">Après vérification, une organisation autorisée voit uniquement les demandes qui lui sont attribuées. Les coordonnées du demandeur restent privées.</p>
- <p id="bhOrgWorkspaceStatus" class="ba-status visible" role="status" aria-live="polite">Connecte-toi pour vérifier l'accès de ton organisation.</p><h3>🔔 Notifications de l’organisation</h3><div id="bhOrgNotifications"></div>
+ <p id="bhOrgWorkspaceStatus" class="ba-status visible" role="status" aria-live="polite">Connecte-toi pour vérifier l'accès de ton organisation.</p><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">🔔 Notifications de l’organisation</h3><button type="button" class="bhSoundToggle" onclick="window.bcToggleHumanitarianSound&&window.bcToggleHumanitarianSound(this)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#eff6ff;color:#174c80;font-weight:700">🔔 Activer le son</button></div><div id="bhOrgNotifications"></div>
  <div id="bhAssignedRequests"><p style="font-size:13px;color:#64748b">Aucune demande affichée.</p></div>
 </section>
 </section>
@@ -2029,7 +2029,7 @@
 
   function openCampus(){document.getElementById('campusPage').classList.add('show');}
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
-   function openBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.add('show');if(window.bcLoadAlertLists)window.bcLoadAlertLists();if(window.bcLoadHumanitarianRequests)window.bcLoadHumanitarianRequests();if(window.bcLoadHumanitarianNotifications)window.bcLoadHumanitarianNotifications('bhRequesterNotifications');if(window.bcLoadHumanitarianOrganizationWorkspace)window.bcLoadHumanitarianOrganizationWorkspace();}
+   function openBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.add('show');if(window.bcStartHumanitarianNotificationPolling)window.bcStartHumanitarianNotificationPolling();if(window.bcLoadAlertLists)window.bcLoadAlertLists();if(window.bcLoadHumanitarianRequests)window.bcLoadHumanitarianRequests();if(window.bcLoadHumanitarianNotifications)window.bcLoadHumanitarianNotifications('bhRequesterNotifications');if(window.bcLoadHumanitarianOrganizationWorkspace)window.bcLoadHumanitarianOrganizationWorkspace();}
    function closeBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.remove('show');}
    function openHumanitarianPage(which){const main=document.querySelector("#bopeAlertPage .ba-main");if(!main)return;main.classList.add("bh-subpage-mode");document.querySelectorAll("#bopeAlertPage .bh-subpage").forEach(p=>p.classList.remove("active"));const pages={request:"bhRequestPage",organization:"bhOrganizationPage",recent:"baRecentPage",myalerts:"baMyAlertsPage",admin:"baAdminPage"};const target=document.getElementById(pages[which]||"bhRequestPage");if(target){target.classList.add("active");main.scrollTo({top:0,behavior:"smooth"});if(which==="request"&&window.bcLoadHumanitarianRequests)window.bcLoadHumanitarianRequests();if(which==="admin"&&window.bcLoadHumanitarianAdmin)window.bcLoadHumanitarianAdmin();}}
    function closeHumanitarianPage(){const main=document.querySelector("#bopeAlertPage .ba-main");if(!main)return;main.classList.remove("bh-subpage-mode");document.querySelectorAll("#bopeAlertPage .bh-subpage").forEach(p=>p.classList.remove("active"));main.scrollTo({top:0,behavior:"smooth"});}
@@ -5046,6 +5046,27 @@ function applyDRoute(route){
  };
   function bhStatus(id,msg,bad=false){const e=document.getElementById(id);if(e){e.textContent=msg;e.classList.add('visible');e.style.background=bad?'#fef2f2':'#ecfdf5';e.style.color=bad?'#991b1b':'#166534';}}
 
+ const bhSeenNotificationIds={};
+ let bhAudioContext=null,bhNotificationTimer=null;
+ window.bcToggleHumanitarianSound=function(button){
+  try{const active=localStorage.getItem('bope_humanitarian_sound')==='1';
+   if(!active){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw new Error('unsupported');bhAudioContext=bhAudioContext||new AudioCtx();if(bhAudioContext.state==='suspended')bhAudioContext.resume();localStorage.setItem('bope_humanitarian_sound','1');}
+   else localStorage.setItem('bope_humanitarian_sound','0');
+   const on=localStorage.getItem('bope_humanitarian_sound')==='1';document.querySelectorAll('.bhSoundToggle').forEach(b=>{b.textContent=on?'🔔 Son activé':'🔕 Son désactivé';b.setAttribute('aria-pressed',String(on));});
+  }catch(e){if(button)button.textContent='Son indisponible';}
+ };
+ function bhPlayNotificationSound(){
+  if(localStorage.getItem('bope_humanitarian_sound')!=='1')return;
+  try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;bhAudioContext=bhAudioContext||new AudioCtx();if(bhAudioContext.state==='suspended')return;
+   const o=bhAudioContext.createOscillator(),g=bhAudioContext.createGain();o.type='sine';o.frequency.setValueAtTime(880,bhAudioContext.currentTime);
+   g.gain.setValueAtTime(0.0001,bhAudioContext.currentTime);g.gain.exponentialRampToValueAtTime(0.12,bhAudioContext.currentTime+0.025);g.gain.exponentialRampToValueAtTime(0.0001,bhAudioContext.currentTime+0.32);o.connect(g);g.connect(bhAudioContext.destination);o.start();o.stop(bhAudioContext.currentTime+0.34);
+  }catch(e){}
+ }
+ window.bcStartHumanitarianNotificationPolling=function(){
+  document.querySelectorAll('.bhSoundToggle').forEach(b=>{const on=localStorage.getItem('bope_humanitarian_sound')==='1';b.textContent=on?'🔔 Son activé':'🔔 Activer le son';b.setAttribute('aria-pressed',String(on));});
+  if(bhNotificationTimer)return;
+  bhNotificationTimer=setInterval(()=>{const page=byId('bopeAlertPage');if(!page||!page.classList.contains('show')||document.hidden)return;window.bcLoadHumanitarianNotifications('bhRequesterNotifications');window.bcLoadHumanitarianNotifications('bhOrgNotifications');},25000);
+ };
  window.bcLoadHumanitarianNotifications=async function(containerId){
   const box=byId(containerId);if(!box)return;
   try{
@@ -5054,7 +5075,7 @@ function applyDRoute(route){
    if(!sessionData?.session?.user){box.textContent='Connecte-toi pour consulter tes notifications.';return;}
    const {data,error}=await bcClient.functions.invoke('bope-humanitarian',{body:{action:'list_notifications'}});
    if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);
-   const rows=data.notifications||[];box.replaceChildren();
+   const rows=data.notifications||[];const previous=bhSeenNotificationIds[containerId];const current=rows.map(n=>String(n.id));if(previous&&current.some(id=>!previous.has(id)))bhPlayNotificationSound();bhSeenNotificationIds[containerId]=new Set(current);box.replaceChildren();
    if(!rows.length){box.textContent='Aucune notification pour le moment.';return;}
    rows.forEach(n=>{
     const card=document.createElement('article');card.style.cssText='padding:10px;margin:8px 0;border:1px solid #dbe3ed;border-radius:10px;background:'+(n.read_at?'#fff':'#eff6ff')+';color:#172033';
