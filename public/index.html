@@ -928,6 +928,15 @@
 <label>Nom de l'organisation<input id="bhOrgName" maxlength="160" required></label><label>Type d'organisation<select id="bhOrgType" required><option value="">Choisir</option><option value="ngo">ONG</option><option value="humanitarian_organization">Organisation humanitaire</option><option value="public_service">Service public</option><option value="association">Association</option><option value="other">Autre</option></select></label>
 <label>Description / mission<input id="bhOrgDescription" maxlength="500"></label><div class="ba-two"><label>E-mail<input id="bhOrgEmail" type="email" maxlength="160"></label><label>Téléphone<input id="bhOrgPhone" type="tel" maxlength="30"></label></div>
 <button class="ba-submit bh-submit" type="submit">Soumettre l'organisation</button><p id="bhOrgStatus" class="ba-status" role="status" aria-live="polite"></p></form>
+<section id="bhOrgWorkspace" class="ba-card" aria-label="Espace organisation humanitaire">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <h2 style="margin:0">🤝 Espace organisation</h2>
+  <button type="button" onclick="window.bcLoadHumanitarianOrganizationWorkspace&&window.bcLoadHumanitarianOrganizationWorkspace()" style="padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#174c80;font-weight:700">Actualiser</button>
+ </div>
+ <p style="font-size:12px;color:#64748b;line-height:1.5">Après vérification, une organisation autorisée voit uniquement les demandes qui lui sont attribuées. Les coordonnées du demandeur restent privées.</p>
+ <p id="bhOrgWorkspaceStatus" class="ba-status visible" role="status" aria-live="polite">Connecte-toi pour vérifier l'accès de ton organisation.</p>
+ <div id="bhAssignedRequests"><p style="font-size:13px;color:#64748b">Aucune demande affichée.</p></div>
+</section>
 <form id="baAlertForm" class="ba-card" onsubmit="submitBopeAlert(event)">
     <h2>Nouvelle alerte</h2>
     <label>Type de problème
@@ -1993,7 +2002,7 @@
 
   function openCampus(){document.getElementById('campusPage').classList.add('show');}
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
-   function openBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.add('show');if(window.bcLoadAlertLists)window.bcLoadAlertLists();if(window.bcLoadHumanitarianRequests)window.bcLoadHumanitarianRequests();}
+   function openBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.add('show');if(window.bcLoadAlertLists)window.bcLoadAlertLists();if(window.bcLoadHumanitarianRequests)window.bcLoadHumanitarianRequests();if(window.bcLoadHumanitarianOrganizationWorkspace)window.bcLoadHumanitarianOrganizationWorkspace();}
    function closeBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.remove('show');}
    function submitBopeAlert(event){event.preventDefault();if(window.bcSubmitAlert){window.bcSubmitAlert(event);return;}const status=document.getElementById('baFormStatus');status.textContent='Connexion BOPE indisponible. Recharge la page et réessaie.';status.classList.add('visible');}
    function bopeFeatureNotice(name){alert(name+' : cet espace est en préparation. BOPE l’activera progressivement. 🇨🇩');}
@@ -5010,6 +5019,42 @@ function applyDRoute(route){
  window.bcLoadHumanitarianRequests=async function(){const box=byId('bhMyRequests');if(!box)return;try{if(!await bcInit())throw new Error('Connexion BOPE indisponible.');const {data:sd,error:se}=await bcClient.auth.getSession();if(se)throw se;const u=sd?.session?.user||bcCurrentUser;if(!u){box.textContent='Connecte-toi à BOPE SOCIAL pour retrouver tes demandes.';return;}const {data,error}=await bcClient.from('bope_humanitarian_requests').select('category,city,description,people_count,status,created_at').eq('requester_id',u.id).order('created_at',{ascending:false}).limit(30);if(error)throw error;box.replaceChildren();if(!data?.length){box.textContent='Tu n’as pas encore envoyé de demande.';return;}const cats={food:'Nourriture',water:'Eau potable',healthcare:'Soins / Médicaments',shelter:'Hébergement',clothing:'Vêtements',family_tracing:'Recherche familiale',other:'Autre assistance'},st={submitted:'🟡 Demande publiée',under_review:'🔵 En vérification',assistance_in_progress:'🟠 Assistance en cours',assistance_provided:'🟢 Assistance apportée',closed:'⚪ Clôturée'};data.forEach(x=>{const c=document.createElement('article');c.style.cssText='padding:12px;margin:9px 0;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#172033';const t=document.createElement('strong');t.textContent=cats[x.category]||'Demande d’aide';const b=document.createElement('p');b.textContent=st[x.status]||st.submitted;b.style.color='#1d4ed8';const d=document.createElement('p');d.textContent=x.description;d.style.whiteSpace='pre-wrap';const m=document.createElement('small');m.textContent=x.city+' • '+new Date(x.created_at).toLocaleString('fr-FR');c.append(t,b,d,m);box.append(c);});}catch(e){box.textContent=e.message||'Chargement impossible.';}};
  window.submitHumanitarianRequest=async function(ev){ev.preventDefault();const b=ev.submitter;if(b){b.disabled=true;b.textContent='Envoi…';}try{if(!await bcInit())throw new Error('Connexion BOPE indisponible.');const {data:sd,error:se}=await bcClient.auth.getSession();if(se)throw se;const u=sd?.session?.user||bcCurrentUser;if(!u)throw new Error('Connecte-toi d’abord à BOPE SOCIAL.');const payload={requester_id:u.id,category:byId('bhCategory').value,city:byId('bhCity').value.trim(),locality:byId('bhNeighborhood').value.trim()||null,neighborhood:byId('bhNeighborhood').value.trim()||null,description:byId('bhDescription').value.trim(),people_count:byId('bhPeople').value?Number(byId('bhPeople').value):null,contact_phone:byId('bhPhone').value.trim()||null};const {error}=await bcClient.from('bope_humanitarian_requests').insert(payload);if(error)throw error;byId('bhRequestForm').reset();bhStatus('bhRequestStatus','✓ Demande enregistrée de manière privée. Elle n’a pas encore été attribuée à une organisation.');await window.bcLoadHumanitarianRequests();}catch(e){bhStatus('bhRequestStatus',e.message||'Envoi impossible.',true);}finally{if(b){b.disabled=false;b.textContent='Envoyer ma demande';}}};
  window.submitHumanitarianOrganization=async function(ev){ev.preventDefault();const b=ev.submitter;if(b){b.disabled=true;b.textContent='Envoi…';}try{if(!await bcInit())throw new Error('Connexion BOPE indisponible.');const {data:sd,error:se}=await bcClient.auth.getSession();if(se)throw se;const u=sd?.session?.user||bcCurrentUser;if(!u)throw new Error('Connecte-toi d’abord à BOPE SOCIAL.');const payload={owner_user_id:u.id,organization_name:byId('bhOrgName').value.trim(),organization_type:byId('bhOrgType').value,description:byId('bhOrgDescription').value.trim()||null,contact_email:byId('bhOrgEmail').value.trim()||null,contact_phone:byId('bhOrgPhone').value.trim()||null};const {error}=await bcClient.from('bope_humanitarian_organizations').insert(payload);if(error)throw error;byId('bhOrgForm').reset();bhStatus('bhOrgStatus','✓ Organisation enregistrée. Vérification nécessaire avant tout accès aux demandes.');}catch(e){bhStatus('bhOrgStatus',e.message||'Enregistrement impossible.',true);}finally{if(b){b.disabled=false;b.textContent='Soumettre l’organisation';}}};
+window.bcLoadHumanitarianOrganizationWorkspace=async function(){
+ const status=byId('bhOrgWorkspaceStatus'),box=byId('bhAssignedRequests');if(!status||!box)return;
+ box.replaceChildren();status.textContent='Vérification de l’organisation…';status.style.background='#eff6ff';status.style.color='#1d4ed8';
+ try{
+  if(!await bcInit())throw new Error('Connexion BOPE indisponible.');
+  const {data:sd,error:se}=await bcClient.auth.getSession();if(se)throw se;
+  const user=sd?.session?.user||bcCurrentUser;if(!user)throw new Error('Connecte-toi à BOPE SOCIAL pour accéder à cet espace.');
+  const call=async(payload)=>{const {data,error}=await bcClient.functions.invoke('bope-humanitarian',{body:payload});if(error)throw new Error(data?.error||error.message||'Service humanitaire indisponible.');if(data?.error)throw new Error(data.error);return data;};
+  const info=await call({action:'organization_status'}),org=info.organization;
+  if(!org){status.textContent='Aucune organisation n’est encore associée à ce compte. Enregistre ton organisation dans le formulaire ci-dessus.';status.style.background='#fff7ed';status.style.color='#9a3412';return;}
+  const orgName=document.createElement('strong');orgName.textContent=org.organization_name+' • ';
+  const state=document.createElement('span');const labels={pending:'🟡 Vérification en attente',verified:'🟢 Organisation vérifiée',rejected:'🔴 Demande refusée',suspended:'⛔ Accès suspendu'};state.textContent=labels[org.verification_status]||'Statut inconnu';
+  status.replaceChildren(orgName,state);
+  if(!info.can_access_requests){status.style.background='#fff7ed';status.style.color='#9a3412';const note=document.createElement('p');note.textContent='Aucune demande humanitaire n’est accessible avant la vérification de l’organisation.';box.append(note);return;}
+  status.style.background='#ecfdf5';status.style.color='#166534';
+  const result=await call({action:'list_assigned_requests'}),requests=result.requests||[];
+  if(!requests.length){box.textContent='Aucune demande ne vous a encore été attribuée.';return;}
+  const categories={food:'Nourriture',water:'Eau potable',healthcare:'Soins de santé / Médicaments',shelter:'Hébergement',clothing:'Vêtements',family_tracing:'Recherche familiale',other:'Autre assistance'};
+  const statuses={submitted:'🟡 Demande publiée',under_review:'🔵 En vérification',assistance_in_progress:'🟠 Assistance en cours',assistance_provided:'🟢 Assistance apportée'};
+  const next={submitted:{value:'under_review',label:'Commencer la vérification'},under_review:{value:'assistance_in_progress',label:'Démarrer l’assistance'},assistance_in_progress:{value:'assistance_provided',label:'Confirmer l’assistance apportée'}};
+  requests.forEach(row=>{
+   const card=document.createElement('article');card.style.cssText='padding:13px;margin:10px 0;border:1px solid #dbe3ed;border-radius:12px;background:#fff;color:#172033';
+   const title=document.createElement('strong');title.textContent=categories[row.category]||'Demande d’aide';
+   const badge=document.createElement('p');badge.textContent=statuses[row.status]||row.status;badge.style.cssText='font-size:12px;font-weight:700;color:#1d4ed8;margin:7px 0';
+   const desc=document.createElement('p');desc.textContent=row.description;desc.style.cssText='white-space:pre-wrap;font-size:13px;line-height:1.5';
+   const place=document.createElement('p');place.textContent='Localité : '+[row.city,row.locality,row.neighborhood].filter(Boolean).join(' • ');place.style.fontSize='12px';
+   const people=document.createElement('p');people.textContent=row.people_count?'Personnes concernées : environ '+row.people_count:'Nombre de personnes non précisé';people.style.fontSize='12px';
+   card.append(title,badge,desc,place,people);
+   if(row.contact_phone){const phone=document.createElement('p');phone.textContent='Téléphone privé du demandeur : '+row.contact_phone;phone.style.cssText='font-size:12px;font-weight:700;color:#0f5132';card.append(phone);}
+   const action=next[row.status];
+   if(action){const btn=document.createElement('button');btn.type='button';btn.textContent=action.label;btn.style.cssText='width:100%;margin-top:8px;padding:11px;border:0;border-radius:9px;background:#0f3d2e;color:#fff;font-weight:700';btn.addEventListener('click',async()=>{btn.disabled=true;btn.textContent='Enregistrement…';try{await call({action:'update_request_status',request_id:row.id,status:action.value});status.textContent='✓ Suivi de la demande mis à jour.';await window.bcLoadHumanitarianOrganizationWorkspace();}catch(err){status.textContent=err.message||'Mise à jour impossible.';status.style.background='#fef2f2';status.style.color='#991b1b';btn.disabled=false;btn.textContent=action.label;}});card.append(btn);}
+   else if(row.status==='assistance_provided'){const done=document.createElement('small');done.textContent='Suivi terminé : assistance déclarée comme apportée.';done.style.color='#166534';card.append(done);}
+   box.append(card);
+  });
+ }catch(error){status.textContent=error.message||'Impossible de charger l’espace organisation.';status.style.background='#fef2f2';status.style.color='#991b1b';box.textContent='Les demandes ne sont pas accessibles.';}
+};
 async function bcCallAlertAdmin(payload){
   const {data,error}=await bcClient.functions.invoke('bope-alert-admin',{body:payload});
   if(error)throw new Error(data?.error||error.message||'Service administration indisponible.');
