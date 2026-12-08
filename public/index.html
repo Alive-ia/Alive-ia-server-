@@ -916,7 +916,7 @@
     <p>Décris la situation et choisis le service de l'État concerné.</p>
     <button type="button" onclick="document.getElementById('baAlertForm').scrollIntoView({behavior:'smooth',block:'start'})">＋ Publier une alerte</button>
    </div>
-   <section class="ba-card bh-intro"><h2>🤝 AIDE HUMANITAIRE</h2><p>Un espace pour signaler un besoin d'aide et faciliter le contact avec les organisations humanitaires.</p><div class="bh-actions"><button type="button" onclick="openHumanitarianPage('request')">Demander une aide</button><button type="button" onclick="openHumanitarianPage('organization')">Organisation / Association</button></div><small>Les demandes restent privées : elles ne sont pas publiées dans BOPE SOCIAL. Seuls le demandeur et les organismes autorisés peuvent les consulter.</small></section>
+   <section class="ba-card bh-intro"><h2>🤝 AIDE HUMANITAIRE</h2><p>Un espace pour signaler un besoin d'aide et faciliter le contact avec les organisations humanitaires.</p><div class="bh-actions"><button type="button" onclick="openHumanitarianPage('request')">Demander une aide</button><button type="button" onclick="openHumanitarianPage('organization')">Organisation / Association</button></div><button id="bhAdminEntry" type="button" hidden onclick="openHumanitarianPage('admin')" style="margin-top:10px;padding:10px 14px;border:1px solid #cbd5e1;border-radius:9px;background:#eff6ff;color:#174c80;font-weight:700">🔐 Administration BOPE</button><small>Les demandes restent privées : elles ne sont pas publiées dans BOPE SOCIAL. Seuls le demandeur et les organismes autorisés peuvent les consulter.</small></section>
 <section id="bhRequestPage" class="bh-subpage" aria-label="Demander une aide">
  <button type="button" class="ba-back bh-page-back" onclick="closeHumanitarianPage()">← Retour à AIDE HUMANITAIRE</button>
 <form id="bhRequestForm" class="ba-card" onsubmit="submitHumanitarianRequest(event)"><h2>📝 Faire une demande d'aide</h2>
@@ -1000,11 +1000,19 @@
     <div id="baMyList"><p>Connecte-toi pour retrouver tes signalements.</p></div>
    </section>
    </section>
-   <section class="ba-card ba-recent" id="baAdminPanel" hidden>
-    <h2>🔐 Administration BOPE ALERTE</h2>
-    <p style="font-size:12px;color:#64748b">Mets à jour le suivi uniquement après vérification. « Transmise » exige un envoi confirmé ; « Prise en charge » exige une confirmation de l'institution.</p>
-    <p id="baAdminStatus" role="status" aria-live="polite">Chargement…</p>
-    <div id="baAdminList"></div>
+   <section id="baAdminPage" class="bh-subpage" aria-label="Administration BOPE">
+    <button type="button" class="ba-back bh-page-back" onclick="closeHumanitarianPage()">← Retour à BOPE ALERTE</button>
+    <section class="ba-card ba-recent" id="baAdminPanel" hidden>
+     <h2>🔐 Administration BOPE ALERTE</h2>
+     <p style="font-size:12px;color:#64748b">Mets à jour le suivi uniquement après vérification. « Transmise » exige un envoi confirmé ; « Prise en charge » exige une confirmation de l'institution.</p>
+     <p id="baAdminStatus" role="status" aria-live="polite">Chargement…</p><div id="baAdminList"></div>
+    </section>
+    <section class="ba-card ba-recent" id="bhAdminPanel">
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">🤝 Administration humanitaire</h2><button type="button" onclick="window.bcLoadHumanitarianAdmin&&window.bcLoadHumanitarianAdmin()" style="padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#174c80;font-weight:700">Actualiser</button></div>
+     <p style="font-size:12px;color:#64748b">Les coordonnées et descriptions des demandes sont réservées à l'administration. Vérifie les organisations avant toute attribution.</p>
+     <h3>Demandes d'aide reçues</h3><p id="bhAdminRequestsStatus" role="status" aria-live="polite">Chargement…</p><div id="bhAdminRequests"></div>
+     <h3 style="margin-top:22px">Organisations à vérifier</h3><p id="bhAdminOrganizationsStatus" role="status" aria-live="polite">Chargement…</p><div id="bhAdminOrganizations"></div>
+    </section>
    </section>
   </main>
  </div>
@@ -2023,7 +2031,7 @@
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
    function openBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.add('show');if(window.bcLoadAlertLists)window.bcLoadAlertLists();if(window.bcLoadHumanitarianRequests)window.bcLoadHumanitarianRequests();if(window.bcLoadHumanitarianOrganizationWorkspace)window.bcLoadHumanitarianOrganizationWorkspace();}
    function closeBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.remove('show');}
-   function openHumanitarianPage(which){const main=document.querySelector("#bopeAlertPage .ba-main");if(!main)return;main.classList.add("bh-subpage-mode");document.querySelectorAll("#bopeAlertPage .bh-subpage").forEach(p=>p.classList.remove("active"));const pages={request:"bhRequestPage",organization:"bhOrganizationPage",recent:"baRecentPage",myalerts:"baMyAlertsPage"};const target=document.getElementById(pages[which]||"bhRequestPage");if(target){target.classList.add("active");main.scrollTo({top:0,behavior:"smooth"});}}
+   function openHumanitarianPage(which){const main=document.querySelector("#bopeAlertPage .ba-main");if(!main)return;main.classList.add("bh-subpage-mode");document.querySelectorAll("#bopeAlertPage .bh-subpage").forEach(p=>p.classList.remove("active"));const pages={request:"bhRequestPage",organization:"bhOrganizationPage",recent:"baRecentPage",myalerts:"baMyAlertsPage",admin:"baAdminPage"};const target=document.getElementById(pages[which]||"bhRequestPage");if(target){target.classList.add("active");main.scrollTo({top:0,behavior:"smooth"});}}
    function closeHumanitarianPage(){const main=document.querySelector("#bopeAlertPage .ba-main");if(!main)return;main.classList.remove("bh-subpage-mode");document.querySelectorAll("#bopeAlertPage .bh-subpage").forEach(p=>p.classList.remove("active"));main.scrollTo({top:0,behavior:"smooth"});}
    function submitBopeAlert(event){event.preventDefault();if(window.bcSubmitAlert){window.bcSubmitAlert(event);return;}const status=document.getElementById('baFormStatus');status.textContent='Connexion BOPE indisponible. Recharge la page et réessaie.';status.classList.add('visible');}
    function bopeFeatureNotice(name){alert(name+' : cet espace est en préparation. BOPE l’activera progressivement. 🇨🇩');}
@@ -5083,10 +5091,10 @@ async function bcCallAlertAdmin(payload){
   return data;
  }
  async function bcCheckAlertAdmin(){
-  const panel=byId('baAdminPanel');if(!panel)return;
-  panel.hidden=true;
-  try{await bcCallAlertAdmin({action:'check'});panel.hidden=false;await bcLoadAlertAdmin();}
-  catch(error){panel.hidden=true;}
+  const panel=byId('baAdminPanel'),entry=byId('bhAdminEntry');if(!panel)return;
+  panel.hidden=true;if(entry)entry.hidden=true;
+  try{await bcCallAlertAdmin({action:'check'});panel.hidden=false;if(entry)entry.hidden=false;await bcLoadAlertAdmin();}
+  catch(error){panel.hidden=true;if(entry)entry.hidden=true;}
  }
  async function bcLoadAlertAdmin(){
   const box=byId('baAdminList'),status=byId('baAdminStatus');if(!box||!status)return;
@@ -5108,6 +5116,58 @@ async function bcCallAlertAdmin(payload){
    });
   }catch(error){status.textContent=error.message||'Impossible de charger les alertes.';}
  }
+
+ window.bcLoadHumanitarianAdmin=async function(){
+  const reqBox=byId('bhAdminRequests'),orgBox=byId('bhAdminOrganizations'),reqStatus=byId('bhAdminRequestsStatus'),orgStatus=byId('bhAdminOrganizationsStatus');
+  if(!reqBox||!orgBox||!reqStatus||!orgStatus)return;
+  reqBox.replaceChildren();orgBox.replaceChildren();reqStatus.textContent='Chargement des demandes…';orgStatus.textContent='Chargement des organisations…';
+  const call=async(payload)=>{const {data,error}=await bcClient.functions.invoke('bope-humanitarian',{body:payload});if(error)throw new Error(data?.error||error.message||'Service humanitaire indisponible.');if(data?.error)throw new Error(data.error);return data;};
+  try{
+   if(!await bcInit())throw new Error('Connexion BOPE indisponible.');
+   const [rd,od]=await Promise.all([call({action:'admin_list_requests'}),call({action:'admin_list_organizations'})]);
+   const requests=rd.requests||[],organizations=od.organizations||[],verified=organizations.filter(o=>o.verification_status==='verified');
+   const cats={food:'Nourriture',water:'Eau potable',healthcare:'Soins / médicaments',shelter:'Hébergement',clothing:'Vêtements',family_tracing:'Recherche familiale',other:'Autre'};
+   const reqStates={submitted:'🟡 Demande publiée',under_review:'🔵 En vérification',assistance_in_progress:'🟠 Assistance en cours',assistance_provided:'🟢 Assistance apportée',closed:'⚫ Clôturée'};
+   reqStatus.textContent=requests.length?requests.length+' demande(s) reçue(s).':'Aucune demande reçue.';
+   requests.forEach(r=>{
+    const card=document.createElement('article');card.style.cssText='padding:12px;margin:9px 0;border:1px solid #d7dee8;border-radius:12px;background:#f8fafc;color:#172033';
+    const title=document.createElement('strong');title.textContent=(cats[r.category]||r.category)+' • '+(r.city||'Ville non précisée');
+    const state=document.createElement('p');state.textContent=reqStates[r.status]||r.status;state.style.cssText='margin:6px 0;font-size:12px;font-weight:700';
+    const desc=document.createElement('p');desc.textContent=r.description||'';desc.style.cssText='white-space:pre-wrap;font-size:13px;margin:6px 0';
+    const details=document.createElement('small');details.style.cssText='display:block;color:#475569;line-height:1.6';details.textContent=[r.locality,r.neighborhood,r.people_count?'Personnes concernées : '+r.people_count:null,r.contact_phone?'Téléphone privé : '+r.contact_phone:null,'Reçue le '+new Date(r.created_at).toLocaleString('fr-FR')].filter(Boolean).join(' • ');
+    card.append(title,state,desc,details);
+    if(r.status!=='assistance_provided'&&r.status!=='closed'){
+     const row=document.createElement('div');row.style.cssText='display:flex;gap:7px;flex-wrap:wrap;margin-top:10px';
+     const select=document.createElement('select');select.style.cssText='flex:1;min-width:160px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172033';
+     const empty=document.createElement('option');empty.value='';empty.textContent='Attribuer à une organisation vérifiée';select.append(empty);
+     verified.forEach(o=>{const op=document.createElement('option');op.value=o.id;op.textContent=o.organization_name;select.append(op);});
+     const assign=document.createElement('button');assign.type='button';assign.textContent='Attribuer';assign.style.cssText='padding:9px 12px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-weight:700';
+     if(!verified.length){assign.disabled=true;assign.title='Aucune organisation vérifiée';}
+     assign.addEventListener('click',async()=>{if(!select.value){alert('Choisis une organisation vérifiée.');return;}assign.disabled=true;assign.textContent='Attribution…';try{await call({action:'admin_assign_request',request_id:r.id,organization_id:select.value});assign.textContent='Attribuée ✓';await window.bcLoadHumanitarianAdmin();}catch(e){alert(e.message||'Attribution impossible.');assign.disabled=false;assign.textContent='Attribuer';}});
+     row.append(select,assign);card.append(row);
+    }
+    reqBox.append(card);
+   });
+   orgStatus.textContent=organizations.length?organizations.length+' organisation(s) enregistrée(s).':'Aucune organisation inscrite.';
+   const orgTypes={ngo:'ONG',humanitarian_organization:'Organisation humanitaire',public_service:'Service public',association:'Association',other:'Autre'};
+   const orgStates={pending:'🟡 En attente',verified:'🟢 Vérifiée',rejected:'🔴 Refusée',suspended:'⛔ Suspendue'};
+   organizations.forEach(o=>{
+    const card=document.createElement('article');card.style.cssText='padding:12px;margin:9px 0;border:1px solid #d7dee8;border-radius:12px;background:#f8fafc;color:#172033';
+    const title=document.createElement('strong');title.textContent=o.organization_name||'Organisation sans nom';
+    const meta=document.createElement('p');meta.textContent=(orgTypes[o.organization_type]||o.organization_type||'Type non précisé')+' • '+(orgStates[o.verification_status]||o.verification_status);meta.style.cssText='margin:6px 0;font-size:12px;font-weight:700';
+    const desc=document.createElement('p');desc.textContent=o.description||'Aucune description';desc.style.cssText='font-size:13px;margin:6px 0';
+    const contact=document.createElement('small');contact.textContent=[o.contact_email,o.contact_phone].filter(Boolean).join(' • ')||'Aucun contact fourni';contact.style.cssText='display:block;color:#475569';card.append(title,meta,desc,contact);
+    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:7px;flex-wrap:wrap;margin-top:10px';
+    [['verified','Vérifier'],['rejected','Refuser'],['suspended','Suspendre']].forEach(([decision,label])=>{
+     if(o.verification_status===decision)return;
+     const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.style.cssText='padding:8px 11px;border:0;border-radius:8px;background:'+(decision==='verified'?'#15803d':decision==='rejected'?'#b91c1c':'#475569')+';color:#fff;font-weight:700';
+     btn.addEventListener('click',async()=>{btn.disabled=true;btn.textContent='Enregistrement…';try{await call({action:'admin_verify_organization',organization_id:o.id,decision});await window.bcLoadHumanitarianAdmin();}catch(e){alert(e.message||'Décision impossible.');btn.disabled=false;btn.textContent=label;}});
+     actions.append(btn);
+    });
+    card.append(actions);orgBox.append(card);
+   });
+  }catch(error){reqStatus.textContent=error.message||'Chargement des demandes impossible.';orgStatus.textContent='Les organisations ne sont pas accessibles.';}
+ };
  window.bcSubmitAlert=async function(event){
   event.preventDefault();
   const status=byId('baFormStatus'),button=document.querySelector('#baAlertForm .ba-submit');
