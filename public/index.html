@@ -5014,7 +5014,7 @@ function applyDRoute(route){
    const labels={published:'🟡 Publiée',verifying:'🔵 En vérification',transmitted:'🟠 Transmise',taken_care:'🟢 Prise en charge'};
    alerts.forEach(alert=>{
     const card=document.createElement('article');card.style.cssText='padding:11px;margin:9px 0;border:1px solid #d7dee8;border-radius:12px;background:#f8fafc;color:#172033';
-    const body=document.createElement('p');body.textContent=(alert.content||'').replace(/^🚨 BOPE ALERTE\\s*/,'');body.style.cssText='white-space:pre-wrap;font-size:12px;margin:0 0 8px';
+    const body=document.createElement('p');body.textContent=(alert.content||'').replace(/^🚨 BOPE ALERTE\s*/,'');body.style.cssText='white-space:pre-wrap;font-size:12px;margin:0 0 8px';
     const current=alert.alert_status||'published';
     const select=document.createElement('select');select.setAttribute('aria-label','Statut de l’alerte');select.style.cssText='width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172033';
     Object.entries(labels).forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;option.selected=value===current;select.appendChild(option);});
