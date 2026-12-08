@@ -4976,7 +4976,8 @@ function applyDRoute(route){
      const title=document.createElement('strong');title.textContent='🚨 BOPE ALERTE';title.style.display='block';
      const body=document.createElement('p');body.textContent=row.content.replace(/^🚨 BOPE ALERTE\s*/,'');body.style.cssText='white-space:pre-wrap;margin:7px 0;font-size:13px';
      const meta=document.createElement('small');meta.textContent=(row.profiles?.display_name?row.profiles.display_name+' • ':'')+new Date(row.created_at).toLocaleString('fr-FR');meta.style.color='#667085';
-     const state=row.alert_status||'published';
+     const rawState=row.alert_status||'published';
+     const state=({under_review:'verifying',sent:'transmitted',acknowledged:'taken_care'})[rawState]||rawState;
      const states={published:{label:'🟡 Publiée',color:'#fff4cc',text:'#805b00'},verifying:{label:'🔵 En vérification',color:'#dbeafe',text:'#1d4ed8'},transmitted:{label:'🟠 Transmise',color:'#ffedd5',text:'#9a3412'},taken_care:{label:'🟢 Prise en charge',color:'#dcfce7',text:'#166534'}};
      const badge=document.createElement('span');const stateInfo=states[state]||states.published;badge.textContent=stateInfo.label;badge.style.cssText='display:inline-block;margin:7px 0 2px;padding:5px 9px;border-radius:20px;background:'+stateInfo.color+';color:'+stateInfo.text+';font-size:11px;font-weight:700';
      card.append(title,badge,body,meta);box.appendChild(card);
