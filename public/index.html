@@ -4970,10 +4970,13 @@ function applyDRoute(route){
      const title=document.createElement('strong');title.textContent='🚨 BOPE ALERTE';title.style.display='block';
      const body=document.createElement('p');body.textContent=row.content.replace(/^🚨 BOPE ALERTE\s*/,'');body.style.cssText='white-space:pre-wrap;margin:7px 0;font-size:13px';
      const meta=document.createElement('small');meta.textContent=(row.profiles?.display_name?row.profiles.display_name+' • ':'')+new Date(row.created_at).toLocaleString('fr-FR');meta.style.color='#667085';
-     card.append(title,body,meta);box.appendChild(card);
+     const state=row.alert_status||'published';
+     const states={published:{label:'🟡 Publiée',color:'#fff4cc',text:'#805b00'},verifying:{label:'🔵 En vérification',color:'#dbeafe',text:'#1d4ed8'},transmitted:{label:'🟠 Transmise',color:'#ffedd5',text:'#9a3412'},taken_care:{label:'🟢 Prise en charge',color:'#dcfce7',text:'#166534'}};
+     const badge=document.createElement('span');const stateInfo=states[state]||states.published;badge.textContent=stateInfo.label;badge.style.cssText='display:inline-block;margin:7px 0 2px;padding:5px 9px;border-radius:20px;background:'+stateInfo.color+';color:'+stateInfo.text+';font-size:11px;font-weight:700';
+     card.append(title,badge,body,meta);box.appendChild(card);
     });
    };
-   const query=()=>bcClient.from('bope_posts').select('id,content,created_at,profiles(display_name)').like('content','🚨 BOPE ALERTE%').order('created_at',{ascending:false}).limit(20);
+   const query=()=>bcClient.from('bope_posts').select('id,content,created_at,alert_status,profiles(display_name)').like('content','🚨 BOPE ALERTE%').order('created_at',{ascending:false}).limit(20);
    const [recent,mine]=await Promise.all([query(),user?query().eq('author_id',user.id):Promise.resolve({data:[],error:null})]);
    if(recent.error)throw recent.error;if(mine.error)throw mine.error;
    render(recentBox,recent.data,'Aucune alerte publiée pour le moment.');
@@ -5006,7 +5009,7 @@ function applyDRoute(route){
     mediaUrl=bcClient.storage.from('bope-posts').getPublicUrl(mediaPath).data.publicUrl;
     mediaType=file.type.startsWith('video/')?'video':'image';
    }
-   const {error:insertError}=await bcClient.from('bope_posts').insert({author_id:user.id,content,media_url:mediaUrl,media_type:mediaType,background_style:'default'});
+   const {error:insertError}=await bcClient.from('bope_posts').insert({author_id:user.id,content,media_url:mediaUrl,media_type:mediaType,background_style:'default',alert_status:'published'});
    if(insertError)throw insertError;
    byId('baAlertForm').reset();
    status.textContent='✓ Alerte publiée sur BOPE ALERTE et BOPE SOCIAL. L’institution choisie est indiquée dans le signalement, mais elle n’a pas encore été contactée automatiquement.';
