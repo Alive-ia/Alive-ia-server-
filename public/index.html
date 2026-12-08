@@ -5082,9 +5082,9 @@ window.bcLoadHumanitarianOrganizationWorkspace=async function(){
   const orgName=document.createElement('strong');orgName.textContent=org.organization_name+' • ';
   const state=document.createElement('span');const labels={pending:'🟡 Vérification en attente',verified:'🟢 Organisation vérifiée',rejected:'🔴 Demande refusée',suspended:'⛔ Accès suspendu'};state.textContent=labels[org.verification_status]||'Statut inconnu';
   status.replaceChildren(orgName,state);
+  await window.bcLoadHumanitarianNotifications('bhOrgNotifications');
   if(!info.can_access_requests){status.style.background='#fff7ed';status.style.color='#9a3412';const note=document.createElement('p');note.textContent='Aucune demande humanitaire n’est accessible avant la vérification de l’organisation.';box.append(note);return;}
-  status.style.background='#ecfdf5';status.style.color='#166534';
-  await window.bcLoadHumanitarianNotifications('bhOrgNotifications');const result=await call({action:'list_assigned_requests'}),requests=result.requests||[];
+  status.style.background='#ecfdf5';status.style.color='#166534';const result=await call({action:'list_assigned_requests'}),requests=result.requests||[];
   if(!requests.length){box.textContent='Aucune demande ne vous a encore été attribuée.';return;}
   const categories={food:'Nourriture',water:'Eau potable',healthcare:'Soins de santé / Médicaments',shelter:'Hébergement',clothing:'Vêtements',family_tracing:'Recherche familiale',other:'Autre assistance'};
   const statuses={submitted:'🟡 Demande publiée',under_review:'🔵 En vérification',assistance_in_progress:'🟠 Assistance en cours',assistance_provided:'🟢 Assistance apportée'};
