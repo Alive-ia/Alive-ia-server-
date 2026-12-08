@@ -3515,15 +3515,15 @@ function applyDRoute(route){
 <section id="bopeCreatorsPage" aria-label="BOPE SOCIAL">
  <div class="bc-shell">
   <div class="bc-top">
-   <button class="bc-back" type="button" onclick="closeBopeCreators()">← Retour</button>
+   <button class="bc-back" type="button" onclick="window.closeBopeCreators()">← Retour</button>
    <div class="bc-brand" aria-label="B.S bope sociale"><strong class="bc-brand-mark">B.S</strong><small>bope sociale</small></div>
   </div>
   <div class="bc-card" id="bcAuthCard">
    <h2>Bienvenue sur BS</h2>
    <p class="bc-muted">Crée ton compte pour rejoindre la communauté BOPE.</p>
    <div class="bc-tabs">
-    <button type="button" id="bcSignupTab" class="active" onclick="bcShowForm('signup')">Créer un compte</button>
-    <button type="button" id="bcLoginTab" onclick="bcShowForm('login')">Connexion</button>
+    <button type="button" id="bcSignupTab" class="active" onclick="window.bcShowForm('signup')">Créer un compte</button>
+    <button type="button" id="bcLoginTab" onclick="window.bcShowForm('login')">Connexion</button>
    </div>
    <form id="bcSignupForm">
     <label class="bc-field"><span>Nom complet</span><input id="bcFullName" autocomplete="name" maxlength="70" required placeholder="Ton nom complet"></label>
@@ -6547,6 +6547,24 @@ window.bcNavigate=function(tab){
   byId('bcSignupTab').style.display='';byId('bcLoginTab').style.display='';
   byId('bcSignupTab').classList.toggle('active',signup);byId('bcLoginTab').classList.toggle('active',!signup);byId('bcAuthMessage').className='bc-message';
  };
+ // BOPE SOCIAL — commandes explicites pour les boutons d'authentification.
+ ['bcSignupTab','bcLoginTab'].forEach((id)=>{
+  const button=byId(id);
+  if(!button)return;
+  button.addEventListener('click',(event)=>{
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   window.bcShowForm(id==='bcSignupTab'?'signup':'login');
+  },true);
+ });
+ const socialBack=byId('bopeCreatorsPage')?.querySelector('.bc-back');
+ if(socialBack){
+  socialBack.addEventListener('click',(event)=>{
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   window.closeBopeCreators();
+  },true);
+ }
  function bcGenerateUsername(fullName){
   const base=fullName.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,17)||'utilisateur';
   const suffix=String(Math.floor(100000+Math.random()*900000));
