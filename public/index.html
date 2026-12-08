@@ -916,7 +916,9 @@
     <p>Décris la situation et choisis le service de l'État concerné.</p>
     <button type="button" onclick="document.getElementById('baAlertForm').scrollIntoView({behavior:'smooth',block:'start'})">＋ Publier une alerte</button>
    </div>
-   <section class="ba-card bh-intro"><h2>🤝 AIDE HUMANITAIRE</h2><p>Un espace pour signaler un besoin d'aide et faciliter le contact avec les organisations humanitaires.</p><div class="bh-actions"><button type="button" onclick="document.getElementById('bhRequestForm').scrollIntoView({behavior:'smooth'})">Demander une aide</button><button type="button" onclick="document.getElementById('bhOrgForm').scrollIntoView({behavior:'smooth'})">Organisation / Association</button></div><small>Les demandes restent privées : elles ne sont pas publiées dans BOPE SOCIAL. Seuls le demandeur et les organismes autorisés peuvent les consulter.</small></section>
+   <section class="ba-card bh-intro"><h2>🤝 AIDE HUMANITAIRE</h2><p>Un espace pour signaler un besoin d'aide et faciliter le contact avec les organisations humanitaires.</p><div class="bh-actions"><button type="button" onclick="openHumanitarianPage('request')">Demander une aide</button><button type="button" onclick="openHumanitarianPage('organization')">Organisation / Association</button></div><small>Les demandes restent privées : elles ne sont pas publiées dans BOPE SOCIAL. Seuls le demandeur et les organismes autorisés peuvent les consulter.</small></section>
+<section id="bhRequestPage" class="bh-subpage" aria-label="Demander une aide">
+ <button type="button" class="ba-back bh-page-back" onclick="closeHumanitarianPage()">← Retour à AIDE HUMANITAIRE</button>
 <form id="bhRequestForm" class="ba-card" onsubmit="submitHumanitarianRequest(event)"><h2>📝 Faire une demande d'aide</h2>
 <label>Type d'aide<select id="bhCategory" required><option value="">Choisir un besoin</option><option value="food">Nourriture</option><option value="water">Eau potable</option><option value="healthcare">Soins de santé / Médicaments</option><option value="shelter">Hébergement</option><option value="clothing">Vêtements</option><option value="family_tracing">Recherche familiale</option><option value="other">Autre assistance</option></select></label>
 <div class="ba-two"><label>Ville / Localité<input id="bhCity" maxlength="100" required></label><label>Quartier / Site (facultatif)<input id="bhNeighborhood" maxlength="120" placeholder="Seulement si cela ne présente aucun risque"></label></div>
@@ -924,6 +926,9 @@
 <div class="ba-two"><label>Nombre approximatif de personnes<input id="bhPeople" type="number" min="1" max="100000"></label><label>Téléphone (facultatif)<input id="bhPhone" type="tel" maxlength="30"></label></div>
 <button class="ba-submit bh-submit" type="submit">Envoyer ma demande</button><p id="bhRequestStatus" class="ba-status" role="status" aria-live="polite"></p><p class="ba-disclaimer">Ne publie pas de coordonnées sensibles ni la position précise de personnes déplacées ou en danger. Aucun document d'identité n'est demandé.</p></form>
 <section class="ba-card ba-recent"><h2>📋 Mes demandes d'aide</h2><div id="bhMyRequests"><p>Connecte-toi à BOPE SOCIAL pour retrouver tes demandes.</p></div></section>
+</section>
+<section id="bhOrganizationPage" class="bh-subpage" aria-label="Organisation ou association">
+ <button type="button" class="ba-back bh-page-back" onclick="closeHumanitarianPage()">← Retour à AIDE HUMANITAIRE</button>
 <form id="bhOrgForm" class="ba-card" onsubmit="submitHumanitarianOrganization(event)"><h2>🏢 Enregistrer une organisation</h2><p style="font-size:12px;color:#64748b;line-height:1.5">Les ONG, associations et services publics peuvent demander un accès. Chaque organisation sera vérifiée avant toute consultation des demandes.</p>
 <label>Nom de l'organisation<input id="bhOrgName" maxlength="160" required></label><label>Type d'organisation<select id="bhOrgType" required><option value="">Choisir</option><option value="ngo">ONG</option><option value="humanitarian_organization">Organisation humanitaire</option><option value="public_service">Service public</option><option value="association">Association</option><option value="other">Autre</option></select></label>
 <label>Description / mission<input id="bhOrgDescription" maxlength="500"></label><div class="ba-two"><label>E-mail<input id="bhOrgEmail" type="email" maxlength="160"></label><label>Téléphone<input id="bhOrgPhone" type="tel" maxlength="30"></label></div>
@@ -936,6 +941,7 @@
  <p style="font-size:12px;color:#64748b;line-height:1.5">Après vérification, une organisation autorisée voit uniquement les demandes qui lui sont attribuées. Les coordonnées du demandeur restent privées.</p>
  <p id="bhOrgWorkspaceStatus" class="ba-status visible" role="status" aria-live="polite">Connecte-toi pour vérifier l'accès de ton organisation.</p>
  <div id="bhAssignedRequests"><p style="font-size:13px;color:#64748b">Aucune demande affichée.</p></div>
+</section>
 </section>
 <form id="baAlertForm" class="ba-card" onsubmit="submitBopeAlert(event)">
     <h2>Nouvelle alerte</h2>
@@ -2004,6 +2010,8 @@
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
    function openBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.add('show');if(window.bcLoadAlertLists)window.bcLoadAlertLists();if(window.bcLoadHumanitarianRequests)window.bcLoadHumanitarianRequests();if(window.bcLoadHumanitarianOrganizationWorkspace)window.bcLoadHumanitarianOrganizationWorkspace();}
    function closeBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.remove('show');}
+   function openHumanitarianPage(which){const main=document.querySelector("#bopeAlertPage .ba-main");if(!main)return;main.classList.add("bh-subpage-mode");document.querySelectorAll("#bopeAlertPage .bh-subpage").forEach(p=>p.classList.remove("active"));const target=document.getElementById(which==="request"?"bhRequestPage":"bhOrganizationPage");if(target){target.classList.add("active");main.scrollTo({top:0,behavior:"smooth"});}}
+   function closeHumanitarianPage(){const main=document.querySelector("#bopeAlertPage .ba-main");if(!main)return;main.classList.remove("bh-subpage-mode");document.querySelectorAll("#bopeAlertPage .bh-subpage").forEach(p=>p.classList.remove("active"));main.scrollTo({top:0,behavior:"smooth"});}
    function submitBopeAlert(event){event.preventDefault();if(window.bcSubmitAlert){window.bcSubmitAlert(event);return;}const status=document.getElementById('baFormStatus');status.textContent='Connexion BOPE indisponible. Recharge la page et réessaie.';status.classList.add('visible');}
    function bopeFeatureNotice(name){alert(name+' : cet espace est en préparation. BOPE l’activera progressivement. 🇨🇩');}
   
@@ -7775,6 +7783,7 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
  .ba-header>div{display:flex;flex-direction:column;gap:3px}.ba-header strong{font-size:19px}.ba-header small{font-size:11px;color:#d5e2f5}
  .ba-back{border:1px solid #ffffff65;border-radius:9px;background:#ffffff16;color:#fff;padding:9px 10px;font-weight:700;font-size:12px}
  .ba-main{padding:15px}
+ .bh-subpage{display:none}.bh-subpage.active{display:block}.ba-main.bh-subpage-mode> :not(.bh-subpage){display:none!important}.bh-page-back{display:inline-block;margin-top:2px;background:#174c80;color:#fff;border:0}
  .ba-hero{padding:22px 16px;border-radius:17px;background:linear-gradient(145deg,#7f1d1d,#dc2626);color:#fff;text-align:center;box-shadow:0 6px 18px #991b1b30}
  .ba-hero>span{font-size:35px}.ba-hero h1{font-size:22px;margin:7px 0}.ba-hero p{font-size:13px;line-height:1.45;margin:0 0 15px;color:#fee2e2}
  .ba-hero button{border:0;border-radius:10px;background:#fff;color:#991b1b;padding:12px 18px;font-weight:800}
