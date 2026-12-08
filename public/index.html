@@ -960,6 +960,12 @@
     <h2>Mes alertes</h2>
     <div id="baMyList"><p>Connecte-toi pour retrouver tes signalements.</p></div>
    </section>
+   <section class="ba-card ba-recent" id="baAdminPanel" hidden>
+    <h2>🔐 Administration BOPE ALERTE</h2>
+    <p style="font-size:12px;color:#64748b">Mets à jour le suivi uniquement après vérification. « Transmise » exige un envoi confirmé ; « Prise en charge » exige une confirmation de l'institution.</p>
+    <p id="baAdminStatus" role="status" aria-live="polite">Chargement…</p>
+    <div id="baAdminList"></div>
+   </section>
   </main>
  </div>
 </section>
@@ -4981,11 +4987,44 @@ function applyDRoute(route){
    if(recent.error)throw recent.error;if(mine.error)throw mine.error;
    render(recentBox,recent.data,'Aucune alerte publiée pour le moment.');
    render(mineBox,mine.data,user?'Tu n’as pas encore publié d’alerte.':'Connecte-toi à BOPE SOCIAL pour retrouver tes alertes.');
+   await bcCheckAlertAdmin();
   }catch(error){
    recentBox.textContent=error.message||'Impossible de charger les alertes.';
    mineBox.textContent='Connecte-toi à BOPE SOCIAL pour retrouver tes alertes.';
   }
  };
+ async function bcCallAlertAdmin(payload){
+  const {data,error}=await bcClient.functions.invoke('bope-alert-admin',{body:payload});
+  if(error)throw new Error(data?.error||error.message||'Service administration indisponible.');
+  if(data?.error)throw new Error(data.error);
+  return data;
+ }
+ async function bcCheckAlertAdmin(){
+  const panel=byId('baAdminPanel');if(!panel)return;
+  panel.hidden=true;
+  try{await bcCallAlertAdmin({action:'check'});panel.hidden=false;await bcLoadAlertAdmin();}
+  catch(error){panel.hidden=true;}
+ }
+ async function bcLoadAlertAdmin(){
+  const box=byId('baAdminList'),status=byId('baAdminStatus');if(!box||!status)return;
+  status.textContent='Chargement des alertes…';box.replaceChildren();
+  try{
+   const data=await bcCallAlertAdmin({action:'list'}),alerts=data.alerts||[];
+   status.textContent=alerts.length?alerts.length+' alerte(s) à suivre.':'Aucune alerte enregistrée.';
+   const labels={published:'🟡 Publiée',verifying:'🔵 En vérification',transmitted:'🟠 Transmise',taken_care:'🟢 Prise en charge'};
+   alerts.forEach(alert=>{
+    const card=document.createElement('article');card.style.cssText='padding:11px;margin:9px 0;border:1px solid #d7dee8;border-radius:12px;background:#f8fafc;color:#172033';
+    const body=document.createElement('p');body.textContent=(alert.content||'').replace(/^🚨 BOPE ALERTE\\s*/,'');body.style.cssText='white-space:pre-wrap;font-size:12px;margin:0 0 8px';
+    const current=alert.alert_status||'published';
+    const select=document.createElement('select');select.setAttribute('aria-label','Statut de l’alerte');select.style.cssText='width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172033';
+    Object.entries(labels).forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;option.selected=value===current;select.appendChild(option);});
+    const button=document.createElement('button');button.type='button';button.textContent='Enregistrer le statut';button.style.cssText='margin-top:8px;padding:9px 13px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-weight:700';
+    const meta=document.createElement('small');meta.textContent=new Date(alert.created_at).toLocaleString('fr-FR');meta.style.cssText='display:block;color:#64748b;margin:6px 0';
+    button.addEventListener('click',async()=>{button.disabled=true;button.textContent='Enregistrement…';try{await bcCallAlertAdmin({action:'update_status',alert_id:alert.id,status:select.value});status.textContent='✓ Statut mis à jour.';await bcLoadAlertAdmin();await window.bcLoadAlertLists();}catch(error){status.textContent=error.message||'Mise à jour impossible.';button.disabled=false;button.textContent='Enregistrer le statut';}});
+    card.append(body,meta,select,button);box.appendChild(card);
+   });
+  }catch(error){status.textContent=error.message||'Impossible de charger les alertes.';}
+ }
  window.bcSubmitAlert=async function(event){
   event.preventDefault();
   const status=byId('baFormStatus'),button=document.querySelector('#baAlertForm .ba-submit');
