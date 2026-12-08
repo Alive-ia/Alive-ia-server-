@@ -979,13 +979,26 @@
     <p id="baFormStatus" class="ba-status" role="status" aria-live="polite"></p>
     <p class="ba-disclaimer">En cas de danger immédiat, contacte aussi directement les services d'urgence locaux. L'envoi de ce formulaire ne signifie pas encore que l'institution a reçu ton signalement.</p>
    </form>
+   <section class="ba-card ba-recent ba-alert-shortcuts">
+    <h2>Consulter les alertes</h2>
+    <div class="bh-actions">
+     <button type="button" onclick="openHumanitarianPage('recent')">🚨 Alertes récentes</button>
+     <button type="button" onclick="openHumanitarianPage('myalerts')">📋 Mes alertes</button>
+    </div>
+   </section>
+   <section id="baRecentPage" class="bh-subpage" aria-label="Alertes récentes">
+    <button type="button" class="ba-back bh-page-back" onclick="closeHumanitarianPage()">← Retour à BOPE ALERTE</button>
    <section class="ba-card ba-recent">
     <h2>Alertes récentes</h2>
     <div id="baRecentList"><p>Chargement des alertes…</p></div>
    </section>
+   </section>
+   <section id="baMyAlertsPage" class="bh-subpage" aria-label="Mes alertes">
+    <button type="button" class="ba-back bh-page-back" onclick="closeHumanitarianPage()">← Retour à BOPE ALERTE</button>
    <section class="ba-card ba-recent">
     <h2>Mes alertes</h2>
     <div id="baMyList"><p>Connecte-toi pour retrouver tes signalements.</p></div>
+   </section>
    </section>
    <section class="ba-card ba-recent" id="baAdminPanel" hidden>
     <h2>🔐 Administration BOPE ALERTE</h2>
@@ -2010,7 +2023,7 @@
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
    function openBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.add('show');if(window.bcLoadAlertLists)window.bcLoadAlertLists();if(window.bcLoadHumanitarianRequests)window.bcLoadHumanitarianRequests();if(window.bcLoadHumanitarianOrganizationWorkspace)window.bcLoadHumanitarianOrganizationWorkspace();}
    function closeBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.remove('show');}
-   function openHumanitarianPage(which){const main=document.querySelector("#bopeAlertPage .ba-main");if(!main)return;main.classList.add("bh-subpage-mode");document.querySelectorAll("#bopeAlertPage .bh-subpage").forEach(p=>p.classList.remove("active"));const target=document.getElementById(which==="request"?"bhRequestPage":"bhOrganizationPage");if(target){target.classList.add("active");main.scrollTo({top:0,behavior:"smooth"});}}
+   function openHumanitarianPage(which){const main=document.querySelector("#bopeAlertPage .ba-main");if(!main)return;main.classList.add("bh-subpage-mode");document.querySelectorAll("#bopeAlertPage .bh-subpage").forEach(p=>p.classList.remove("active"));const pages={request:"bhRequestPage",organization:"bhOrganizationPage",recent:"baRecentPage",myalerts:"baMyAlertsPage"};const target=document.getElementById(pages[which]||"bhRequestPage");if(target){target.classList.add("active");main.scrollTo({top:0,behavior:"smooth"});}}
    function closeHumanitarianPage(){const main=document.querySelector("#bopeAlertPage .ba-main");if(!main)return;main.classList.remove("bh-subpage-mode");document.querySelectorAll("#bopeAlertPage .bh-subpage").forEach(p=>p.classList.remove("active"));main.scrollTo({top:0,behavior:"smooth"});}
    function submitBopeAlert(event){event.preventDefault();if(window.bcSubmitAlert){window.bcSubmitAlert(event);return;}const status=document.getElementById('baFormStatus');status.textContent='Connexion BOPE indisponible. Recharge la page et réessaie.';status.classList.add('visible');}
    function bopeFeatureNotice(name){alert(name+' : cet espace est en préparation. BOPE l’activera progressivement. 🇨🇩');}
