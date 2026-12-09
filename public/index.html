@@ -854,6 +854,21 @@
  background:radial-gradient(circle at top,#211b35,#050608 65%)!important;
 }
 </style>
+
+<style id="bope-debate-home-card-style">
+/* Thème Bleu Nuit Ciel de la page d'accueil et carte BOPE DÉBAT uniquement. */
+body{background:#0A1628}
+.bope-hub{background:#0A1628!important;border-color:#3A86FF!important}
+.bope-hub-btn .hub-icon{background:#13233F!important;border:1px solid #3A86FF!important;color:#FFFFFF}
+.bope-hub-btn .hub-name{color:#FFFFFF!important;font-weight:800}
+.bope-hub-btn.debate{grid-column:2;grid-row:4;transform:scale(1.12);transform-origin:top center;z-index:1}
+.bope-hub-btn.music{grid-column:1;grid-row:4}
+.bope-hub-btn.debate .hub-icon{width:66px;height:66px;flex:0 0 66px;padding:2px;border:1.5px solid #FFD700!important;border-radius:17px;background:linear-gradient(135deg,#F59E0B,#FF8C00)!important;box-shadow:0 5px 14px #0007}
+.bope-hub-btn.debate .hub-icon svg{display:block;width:100%;height:100%;overflow:hidden}
+.bope-hub-btn.debate .hub-name{color:#FFFFFF!important;font-weight:900}
+@media(max-width:360px){.bope-hub-btn.debate .hub-icon{width:60px;height:60px;flex-basis:60px}}
+</style>
+
 </head><body>
 
   <div class="topbar">
@@ -896,7 +911,20 @@
       <button class="bope-hub-btn sports" onclick="openBopeSports()"><span class="hub-icon">⚽</span><span class="hub-name">BOPE SPORTS</span><small>SCORES & ACTUALITÉS SPORTIVES</small></button>
       <button class="bope-hub-btn jobs" onclick="openBopeJobs()"><span class="hub-icon">💼</span><span class="hub-name">BOPE JOBS</span><small>EMPLOIS & FORMATIONS</small></button>
       <button class="bope-hub-btn music" onclick="openBopeMusic()"><span class="hub-icon">🎵</span><span class="hub-name">BOPE MUSIQUE</span><small>ÉCOUTE & DÉCOUVERTE</small></button>
-      <button class="bope-hub-btn debate" onclick="openBopeDebate()"><span class="hub-icon">🎙️</span><span class="hub-name">BOPE DÉBAT</span><small>DÉBATS EN DIRECT & ÉCHANGES</small></button>
+      <button class="bope-hub-btn debate" onclick="openBopeDebate()"><span class="hub-icon" aria-label="Trois personnes débattent autour d'une table"><svg viewBox="0 0 160 120" role="img" aria-hidden="true" focusable="false">
+<rect x="53" y="5" width="55" height="29" rx="4" fill="#13233F" stroke="#FFD700" stroke-width="2"/>
+<path d="M63 14h34M63 20h25" stroke="#FFD9A0" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M14 19q0-7 8-7h22q8 0 8 7v8q0 7-8 7H32l-7 6v-6h-3q-8 0-8-8z" fill="#FFF4D6" stroke="#8A4B00" stroke-width="1.5"/>
+<circle cx="25" cy="23" r="2" fill="#F59E0B"/><circle cx="33" cy="23" r="2" fill="#F59E0B"/><circle cx="41" cy="23" r="2" fill="#F59E0B"/>
+<path d="M111 17q0-6 7-6h25q7 0 7 6v8q0 6-7 6h-4v6l-7-6h-14q-7 0-7-8z" fill="#FFF4D6" stroke="#8A4B00" stroke-width="1.5"/>
+<path d="M119 19h18" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+<circle cx="39" cy="52" r="10" fill="#8B4B2B"/><path d="M25 79q1-18 14-18t14 18z" fill="#2563A6"/><path d="M46 64l8-15 4-10" fill="none" stroke="#8B4B2B" stroke-width="5" stroke-linecap="round"/><path d="M56 39l4-7" stroke="#FFD9A0" stroke-width="3" stroke-linecap="round"/>
+<circle cx="80" cy="49" r="10" fill="#A8663D"/><path d="M65 78q1-18 15-18t15 18z" fill="#7C3AED"/>
+<circle cx="121" cy="52" r="10" fill="#6F3C27"/><path d="M107 79q1-18 14-18t14 18z" fill="#16806B"/>
+<ellipse cx="80" cy="83" rx="54" ry="14" fill="#FCD38D" stroke="#8A4B00" stroke-width="2"/>
+<path d="M80 96v13M53 96l-5 13M107 96l5 13" stroke="#8A4B00" stroke-width="4" stroke-linecap="round"/>
+<path d="M69 81q11-7 22 0" stroke="#8A4B00" stroke-width="2" fill="none"/>
+</svg></span><span class="hub-name">BOPE DÉBAT</span><small>DÉBATS EN DIRECT & ÉCHANGES</small></button>
     </div>
     <div class="bope-hub-note">Ces espaces sont présentés en avant-première. Leurs fonctionnalités seront activées progressivement.</div>
   </section>
