@@ -1061,7 +1061,7 @@ body{background:#0A1628}
 <div id="bdProposalPreview" class="bd-proposal-preview" hidden aria-live="polite"></div>
 <div class="bd-coming" style="margin-top:12px">Après l’aperçu, envoie ta proposition à BOPE. Elle restera privée et en attente de vérification jusqu’à la décision de l’administration.</div>
 </section></section>
-<section id="bdAdminPage" class="bd-subpage" aria-label="Administration BOPE DÉBAT"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateAdmin()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><h2>🔐 Administration BOPE DÉBAT</h2><p>Examine les propositions avant toute publication.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('pending')">En attente</button><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('approved')">Acceptées</button><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('rejected')">Refusées</button></div><p id="bdAdminStatus" role="status" aria-live="polite">Vérification des droits…</p><div id="bdAdminProposalsList"></div></section>
+<section id="bdAdminPage" class="bd-subpage" aria-label="Administration BOPE DÉBAT"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateAdmin()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><h2>🔐 Administration BOPE DÉBAT</h2><p>Examine les propositions avant toute publication.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('pending')">En attente</button><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('approved')">Acceptées</button><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('rejected')">Refusées</button></div><p id="bdAdminStatus" role="status" aria-live="polite">Vérification des droits…</p><div id="bdAdminProposalsList"></div><div id="bdPrepEditor" class="bd-coming" hidden style="margin-top:14px"><h3>📝 Préparation du débat</h3><p id="bdPrepProposalLabel"></p><form id="bdPrepForm" class="bd-proposal-form" onsubmit="bdSavePreparation(event)"><input id="bdPrepProposalId" type="hidden"><label>Titre final<input id="bdPrepTitle" maxlength="160" required></label><label>Problématique / contexte<textarea id="bdPrepProblem" rows="4" maxlength="2000" required placeholder="Présente clairement le problème à examiner."></textarea></label><label>Questions principales<textarea id="bdPrepQuestions" rows="4" required placeholder="Une question par ligne, au moins deux."></textarea><small>Ces questions guideront les échanges.</small></label><label>Intervenants confirmés<textarea id="bdPrepSpeakers" rows="3" required placeholder="Un nom par ligne."></textarea></label><div class="bd-form-row"><label>Format<select id="bdPrepFormat" required><option value="written">Échanges écrits</option><option value="audio_live">Audio en direct</option></select></label><label>Durée (minutes)<input id="bdPrepDuration" type="number" min="10" max="240" value="30" required></label></div><label>Date et heure prévues<input id="bdPrepDate" type="datetime-local"></label><small>La date est facultative pendant le brouillon, mais doit être fixée avant publication.</small><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bd-proposal-submit" type="submit">💾 Enregistrer le brouillon</button><button class="bd-proposal-submit" type="button" onclick="bdMarkPreparationReady()">✓ Marquer prêt à publier</button><button class="bd-proposal-submit" type="button" style="background:#176b3a" onclick="bdPublishPreparation()">🚀 Publier le débat</button><button class="bd-proposal-submit" type="button" style="background:#64748b" onclick="bdClosePreparation()">Fermer</button></div><p id="bdPrepStatus" role="status" aria-live="polite"></p></form></div></section>
 <section id="bdMyProposalsPage" class="bd-subpage" aria-label="Mes propositions">
   <div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateMyProposals()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div>
   <h2>📋 Mes propositions</h2>
@@ -2265,6 +2265,15 @@ body{background:#0A1628}
         else date.textContent='Proposition envoyée le '+new Date(p.created_at).toLocaleString('fr-FR');
         card.appendChild(date);
         if(p.status==='rejected'&&p.moderation_note){const note=document.createElement('p');note.style.cssText='margin:8px 0 0;padding:8px;border-left:3px solid #b33;background:rgba(179,51,51,.08)';note.textContent='Motif communiqué par BOPE : '+p.moderation_note;card.appendChild(note);}
+        if(p.status==='approved'&&p.preparation){
+          const prep=p.preparation,section=document.createElement('section');section.style.cssText='margin-top:12px;padding:12px;border-radius:10px;background:rgba(22,101,52,.08);border-left:4px solid #16834a';
+          const heading=document.createElement('strong');heading.textContent='📢 Débat préparé par BOPE';section.appendChild(heading);
+          const finalTitle=document.createElement('p');finalTitle.style.fontWeight='700';finalTitle.textContent=prep.final_title||p.title;section.appendChild(finalTitle);
+          const problem=document.createElement('p');problem.textContent=prep.problem_statement||'';section.appendChild(problem);
+          if(Array.isArray(prep.questions)&&prep.questions.length){const qh=document.createElement('strong');qh.textContent='Questions du débat';section.appendChild(qh);const ul=document.createElement('ul');prep.questions.forEach(q=>{const li=document.createElement('li');li.textContent=q;ul.appendChild(li);});section.appendChild(ul);}
+          if(Array.isArray(prep.confirmed_speakers)&&prep.confirmed_speakers.length){const sh=document.createElement('strong');sh.textContent='Intervenants confirmés';section.appendChild(sh);const ul=document.createElement('ul');prep.confirmed_speakers.forEach(name=>{const li=document.createElement('li');li.textContent=name;ul.appendChild(li);});section.appendChild(ul);}
+          const meta=document.createElement('p');meta.textContent=(prep.debate_format==='audio_live'?'🎙️ Audio en direct':'💬 Échanges écrits')+' • '+prep.duration_minutes+' minutes'+(prep.scheduled_at?' • '+new Date(prep.scheduled_at).toLocaleString('fr-FR'):'');section.appendChild(meta);card.appendChild(section);
+        }
         box.appendChild(card);
       });
     }catch(e){if(status)status.textContent='Impossible de charger les propositions : '+(e?.message||String(e));}
@@ -2353,14 +2362,18 @@ body{background:#0A1628}
       card.innerHTML='<strong>'+bopeDebateEscapeHtml(p.title)+'</strong><p style="margin:6px 0">'+bopeDebateEscapeHtml(type)+' • '+bopeDebateEscapeHtml(p.category)+' • '+bopeDebateEscapeHtml(p.language)+'</p><p style="margin:6px 0">'+bopeDebateEscapeHtml(p.description)+'</p><small>Auteur : '+bopeDebateEscapeHtml(author)+' • '+duration+' • '+(p.visibility==='public'?'Public':'Privé')+' • '+p.desired_speakers+' intervenants</small>';
       if(p.schedule_mode==='scheduled'&&p.scheduled_at){const date=new Date(p.scheduled_at);const info=document.createElement('p');info.textContent='Date souhaitée : '+date.toLocaleString('fr-FR');card.appendChild(info);}
       if(p.invitees_text){const info=document.createElement('p');info.textContent='Invités souhaités : '+p.invitees_text;card.appendChild(info);}
+      const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';
       if(p.status==='pending'){
-        const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';
         const approve=document.createElement('button');approve.type='button';approve.className='bd-proposal-submit';approve.textContent='✓ Accepter';
         const reject=document.createElement('button');reject.type='button';reject.className='bd-proposal-submit';reject.style.background='#9f2929';reject.textContent='Refuser';
         approve.addEventListener('click',()=>bdModerateProposal(p.id,'approve'));
         reject.addEventListener('click',()=>bdModerateProposal(p.id,'reject'));
-        actions.append(approve,reject);card.appendChild(actions);
+        actions.append(approve,reject);
+      }else if(p.status==='approved'){
+        const prepare=document.createElement('button');prepare.type='button';prepare.className='bd-proposal-submit';prepare.textContent='📝 Préparer le débat';
+        prepare.addEventListener('click',()=>bdOpenPreparation(p.id));actions.appendChild(prepare);
       }
+      if(actions.childNodes.length)card.appendChild(actions);
       box.appendChild(card);
     });
   }
@@ -2376,6 +2389,56 @@ body{background:#0A1628}
     }catch(e){if(label)label.textContent=e.message||'Décision impossible à enregistrer.';}
   }
   window.bdLoadAdminProposals=bdLoadAdminProposals;
+  function bdClosePreparation(){const editor=document.getElementById('bdPrepEditor');if(editor)editor.hidden=true;}
+  async function bdOpenPreparation(id){
+    if(!bdAdminAuthorized)return;
+    const editor=document.getElementById('bdPrepEditor'),status=document.getElementById('bdPrepStatus');
+    if(!editor)return;if(status)status.textContent='Chargement de la préparation…';editor.hidden=false;
+    editor.scrollIntoView({behavior:'smooth',block:'start'});
+    try{
+      const client=await bdGetSupabaseClient(),{data,error}=await client.functions.invoke('bope-debate',{body:{action:'admin_preparation_get',proposal_id:id}});
+      if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);
+      const p=data.proposal||{},prep=data.preparation||{};
+      document.getElementById('bdPrepProposalId').value=id;
+      document.getElementById('bdPrepProposalLabel').textContent='Proposition : '+(p.title||'Débat accepté');
+      document.getElementById('bdPrepTitle').value=prep.final_title||p.title||'';
+      document.getElementById('bdPrepProblem').value=prep.problem_statement||p.description||'';
+      document.getElementById('bdPrepQuestions').value=Array.isArray(prep.questions)?prep.questions.join('\n'):'';
+      document.getElementById('bdPrepSpeakers').value=Array.isArray(prep.confirmed_speakers)?prep.confirmed_speakers.join('\n'):(p.invitees_text||'');
+      document.getElementById('bdPrepFormat').value=prep.debate_format||'written';
+      document.getElementById('bdPrepDuration').value=prep.duration_minutes||30;
+      document.getElementById('bdPrepDate').value=prep.scheduled_at?new Date(prep.scheduled_at).toISOString().slice(0,16):'';
+      if(status)status.textContent=prep.preparation_status==='ready'?'Préparation enregistrée et prête à publier.': 'Complète les éléments, puis enregistre le brouillon.';
+    }catch(e){if(status)status.textContent='Impossible de charger : '+(e?.message||String(e));}
+  }
+  async function bdSavePreparation(event,ready=false){
+    if(event)event.preventDefault();if(!bdAdminAuthorized)return;
+    const status=document.getElementById('bdPrepStatus'),id=document.getElementById('bdPrepProposalId').value;
+    const questions=document.getElementById('bdPrepQuestions').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    const speakers=document.getElementById('bdPrepSpeakers').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    const localDate=document.getElementById('bdPrepDate').value;
+    if(questions.length<2){if(status)status.textContent='Ajoute au moins deux questions, une par ligne.';return;}
+    if(!speakers.length){if(status)status.textContent='Indique au moins un intervenant confirmé.';return;}
+    if(ready&&!localDate){if(status)status.textContent='Fixe la date et l’heure avant de marquer la préparation prête.';return;}
+    const duration=Number(document.getElementById('bdPrepDuration').value);
+    if(!Number.isInteger(duration)||duration<10||duration>240){if(status)status.textContent='La durée doit être comprise entre 10 et 240 minutes.';return;}
+    const payload={action:'admin_preparation_save',proposal_id:id,preparation:{final_title:document.getElementById('bdPrepTitle').value.trim(),problem_statement:document.getElementById('bdPrepProblem').value.trim(),questions,confirmed_speakers:speakers,debate_format:document.getElementById('bdPrepFormat').value,scheduled_at:localDate?new Date(localDate).toISOString():null,duration_minutes:duration,preparation_status:ready?'ready':'draft'}};
+    if(status)status.textContent='Enregistrement sécurisé…';
+    try{const client=await bdGetSupabaseClient(),{data,error}=await client.functions.invoke('bope-debate',{body:payload});if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);if(status)status.textContent=ready?'✓ Préparation enregistrée : prête à publier.':'✓ Brouillon enregistré.';}
+    catch(e){if(status)status.textContent='Enregistrement impossible : '+(e?.message||String(e));}
+  }
+  window.bdSavePreparation=bdSavePreparation;
+  function bdMarkPreparationReady(){bdSavePreparation(null,true);}
+  window.bdMarkPreparationReady=bdMarkPreparationReady;
+  async function bdPublishPreparation(){
+    if(!bdAdminAuthorized)return;
+    if(!confirm('Confirmer la publication ? Le débat deviendra visible publiquement.'))return;
+    const status=document.getElementById('bdPrepStatus'),id=document.getElementById('bdPrepProposalId').value;
+    if(status)status.textContent='Vérification avant publication…';
+    try{const client=await bdGetSupabaseClient(),{data,error}=await client.functions.invoke('bope-debate',{body:{action:'admin_preparation_publish',proposal_id:id}});if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);if(status)status.textContent='🚀 Débat publié. Il est maintenant visible dans Débats à venir.';await bdLoadAdminProposals('approved');}
+    catch(e){if(status)status.textContent='Publication impossible : '+(e?.message||String(e));}
+  }
+  window.bdPublishPreparation=bdPublishPreparation;
   async function bdLoadMyProposals(){
     const status=document.getElementById('bdMyProposalsStatus'),box=document.getElementById('bdMyProposalsList');
     if(status)status.textContent='Vérification de ta connexion…';if(box)box.innerHTML='';
