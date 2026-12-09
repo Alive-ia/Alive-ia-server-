@@ -2251,6 +2251,60 @@ body{background:#0A1628}
     bdSupabaseClient=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     return bdSupabaseClient;
   }
+
+  // Interface de salle BOPE DÉBAT — aperçu sans flux réel avant connexion LiveKit.
+  window.closeBopeDebateRoom=function(){document.getElementById('bdRoomOverlay')?.remove();};
+  window.openBopeDebateRoom=function(options={}){
+    window.closeBopeDebateRoom();
+    const role=options.role==='speaker'?'speaker':'audience';
+    const title=String(options.title||'Débat BOPE').slice(0,180);
+    const isSpeaker=role==='speaker';
+    const overlay=document.createElement('div');overlay.id='bdRoomOverlay';
+    overlay.style.cssText='position:fixed;inset:0;z-index:30000;overflow-y:auto;background:#07111f;color:#fff;font-family:Arial,sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom))';
+    overlay.innerHTML=`
+      <style>
+        #bdRoomOverlay *{box-sizing:border-box}
+        #bdRoomOverlay .room-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px;background:#102747;border-bottom:1px solid #31547d}
+        #bdRoomOverlay .room-head button{background:#1c3c62;color:#fff;border:1px solid #52749b;border-radius:10px;padding:9px 12px;font-weight:700}
+        #bdRoomOverlay .room-wrap{max-width:760px;margin:auto;padding:14px}
+        #bdRoomOverlay .room-title{font-size:20px;line-height:1.3;margin:12px 0}
+        #bdRoomOverlay .room-state{padding:10px 12px;border-radius:10px;background:#392b13;border:1px solid #a8792d;color:#ffe0a3;font-size:13px}
+        #bdRoomOverlay .video-stage{margin-top:14px;min-height:210px;border:1px solid #31547d;border-radius:16px;background:linear-gradient(145deg,#132b49,#09182a);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px}
+        #bdRoomOverlay .video-tile{min-height:125px;border:1px dashed #54708e;border-radius:12px;background:#0b1c31;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;color:#d8e5f4}
+        #bdRoomOverlay .video-tile .avatar{font-size:32px;margin-bottom:7px}
+        #bdRoomOverlay .video-tile small{color:#9fb5ce}
+        #bdRoomOverlay .room-card{margin-top:13px;padding:13px;border:1px solid #294867;border-radius:13px;background:#10233b}
+        #bdRoomOverlay .room-card h3{margin:0 0 8px;font-size:15px}
+        #bdRoomOverlay .room-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+        #bdRoomOverlay .room-actions button{border:0;border-radius:10px;padding:11px 13px;font-weight:700;background:#263e59;color:#aabbd0}
+        #bdRoomOverlay .room-muted{font-size:12px;color:#a9bdd3;line-height:1.5}
+        @media(max-width:390px){#bdRoomOverlay .video-stage{grid-template-columns:1fr}#bdRoomOverlay .video-tile{min-height:100px}}
+      </style>
+      <header class="room-head"><button type="button" id="bdRoomBack">← Retour</button><strong>🇨🇩 BOPE DÉBAT</strong><span style="margin-left:auto;font-size:12px;color:#a9bdd3">${isSpeaker?'Intervenant':'Auditeur'}</span></header>
+      <main class="room-wrap">
+        <div class="room-state">● Salle préparée — connexion vidéo en préparation</div>
+        <h1 class="room-title"></h1>
+        <p class="room-muted">Un espace d’échange organisé et modéré par BOPE.</p>
+        <section class="video-stage" aria-label="Aperçu de la salle vidéo">
+          <div class="video-tile"><div class="avatar">🎥</div><strong>Zone vidéo principale</strong><small>La vidéo apparaîtra après connexion LiveKit.</small></div>
+          <div class="video-tile"><div class="avatar">👤</div><strong>Intervenants</strong><small>Les participants autorisés apparaîtront ici.</small></div>
+        </section>
+        <section class="room-card"><h3>👥 Participants</h3><p class="room-muted">La liste en direct sera disponible après connexion du service vidéo.</p></section>
+        <section class="room-card"><h3>${isSpeaker?'🎙️ Espace intervenant':'👁️ Mode auditeur'}</h3>
+          <p class="room-muted">${isSpeaker?'Les commandes caméra et micro seront activées après vérification sécurisée et connexion vidéo.':'Tu peux suivre le débat comme auditeur. Ton micro et ta caméra resteront désactivés.'}</p>
+          <div class="room-actions">${isSpeaker?'<button type="button" disabled>🎙️ Micro — bientôt</button><button type="button" disabled>📷 Caméra — bientôt</button>':'<button type="button" disabled>Micro désactivé</button><button type="button" disabled>Caméra désactivée</button>'}</div>
+        </section>
+        <section class="room-card"><h3>🛡️ Modération BOPE</h3><p class="room-muted">Les autorisations, la coupure du micro et la gestion des participants seront contrôlées côté serveur avant activation.</p>
+          <div class="room-actions"><button type="button" disabled>Gestion des participants — en préparation</button><button type="button" disabled>Modération — en préparation</button></div>
+        </section>
+        <div class="room-actions"><button type="button" id="bdRoomLeave" style="background:#8b3030;color:#fff">Quitter la salle</button></div>
+      </main>`;
+    overlay.querySelector('.room-title').textContent=title;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#bdRoomBack').addEventListener('click',window.closeBopeDebateRoom);
+    overlay.querySelector('#bdRoomLeave').addEventListener('click',window.closeBopeDebateRoom);
+  };
+
   async function bdLoadPublicProposals(filter='all'){
     const status=document.getElementById('bdPublicProposalStatus'),box=document.getElementById('bdPublicProposalsList');
     if(status)status.textContent='Chargement des propositions publiques…';if(box)box.innerHTML='';
@@ -2287,7 +2341,7 @@ body{background:#0A1628}
           if(Array.isArray(prep.questions)&&prep.questions.length){const qh=document.createElement('strong');qh.textContent='Questions du débat';section.appendChild(qh);const ul=document.createElement('ul');prep.questions.forEach(q=>{const li=document.createElement('li');li.textContent=q;ul.appendChild(li);});section.appendChild(ul);}
           if(Array.isArray(prep.confirmed_speakers)&&prep.confirmed_speakers.length){const sh=document.createElement('strong');sh.textContent='Intervenants confirmés';section.appendChild(sh);const ul=document.createElement('ul');prep.confirmed_speakers.forEach(name=>{const li=document.createElement('li');li.textContent=name;ul.appendChild(li);});section.appendChild(ul);}
           const meta=document.createElement('p');meta.textContent=(prep.debate_format==='audio_live'?'🎙️ Audio en direct':'💬 Échanges écrits')+' • '+prep.duration_minutes+' minutes'+(prep.scheduled_at?' • '+new Date(prep.scheduled_at).toLocaleString('fr-FR'):'');section.appendChild(meta);card.appendChild(section);
-          const audience=document.createElement('button');audience.type='button';audience.className='bd-proposal-submit';audience.textContent='👁️ Rejoindre comme auditeur';audience.disabled=true;audience.title='La salle vidéo du débat sera bientôt disponible.';audience.setAttribute('aria-label','Rejoindre comme auditeur — salle vidéo bientôt disponible');audience.style.cssText='margin-top:10px;opacity:.75;cursor:not-allowed';card.appendChild(audience);
+          const audience=document.createElement('button');audience.type='button';audience.className='bd-proposal-submit';audience.textContent='👁️ Ouvrir la salle comme auditeur';audience.style.cssText='margin-top:10px';audience.addEventListener('click',()=>window.openBopeDebateRoom?.({title:prep.final_title||p.title,role:'audience'}));card.appendChild(audience);
         }
         box.appendChild(card);
       });
@@ -2554,7 +2608,7 @@ body{background:#0A1628}
          const date=document.createElement('p');date.style.margin='6px 0';date.textContent=inv.invited_at?'Invitation reçue le '+new Date(inv.invited_at).toLocaleString('fr-FR'):'';card.appendChild(date);
          const state=document.createElement('p');state.style.margin='6px 0';state.textContent=inv.speaker_status==='confirmed'?'🟢 Intervenant confirmé — tu peux participer comme intervenant.':'🟡 Invitation en attente de ta réponse.';card.appendChild(state);
          if(inv.speaker_status==='confirmed'){
-           const participate=document.createElement('button');participate.type='button';participate.className='bd-proposal-submit';participate.textContent='🎥 Participer au débat';participate.disabled=true;participate.title='La salle vidéo sera bientôt disponible.';participate.setAttribute('aria-label','Participer au débat — salle vidéo bientôt disponible');participate.style.cssText='margin-top:8px;opacity:.75;cursor:not-allowed';card.appendChild(participate);
+           const participate=document.createElement('button');participate.type='button';participate.className='bd-proposal-submit';participate.textContent='🎥 Ouvrir la salle comme intervenant';participate.style.cssText='margin-top:8px';participate.addEventListener('click',()=>window.openBopeDebateRoom?.({title:inv.debate?.title||'Débat BOPE',role:'speaker'}));card.appendChild(participate);
          }
          if(inv.speaker_status==='invited'){
            const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='8px';actions.style.flexWrap='wrap';
