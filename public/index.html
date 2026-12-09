@@ -2531,6 +2531,8 @@ body{background:#0A1628}
   }
   window.bdPublishPreparation=bdPublishPreparation;
   async function bdLoadMyInvitations(){
+     if(window.__bdMyInvitationsLoading)return;
+     window.__bdMyInvitationsLoading=true;
      const status=document.getElementById('bdMyInvitationsStatus'),box=document.getElementById('bdMyInvitationsList');
      if(status)status.textContent='Vérification de ta connexion…';if(box)box.replaceChildren();
      try{
@@ -2558,6 +2560,7 @@ body{background:#0A1628}
          box.appendChild(card);
        });
      }catch(e){if(status)status.textContent='Impossible de charger tes invitations : '+(e?.message||String(e));}
+     finally{window.__bdMyInvitationsLoading=false;}
    }
    async function bdRespondToSpeakerInvitation(proposalId,response,button){
      if(!proposalId||!['accept','decline'].includes(response))return;
