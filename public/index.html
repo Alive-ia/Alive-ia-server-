@@ -1061,7 +1061,20 @@ body{background:#0A1628}
 <div id="bdProposalPreview" class="bd-proposal-preview" hidden aria-live="polite"></div>
 <div class="bd-coming" style="margin-top:12px">Après l’aperçu, envoie ta proposition à BOPE. Elle restera privée et en attente de vérification jusqu’à la décision de l’administration.</div>
 </section></section>
-<section id="bdAdminPage" class="bd-subpage" aria-label="Administration BOPE DÉBAT"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateAdmin()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><h2>🔐 Administration BOPE DÉBAT</h2><p>Examine les propositions avant toute publication.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('pending')">En attente</button><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('approved')">Acceptées</button><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('rejected')">Refusées</button></div><p id="bdAdminStatus" role="status" aria-live="polite">Vérification des droits…</p><div id="bdAdminProposalsList"></div><div id="bdPrepEditor" class="bd-coming" hidden style="margin-top:14px"><h3>📝 Préparation du débat</h3><p id="bdPrepProposalLabel"></p><form id="bdPrepForm" class="bd-proposal-form" onsubmit="bdSavePreparation(event)"><input id="bdPrepProposalId" type="hidden"><label>Titre final<input id="bdPrepTitle" maxlength="160" required></label><label>Problématique / contexte<textarea id="bdPrepProblem" rows="4" maxlength="2000" required placeholder="Présente clairement le problème à examiner."></textarea></label><label>Questions principales<textarea id="bdPrepQuestions" rows="4" required placeholder="Une question par ligne, au moins deux."></textarea><small>Ces questions guideront les échanges.</small></label><label>Intervenants confirmés<textarea id="bdPrepSpeakers" rows="3" required placeholder="Un nom par ligne."></textarea></label><div class="bd-form-row"><label>Format<select id="bdPrepFormat" required><option value="written">Échanges écrits</option><option value="audio_live">Audio en direct</option></select></label><label>Durée (minutes)<input id="bdPrepDuration" type="number" min="10" max="240" value="30" required></label></div><label>Date et heure prévues<input id="bdPrepDate" type="datetime-local" required></label><small>Une date future et au moins deux intervenants sont nécessaires pour enregistrer la préparation.</small><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bd-proposal-submit" type="submit">💾 Enregistrer le brouillon</button><button class="bd-proposal-submit" type="button" onclick="bdMarkPreparationReady()">✓ Marquer prêt à publier</button><button class="bd-proposal-submit" type="button" style="background:#176b3a" onclick="bdPublishPreparation()">🚀 Publier le débat</button><button class="bd-proposal-submit" type="button" style="background:#64748b" onclick="bdClosePreparation()">Fermer</button></div><p id="bdPrepStatus" role="status" aria-live="polite"></p></form></div></section>
+<section id="bdAdminPage" class="bd-subpage" aria-label="Administration BOPE DÉBAT"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateAdmin()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><h2>🔐 Administration BOPE DÉBAT</h2><p>Examine les propositions avant toute publication.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('pending')">En attente</button><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('approved')">Acceptées</button><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('rejected')">Refusées</button></div><p id="bdAdminStatus" role="status" aria-live="polite">Vérification des droits…</p><div id="bdAdminProposalsList"></div><div id="bdPrepEditor" class="bd-coming" hidden style="margin-top:14px"><h3>📝 Préparation du débat</h3><p id="bdPrepProposalLabel"></p><form id="bdPrepForm" class="bd-proposal-form" onsubmit="bdSavePreparation(event)"><input id="bdPrepProposalId" type="hidden"><label>Titre final<input id="bdPrepTitle" maxlength="160" required></label><label>Problématique / contexte<textarea id="bdPrepProblem" rows="4" maxlength="2000" required placeholder="Présente clairement le problème à examiner."></textarea></label><label>Questions principales<textarea id="bdPrepQuestions" rows="4" required placeholder="Une question par ligne, au moins deux."></textarea><small>Ces questions guideront les échanges.</small></label><label>Intervenants confirmés<textarea id="bdPrepSpeakers" rows="3" required placeholder="Un nom par ligne."></textarea></label><div class="bd-form-row"><label>Format<select id="bdPrepFormat" required><option value="written">Échanges écrits</option><option value="audio_live">Audio en direct</option></select></label><label>Durée (minutes)<input id="bdPrepDuration" type="number" min="10" max="240" value="30" required></label></div><label>Date et heure prévues<input id="bdPrepDate" type="datetime-local" required></label><small>Une date future et au moins deux intervenants sont nécessaires pour enregistrer la préparation.</small><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bd-proposal-submit" type="submit">💾 Enregistrer le brouillon</button><button class="bd-proposal-submit" type="button" onclick="bdMarkPreparationReady()">✓ Marquer prêt à publier</button><button class="bd-proposal-submit" type="button" style="background:#176b3a" onclick="bdPublishPreparation()">🚀 Publier le débat</button><button class="bd-proposal-submit" type="button" style="background:#64748b" onclick="bdClosePreparation()">Fermer</button></div><p id="bdPrepStatus" role="status" aria-live="polite"></p></form>
+<div id="bdSpeakerManager" style="margin-top:18px;padding:13px;border:1px solid #52749b;border-radius:13px;background:#10233f">
+<h4 style="margin:0 0 8px">👥 Gestion des intervenants BOPE SOCIAL</h4>
+<p style="font-size:12px;color:#cbd8e8;line-height:1.5">Recherche un membre BOPE SOCIAL et envoie-lui une invitation. Il devra accepter lui-même avant d'obtenir le statut d'intervenant. Les noms saisis dans la préparation ne donnent aucun droit d'accès.</p>
+<label style="display:block;font-size:13px;margin:10px 0">Nom ou nom d'utilisateur
+<div style="display:flex;gap:7px;margin-top:6px"><input id="bdSpeakerSearch" type="search" minlength="2" maxlength="40" placeholder="Ex. Jean ou @jean" style="min-width:0;flex:1;padding:11px;border-radius:9px;background:#0b1930;color:#fff;border:1px solid #52749b"><button type="button" class="bd-proposal-submit" onclick="bdSearchSpeakers()">Rechercher</button></div>
+</label>
+<p id="bdSpeakerSearchStatus" role="status" aria-live="polite" style="font-size:12px"></p>
+<div id="bdSpeakerSearchResults"></div>
+<h4 style="margin:16px 0 8px">Intervenants et invitations</h4>
+<button type="button" class="bd-proposal-submit" onclick="bdLoadSpeakers()">↻ Actualiser la liste</button>
+<div id="bdSpeakerList" style="margin-top:9px"></div>
+</div>
+</div></section>
 <section id="bdMyProposalsPage" class="bd-subpage" aria-label="Mes propositions">
   <div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateMyProposals()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div>
   <h2>📋 Mes propositions</h2>
@@ -2409,8 +2422,86 @@ body{background:#0A1628}
       document.getElementById('bdPrepDuration').value=prep.duration_minutes||30;
       document.getElementById('bdPrepDate').value=prep.scheduled_at?new Date(new Date(prep.scheduled_at).getTime()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16):'';
       if(status)status.textContent=prep.preparation_status==='ready'?'Préparation enregistrée et prête à publier.': 'Complète les éléments, puis enregistre le brouillon.';
+      const manager=document.getElementById('bdSpeakerManager');if(manager)manager.style.display=prep.preparation_status==='ready'||prep.preparation_status==='published'?'block':'none';
+      await bdLoadSpeakers();
     }catch(e){if(status)status.textContent='Impossible de charger : '+(e?.message||String(e));}
   }
+  async function bdSearchSpeakers(){
+    if(!bdAdminAuthorized)return;
+    const term=(document.getElementById('bdSpeakerSearch')?.value||'').trim().replace(/^@/,'');
+    const status=document.getElementById('bdSpeakerSearchStatus'),box=document.getElementById('bdSpeakerSearchResults');
+    if(box)box.innerHTML='';if(status)status.textContent='Recherche des comptes BOPE SOCIAL…';
+    if(term.length<2){if(status)status.textContent='Saisis au moins deux caractères.';return;}
+    try{
+      const client=await bdGetSupabaseClient(),{data,error}=await client.functions.invoke('bope-debate',{body:{action:'admin_speaker_search',query:term}});
+      if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);
+      const users=data.users||[];
+      if(!users.length){if(status)status.textContent='Aucun compte trouvé.';return;}
+      if(status)status.textContent=users.length+' compte(s) trouvé(s).';
+      users.forEach(u=>{
+        const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #31547d';
+        const name=document.createElement('div');name.style.cssText='min-width:0;overflow-wrap:anywhere';
+        const strong=document.createElement('strong');strong.textContent=u.display_name||u.username||'Membre BOPE SOCIAL';
+        const small=document.createElement('small');small.style.cssText='display:block;color:#aebfd4;font-size:11px';small.textContent=u.username?'@'+u.username:'Compte BOPE SOCIAL';
+        name.append(strong,small);
+        const button=document.createElement('button');button.type='button';button.className='bd-proposal-submit';button.textContent='＋ Inviter';
+        button.addEventListener('click',()=>bdInviteSpeaker(u.id,button));
+        row.append(name,button);box.appendChild(row);
+      });
+    }catch(e){if(status)status.textContent='Recherche impossible : '+(e?.message||String(e));}
+  }
+  window.bdSearchSpeakers=bdSearchSpeakers;
+  async function bdInviteSpeaker(userId,button){
+    if(!bdAdminAuthorized)return;
+    const proposalId=document.getElementById('bdPrepProposalId')?.value;
+    if(!proposalId)return;
+    if(button){button.disabled=true;button.textContent='Envoi…';}
+    const status=document.getElementById('bdSpeakerSearchStatus');
+    try{
+      const client=await bdGetSupabaseClient(),{data,error}=await client.functions.invoke('bope-debate',{body:{action:'admin_speaker_invite',proposal_id:proposalId,user_id:userId}});
+      if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);
+      if(status)status.textContent=data.message||'✓ Invitation enregistrée. Le membre doit encore l’accepter.';
+      await bdLoadSpeakers();
+      if(button){button.textContent='Invitation envoyée';button.disabled=true;}
+    }catch(e){if(status)status.textContent='Invitation impossible : '+(e?.message||String(e));if(button){button.disabled=false;button.textContent='＋ Inviter';}}
+  }
+  window.bdInviteSpeaker=bdInviteSpeaker;
+  async function bdLoadSpeakers(){
+    if(!bdAdminAuthorized)return;
+    const proposalId=document.getElementById('bdPrepProposalId')?.value,box=document.getElementById('bdSpeakerList');
+    if(!proposalId||!box)return;
+    box.textContent='Chargement des intervenants…';
+    try{
+      const client=await bdGetSupabaseClient(),{data,error}=await client.functions.invoke('bope-debate',{body:{action:'admin_speakers_list',proposal_id:proposalId}});
+      if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);
+      const rows=data.speakers||[];box.innerHTML='';
+      if(!rows.length){box.textContent='Aucune invitation envoyée pour le moment.';return;}
+      const labels={invited:'🟡 Invitation envoyée — en attente',confirmed:'🟢 Intervenant confirmé',declined:'⚪ Invitation refusée',revoked:'🔴 Autorisation retirée'};
+      rows.forEach(r=>{
+        const card=document.createElement('div');card.style.cssText='padding:10px;margin:7px 0;border:1px solid #31547d;border-radius:10px;background:#0b1930';
+        const name=document.createElement('strong');name.textContent=r.profile?.display_name||r.profile?.username||'Membre BOPE SOCIAL';
+        const state=document.createElement('p');state.style.cssText='margin:5px 0;color:#cbd8e8;font-size:12px';state.textContent=labels[r.speaker_status]||r.speaker_status;
+        card.append(name,state);
+        if(r.profile?.username){const handle=document.createElement('small');handle.style.color='#aebfd4';handle.textContent='@'+r.profile.username;card.appendChild(handle);}
+        if(['invited','confirmed'].includes(r.speaker_status)){
+          const revoke=document.createElement('button');revoke.type='button';revoke.className='bd-proposal-submit';revoke.style.cssText='margin-top:8px;background:#9f2929';revoke.textContent='Retirer l’autorisation';
+          revoke.addEventListener('click',()=>bdRevokeSpeaker(r.id,revoke));card.appendChild(revoke);
+        }
+        box.appendChild(card);
+      });
+    }catch(e){box.textContent='Chargement impossible : '+(e?.message||String(e));}
+  }
+  window.bdLoadSpeakers=bdLoadSpeakers;
+  async function bdRevokeSpeaker(speakerId,button){
+    if(!bdAdminAuthorized||!confirm('Retirer l’invitation ou l’autorisation de cet intervenant ?'))return;
+    if(button){button.disabled=true;button.textContent='Retrait…';}
+    try{
+      const client=await bdGetSupabaseClient(),{data,error}=await client.functions.invoke('bope-debate',{body:{action:'admin_speaker_revoke',speaker_id:speakerId}});
+      if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);
+      await bdLoadSpeakers();
+    }catch(e){alert('Retrait impossible : '+(e?.message||String(e)));if(button){button.disabled=false;button.textContent='Retirer l’autorisation';}}
+  }
+  window.bdRevokeSpeaker=bdRevokeSpeaker;
   async function bdSavePreparation(event,ready=false){
     if(event)event.preventDefault();if(!bdAdminAuthorized)return;
     const status=document.getElementById('bdPrepStatus'),id=document.getElementById('bdPrepProposalId').value;
