@@ -1029,7 +1029,7 @@ body{background:#0A1628}
 <section class="bd-panel" data-bd-panel="live"><h2>🔴 Débats en direct</h2><div class="bd-coming">Aucun débat en direct pour le moment.</div></section>
 
 
-<section class="bd-panel" data-bd-panel="invitations"><h2>✉️ Mes invitations</h2><p>Retrouve les invitations reçues et les réponses à tes propositions.</p><div class="bd-coming">Aucune invitation disponible pour le moment.</div></section>
+<section class="bd-panel" data-bd-panel="invitations"><h2>✉️ Mes invitations aux débats</h2><p>Consulte les invitations reçues avec ton compte BOPE SOCIAL. Tu dois accepter toi-même pour devenir intervenant.</p><button type="button" class="bd-proposal-submit" onclick="bdLoadMyInvitations()">↻ Actualiser mes invitations</button><p id="bdMyInvitationsStatus" role="status" aria-live="polite">Connecte-toi pour consulter tes invitations.</p><div id="bdMyInvitationsList"></div></section>
 <section class="bd-panel" data-bd-panel="champions"><h2>🏆 Champions</h2><p>Les distinctions et classements seront présentés ici.</p><div class="bd-coming">Le classement sera disponible après les premiers débats.</div></section>
 <section class="bd-panel" data-bd-panel="history"><h2>◷ Historique</h2><p>Retrouve les débats passés et les rediffusions auxquelles tu as accès.</p><div class="bd-coming">Ton historique apparaîtra ici après les premiers débats.</div></section>
 
@@ -2530,7 +2530,49 @@ body{background:#0A1628}
     catch(e){if(status)status.textContent='Publication impossible : '+(e?.message||String(e));}
   }
   window.bdPublishPreparation=bdPublishPreparation;
-  async function bdLoadMyProposals(){
+  async function bdLoadMyInvitations(){
+     const status=document.getElementById('bdMyInvitationsStatus'),box=document.getElementById('bdMyInvitationsList');
+     if(status)status.textContent='Vérification de ta connexion…';if(box)box.replaceChildren();
+     try{
+       const client=await bdGetSupabaseClient(),{data:sessionData,error:sessionError}=await client.auth.getSession();
+       if(sessionError)throw sessionError;
+       if(!sessionData?.session?.user){if(status)status.textContent='Connecte-toi à BOPE SOCIAL pour consulter tes invitations.';window.openBopeJobsAuth?.();return;}
+       if(status)status.textContent='Chargement de tes invitations…';
+       const {data,error}=await client.functions.invoke('bope-debate',{body:{action:'speaker_my_invitations'}});
+       if(error)throw new Error(data?.error||error.message||'Chargement impossible.');
+       if(data?.error)throw new Error(data.error);
+       const invitations=data.invitations||[];
+       if(!invitations.length){if(status)status.textContent='Tu n’as aucune invitation en attente ou acceptée pour le moment.';return;}
+       if(status)status.textContent=invitations.length+' invitation(s) ou participation(s) trouvée(s).';
+       invitations.forEach(inv=>{
+         const card=document.createElement('article');card.className='bd-coming';card.style.margin='10px 0';
+         const title=document.createElement('strong');title.textContent=inv.debate?.title||'Débat BOPE';card.appendChild(title);
+         const date=document.createElement('p');date.style.margin='6px 0';date.textContent=inv.invited_at?'Invitation reçue le '+new Date(inv.invited_at).toLocaleString('fr-FR'):'';card.appendChild(date);
+         const state=document.createElement('p');state.style.margin='6px 0';state.textContent=inv.speaker_status==='confirmed'?'🟢 Intervenant confirmé — tu peux participer comme intervenant.':'🟡 Invitation en attente de ta réponse.';card.appendChild(state);
+         if(inv.speaker_status==='invited'){
+           const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='8px';actions.style.flexWrap='wrap';
+           const accept=document.createElement('button');accept.type='button';accept.className='bd-proposal-submit';accept.textContent='✓ Accepter l’invitation';accept.addEventListener('click',()=>bdRespondToSpeakerInvitation(inv.proposal_id,'accept',accept));actions.appendChild(accept);
+           const decline=document.createElement('button');decline.type='button';decline.className='bd-proposal-submit';decline.textContent='✕ Refuser';decline.style.background='#7b3030';decline.addEventListener('click',()=>bdRespondToSpeakerInvitation(inv.proposal_id,'decline',decline));actions.appendChild(decline);
+           card.appendChild(actions);
+         }
+         box.appendChild(card);
+       });
+     }catch(e){if(status)status.textContent='Impossible de charger tes invitations : '+(e?.message||String(e));}
+   }
+   async function bdRespondToSpeakerInvitation(proposalId,response,button){
+     if(!proposalId||!['accept','decline'].includes(response))return;
+     const label=button?.textContent;if(button){button.disabled=true;button.textContent='Enregistrement…';}
+     try{
+       const client=await bdGetSupabaseClient(),{data,error}=await client.functions.invoke('bope-debate',{body:{action:response==='accept'?'speaker_accept_invitation':'speaker_decline_invitation',proposal_id:proposalId}});
+       if(error)throw new Error(data?.error||error.message||'Réponse impossible.');
+       if(data?.error)throw new Error(data.error);
+       const status=document.getElementById('bdMyInvitationsStatus');
+       if(status)status.textContent=response==='accept'?'✓ Invitation acceptée. Tu es maintenant intervenant confirmé.':'Invitation refusée.';
+       await bdLoadMyInvitations();
+     }catch(e){if(button){button.disabled=false;button.textContent=label||'Réessayer';}const status=document.getElementById('bdMyInvitationsStatus');if(status)status.textContent='Impossible d’enregistrer ta réponse : '+(e?.message||String(e));}
+   }
+   window.bdLoadMyInvitations=bdLoadMyInvitations;
+   async function bdLoadMyProposals(){
     const status=document.getElementById('bdMyProposalsStatus'),box=document.getElementById('bdMyProposalsList');
     if(status)status.textContent='Vérification de ta connexion…';if(box)box.innerHTML='';
     try{
@@ -2569,7 +2611,7 @@ body{background:#0A1628}
   window.openBopeDebateCreatePage=openBopeDebateCreatePage;
   function closeBopeDebateCreatePage(){const page=document.getElementById('bopeDebatePage'),main=page&&page.querySelector('.bd-main'),create=document.getElementById('bdCreatePage');if(!page||!main||!create)return;create.classList.remove('active');main.classList.remove('bd-hidden');bopeDebateTab('home');page.scrollTop=0;window.scrollTo(0,0);}
   window.closeBopeDebateCreatePage=closeBopeDebateCreatePage;
-  function bopeDebateTab(name,button){const page=document.getElementById('bopeDebatePage');if(!page)return;if(name==='upcoming'){openBopeDebateUpcomingPage(button);return;}if(name==='create'){openBopeDebateCreatePage();return;}if(name==='myproposals'){openBopeDebateMyProposals();return;}if(name==='admin'){openBopeDebateAdmin();return;}const admin=document.getElementById('bdAdminPage'),proposals=document.getElementById('bdMyProposalsPage'),main=page.querySelector('.bd-main');if(admin)admin.classList.remove('active');if(proposals)proposals.classList.remove('active');if(main)main.classList.remove('bd-hidden');page.querySelectorAll('.bd-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.bdPanel===name));page.querySelectorAll('.bd-nav button').forEach(btn=>btn.classList.remove('active'));if(button)button.classList.add('active');else{const names=['home','live','upcoming','create','invitations','myproposals','champions','history','admin'];const index=names.indexOf(name);if(index>=0)page.querySelectorAll('.bd-nav button')[index].classList.add('active');}}
+  function bopeDebateTab(name,button){const page=document.getElementById('bopeDebatePage');if(!page)return;if(name==='upcoming'){openBopeDebateUpcomingPage(button);return;}if(name==='create'){openBopeDebateCreatePage();return;}if(name==='myproposals'){openBopeDebateMyProposals();return;}if(name==='admin'){openBopeDebateAdmin();return;}if(name==='invitations'){const adminPage=document.getElementById('bdAdminPage'),proposalPage=document.getElementById('bdMyProposalsPage'),mainPage=page.querySelector('.bd-main');if(adminPage)adminPage.classList.remove('active');if(proposalPage)proposalPage.classList.remove('active');if(mainPage)mainPage.classList.remove('bd-hidden');page.querySelectorAll('.bd-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.bdPanel==='invitations'));page.querySelectorAll('.bd-nav button').forEach(btn=>btn.classList.remove('active'));if(button)button.classList.add('active');else{const nav=page.querySelectorAll('.bd-nav button')[4];if(nav)nav.classList.add('active');}bdLoadMyInvitations();return;}const admin=document.getElementById('bdAdminPage'),proposals=document.getElementById('bdMyProposalsPage'),main=page.querySelector('.bd-main');if(admin)admin.classList.remove('active');if(proposals)proposals.classList.remove('active');if(main)main.classList.remove('bd-hidden');page.querySelectorAll('.bd-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.bdPanel===name));page.querySelectorAll('.bd-nav button').forEach(btn=>btn.classList.remove('active'));if(button)button.classList.add('active');else{const names=['home','live','upcoming','create','invitations','myproposals','champions','history','admin'];const index=names.indexOf(name);if(index>=0)page.querySelectorAll('.bd-nav button')[index].classList.add('active');}}
   window.bopeDebateTab=bopeDebateTab;
   function openCampus(){document.getElementById('campusPage').classList.add('show');}
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
