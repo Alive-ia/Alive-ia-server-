@@ -1013,7 +1013,7 @@ body{background:#0A1628}
 <section id="bdAdminEntry" class="bd-coming" hidden style="margin-top:16px;border-color:#d7a84a"><strong>🔐 Administration BOPE DÉBAT</strong><p style="margin:6px 0">Gérer les propositions envoyées par les utilisateurs.</p><button type="button" class="bd-proposal-submit" onclick="openBopeDebateAdmin()">Ouvrir l’administration</button></section>
 <section class="bd-panels">
 <nav class="bd-nav" aria-label="Navigation BOPE DÉBAT">
-<button type="button" onclick="bopeDebateTab('home',this)">Accueil</button><button type="button" onclick="bopeDebateTab('live',this)">Débats en direct</button><button type="button" onclick="bopeDebateTab('upcoming',this)">Débats à venir</button><button type="button" onclick="bopeDebateTab('create',this)">Créer un débat</button><button type="button" onclick="bopeDebateTab('invitations',this)">Mes invitations</button><button type="button" onclick="bopeDebateTab('champions',this)">Champions</button><button type="button" onclick="bopeDebateTab('history',this)">Historique</button><button type="button" onclick="bopeDebateTab('admin',this)">Administration</button></nav>
+<button type="button" onclick="bopeDebateTab('home',this)">Accueil</button><button type="button" onclick="bopeDebateTab('live',this)">Débats en direct</button><button type="button" onclick="bopeDebateTab('upcoming',this)">Débats à venir</button><button type="button" onclick="bopeDebateTab('create',this)">Créer un débat</button><button type="button" onclick="bopeDebateTab('invitations',this)">Mes invitations</button><button type="button" onclick="bopeDebateTab('myproposals',this)">Mes propositions</button><button type="button" onclick="bopeDebateTab('champions',this)">Champions</button><button type="button" onclick="bopeDebateTab('history',this)">Historique</button><button type="button" onclick="bopeDebateTab('admin',this)">Administration</button></nav>
 <section class="bd-panel active" data-bd-panel="home"><h2>Accueil BOPE DÉBAT</h2><p>Retrouve ici les débats publics, les rendez-vous programmés et les échanges à venir.</p><div class="bd-coming">Les débats seront affichés ici après leur création et leur validation.</div></section>
 <section class="bd-panel" data-bd-panel="live"><h2>🔴 Débats en direct</h2><div class="bd-coming">Aucun débat en direct pour le moment.</div></section>
 <section class="bd-panel" data-bd-panel="upcoming"><h2>📅 Débats à venir</h2><p>Les débats approuvés et programmés apparaîtront ici.</p><div class="bd-coming">Aucun débat programmé pour le moment.</div></section>
@@ -1042,6 +1042,7 @@ body{background:#0A1628}
 <div id="bdProposalPreview" class="bd-proposal-preview" hidden aria-live="polite"></div>
 <div class="bd-coming" style="margin-top:12px">Après l’aperçu, envoie ta proposition à BOPE. Elle restera privée et en attente de vérification jusqu’à la décision de l’administration.</div>
 <section class="bd-panel" data-bd-panel="invitations"><h2>✉️ Mes invitations</h2><p>Retrouve les invitations reçues et les réponses à tes propositions.</p><div class="bd-coming">Aucune invitation disponible pour le moment.</div></section>
+<section class="bd-panel" data-bd-panel="myproposals"><h2>📋 Mes propositions</h2><p>Consulte uniquement les propositions que tu as envoyées à BOPE et leur état de vérification.</p><button type="button" class="bd-proposal-submit" onclick="bdLoadMyProposals()">↻ Actualiser mes propositions</button><p id="bdMyProposalsStatus" role="status" aria-live="polite">Connecte-toi pour consulter tes propositions.</p><div id="bdMyProposalsList"></div></section>
 <section class="bd-panel" data-bd-panel="champions"><h2>🏆 Champions</h2><p>Les distinctions et classements seront présentés ici.</p><div class="bd-coming">Le classement sera disponible après les premiers débats.</div></section>
 <section class="bd-panel" data-bd-panel="history"><h2>◷ Historique</h2><p>Retrouve les débats passés et les rediffusions auxquelles tu as accès.</p><div class="bd-coming">Ton historique apparaîtra ici après les premiers débats.</div></section>
 <section class="bd-panel" data-bd-panel="admin"><h2>🔐 Administration BOPE DÉBAT</h2><p>Examine les propositions avant toute publication.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('pending')">En attente</button><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('approved')">Acceptées</button><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('rejected')">Refusées</button></div><p id="bdAdminStatus" role="status" aria-live="polite">Vérification des droits…</p><div id="bdAdminProposalsList"></div></section>
@@ -2316,7 +2317,34 @@ body{background:#0A1628}
     }catch(e){if(label)label.textContent=e.message||'Décision impossible à enregistrer.';}
   }
   window.bdLoadAdminProposals=bdLoadAdminProposals;
-  function bopeDebateTab(name,button){const page=document.getElementById('bopeDebatePage');if(!page)return;if(name==='admin'&&!bdAdminAuthorized){openBopeDebateAdmin();return;}page.querySelectorAll('.bd-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.bdPanel===name));page.querySelectorAll('.bd-nav button').forEach(btn=>btn.classList.remove('active'));if(button)button.classList.add('active');else{const names=['home','live','upcoming','create','invitations','champions','history','admin'];const index=names.indexOf(name);if(index>=0)page.querySelectorAll('.bd-nav button')[index].classList.add('active');}if(name==='admin')bdLoadAdminProposals('pending');}
+  async function bdLoadMyProposals(){
+    const status=document.getElementById('bdMyProposalsStatus'),box=document.getElementById('bdMyProposalsList');
+    if(status)status.textContent='Vérification de ta connexion…';if(box)box.innerHTML='';
+    try{
+      const client=await bdGetSupabaseClient(),{data:sessionData,error:sessionError}=await client.auth.getSession();
+      if(sessionError)throw sessionError;
+      if(!sessionData?.session?.user){if(status)status.textContent='Connecte-toi à BOPE SOCIALE pour voir tes propositions.';window.openBopeJobsAuth?.();return;}
+      if(status)status.textContent='Chargement de tes propositions…';
+      const {data,error}=await client.functions.invoke('bope-debate',{body:{action:'my_proposals'}});
+      if(error)throw new Error(data?.error||error.message||'Chargement impossible.');
+      if(data?.error)throw new Error(data.error);
+      const proposals=data.proposals||[];
+      if(!proposals.length){if(status)status.textContent='Tu n’as pas encore envoyé de proposition.';return;}
+      if(status)status.textContent=proposals.length+' proposition(s) envoyée(s).';
+      const labels={pending:'🟡 En attente de vérification',approved:'🟢 Acceptée par BOPE',rejected:'🔴 Refusée'};
+      proposals.forEach(p=>{
+        const card=document.createElement('article');card.className='bd-coming';card.style.margin='10px 0';
+        const title=document.createElement('strong');title.textContent=p.title||'Proposition sans titre';card.appendChild(title);
+        const detail=document.createElement('p');detail.style.margin='6px 0';detail.textContent=(p.category||'')+' • '+(p.language||'');card.appendChild(detail);
+        const state=document.createElement('p');state.style.margin='6px 0';state.textContent=labels[p.status]||'État inconnu';card.appendChild(state);
+        const date=document.createElement('small');date.textContent=p.created_at?'Envoyée le '+new Date(p.created_at).toLocaleString('fr-FR'):'';card.appendChild(date);
+        if(p.moderation_note){const note=document.createElement('p');note.style.margin='8px 0 0';note.textContent='Note de BOPE : '+p.moderation_note;card.appendChild(note);}
+        box.appendChild(card);
+      });
+    }catch(e){if(status)status.textContent='Impossible de charger tes propositions : '+(e?.message||String(e));}
+  }
+  window.bdLoadMyProposals=bdLoadMyProposals;
+  function bopeDebateTab(name,button){const page=document.getElementById('bopeDebatePage');if(!page)return;if(name==='admin'&&!bdAdminAuthorized){openBopeDebateAdmin();return;}page.querySelectorAll('.bd-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.bdPanel===name));page.querySelectorAll('.bd-nav button').forEach(btn=>btn.classList.remove('active'));if(button)button.classList.add('active');else{const names=['home','live','upcoming','create','invitations','myproposals','champions','history','admin'];const index=names.indexOf(name);if(index>=0)page.querySelectorAll('.bd-nav button')[index].classList.add('active');}if(name==='admin')bdLoadAdminProposals('pending');if(name==='myproposals')bdLoadMyProposals();}
   function openCampus(){document.getElementById('campusPage').classList.add('show');}
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
    function openBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.add('show');if(window.bcStartHumanitarianNotificationPolling)window.bcStartHumanitarianNotificationPolling();if(window.bcLoadAlertLists)window.bcLoadAlertLists();if(window.bcLoadHumanitarianRequests)window.bcLoadHumanitarianRequests();if(window.bcLoadHumanitarianNotifications)window.bcLoadHumanitarianNotifications('bhRequesterNotifications');if(window.bcLoadHumanitarianOrganizationWorkspace)window.bcLoadHumanitarianOrganizationWorkspace();}
