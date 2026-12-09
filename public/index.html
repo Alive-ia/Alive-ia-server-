@@ -958,6 +958,10 @@ body{background:#0A1628}
 #bopeDebatePage .bd-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 #bopeDebatePage .bd-action{min-width:0;min-height:112px;padding:13px 6px;border:1px solid #4775a8;border-radius:14px;background:linear-gradient(145deg,#17375f,#102746);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-weight:800;font-size:12px}
 #bopeDebatePage .bd-action-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#2479c6;color:#fff;font-size:25px;box-shadow:0 3px 9px #0004}
+#bopeDebatePage .bd-action-wide{grid-column:1/-1;min-height:76px;flex-direction:row;justify-content:flex-start;gap:14px;padding:12px 16px;text-align:left}
+#bopeDebatePage .bd-action-wide .bd-action-icon{flex:0 0 48px}
+#bopeDebatePage .bd-action-wide-text{display:flex;flex-direction:column;align-items:flex-start;gap:5px;font-size:14px}
+#bopeDebatePage .bd-action-wide-text small{font-size:12px;font-weight:500;color:#d4e3f5}
 #bopeDebatePage .bd-follow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #bopeDebatePage .bd-follow .bd-action{min-height:125px}
 #bopeDebatePage .bd-follow .bd-action-icon{width:54px;height:54px}
@@ -1005,7 +1009,7 @@ body{background:#0A1628}
 <button type="button" class="bd-action" onclick="bopeDebateTab('upcoming')"><span class="bd-action-icon">▦</span><span>Débats à venir</span></button>
 <button type="button" class="bd-action" onclick="bopeDebateTab('create')"><span class="bd-action-icon">＋</span><span>Créer un débat</span></button>
 <button type="button" class="bd-action" onclick="bopeDebateTab('invitations')"><span class="bd-action-icon">✉</span><span>Mes invitations</span></button>
-<button type="button" class="bd-action" onclick="bopeDebateTab('myproposals')"><span class="bd-action-icon">📋</span><span>Mes propositions</span><small>Suivre mes demandes envoyées</small></button>
+<button type="button" class="bd-action bd-action-wide" onclick="bopeDebateTab('myproposals')"><span class="bd-action-icon">📋</span><span class="bd-action-wide-text">Mes propositions<small>Suivre mes demandes envoyées</small></span></button>
 </div></section>
 <section aria-labelledby="bdFollowTitle"><h2 class="bd-section-title" id="bdFollowTitle">SUIVRE</h2><div class="bd-follow">
 <button type="button" class="bd-action" onclick="bopeDebateTab('champions')"><span class="bd-action-icon">🏆</span><span>Champions</span><small>Meilleurs débatteurs</small></button>
