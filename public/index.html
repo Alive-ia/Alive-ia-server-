@@ -1010,7 +1010,7 @@ body{background:#0A1628}
 <button type="button" class="bd-action" onclick="bopeDebateTab('champions')"><span class="bd-action-icon">🏆</span><span>Champions</span><small>Meilleurs débatteurs</small></button>
 <button type="button" class="bd-action" onclick="bopeDebateTab('history')"><span class="bd-action-icon">◷</span><span>Historique</span><small>Tes débats passés</small></button>
 </div></section>
-<section id="bdAdminEntry" class="bd-coming" hidden style="margin-top:16px;border-color:#d7a84a"><strong>🔐 Administration BOPE DÉBAT</strong><p style="margin:6px 0">Gérer les propositions envoyées par les utilisateurs.</p><button type="button" class="bd-proposal-submit" onclick="bopeDebateTab('admin')">Ouvrir l’administration</button></section>
+<section id="bdAdminEntry" class="bd-coming" hidden style="margin-top:16px;border-color:#d7a84a"><strong>🔐 Administration BOPE DÉBAT</strong><p style="margin:6px 0">Gérer les propositions envoyées par les utilisateurs.</p><button type="button" class="bd-proposal-submit" onclick="openBopeDebateAdmin()">Ouvrir l’administration</button></section>
 <section class="bd-panels">
 <nav class="bd-nav" aria-label="Navigation BOPE DÉBAT">
 <button type="button" onclick="bopeDebateTab('home',this)">Accueil</button><button type="button" onclick="bopeDebateTab('live',this)">Débats en direct</button><button type="button" onclick="bopeDebateTab('upcoming',this)">Débats à venir</button><button type="button" onclick="bopeDebateTab('create',this)">Créer un débat</button><button type="button" onclick="bopeDebateTab('invitations',this)">Mes invitations</button><button type="button" onclick="bopeDebateTab('champions',this)">Champions</button><button type="button" onclick="bopeDebateTab('history',this)">Historique</button><button type="button" onclick="bopeDebateTab('admin',this)">Administration</button></nav>
@@ -2240,15 +2240,37 @@ body{background:#0A1628}
   window.submitBopeDebateProposal=submitBopeDebateProposal;
   let bdAdminAuthorized=false;
   async function bdCheckAdminAccess(){
-    const entry=document.getElementById('bdAdminEntry'),nav=document.getElementById('bdAdminNavBtn');
+    const entry=document.getElementById('bdAdminEntry');
+    const status=document.getElementById('bdAdminStatus');
     try{
       const client=await bdGetSupabaseClient(),{data,error}=await client.functions.invoke('bope-debate',{body:{action:'admin_list',status:'pending'}});
       if(error||data?.error)throw new Error(data?.error||error?.message||'Accès refusé');
-      bdAdminAuthorized=true;if(entry)entry.hidden=false;if(nav)nav.hidden=false;
-      const status=document.getElementById('bdAdminStatus');if(status)status.textContent='Accès administrateur confirmé.';
-      const list=document.getElementById('bdAdminProposalsList');if(list)bdRenderAdminProposals(data.proposals||[]);
-    }catch(e){bdAdminAuthorized=false;if(entry)entry.hidden=true;if(nav)nav.hidden=true;}
+      bdAdminAuthorized=true;
+      if(entry)entry.hidden=false;
+      if(status)status.textContent='Accès administrateur confirmé.';
+      const list=document.getElementById('bdAdminProposalsList');
+      if(list)bdRenderAdminProposals(data.proposals||[]);
+      return true;
+    }catch(e){
+      bdAdminAuthorized=false;
+      if(entry)entry.hidden=true;
+      if(status)status.textContent=e?.message||'Vérification des droits impossible.';
+      return false;
+    }
   }
+  async function openBopeDebateAdmin(){
+    const status=document.getElementById('bdAdminStatus');
+    if(status)status.textContent='Vérification de tes droits administrateur…';
+    const allowed=await bdCheckAdminAccess();
+    if(!allowed){
+      if(status)status.textContent='Accès réservé à l’administration BOPE. Vérifie que tu es connecté avec le compte administrateur.';
+      return;
+    }
+    bopeDebateTab('admin');
+    const panel=document.querySelector('#bopeDebatePage [data-bd-panel="admin"]');
+    if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  window.openBopeDebateAdmin=openBopeDebateAdmin;
   async function bdLoadAdminProposals(status='pending'){
     const box=document.getElementById('bdAdminProposalsList'),label=document.getElementById('bdAdminStatus');
     if(!bdAdminAuthorized){if(label)label.textContent='Accès réservé à l’administration BOPE.';return;}
@@ -2294,7 +2316,7 @@ body{background:#0A1628}
     }catch(e){if(label)label.textContent=e.message||'Décision impossible à enregistrer.';}
   }
   window.bdLoadAdminProposals=bdLoadAdminProposals;
-  function bopeDebateTab(name,button){const page=document.getElementById('bopeDebatePage');if(!page)return;if(name==='admin'&&document.getElementById('bdAdminNavBtn')?.hidden){bdCheckAdminAccess();return;}page.querySelectorAll('.bd-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.bdPanel===name));page.querySelectorAll('.bd-nav button').forEach(btn=>btn.classList.remove('active'));if(button)button.classList.add('active');else{const names=['home','live','upcoming','create','invitations','champions','history','admin'];const index=names.indexOf(name);if(index>=0)page.querySelectorAll('.bd-nav button')[index].classList.add('active');}if(name==='admin')bdLoadAdminProposals('pending');}
+  function bopeDebateTab(name,button){const page=document.getElementById('bopeDebatePage');if(!page)return;if(name==='admin'&&!bdAdminAuthorized){openBopeDebateAdmin();return;}page.querySelectorAll('.bd-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.bdPanel===name));page.querySelectorAll('.bd-nav button').forEach(btn=>btn.classList.remove('active'));if(button)button.classList.add('active');else{const names=['home','live','upcoming','create','invitations','champions','history','admin'];const index=names.indexOf(name);if(index>=0)page.querySelectorAll('.bd-nav button')[index].classList.add('active');}if(name==='admin')bdLoadAdminProposals('pending');}
   function openCampus(){document.getElementById('campusPage').classList.add('show');}
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
    function openBopeAlert(){const page=document.getElementById('bopeAlertPage');if(page)page.classList.add('show');if(window.bcStartHumanitarianNotificationPolling)window.bcStartHumanitarianNotificationPolling();if(window.bcLoadAlertLists)window.bcLoadAlertLists();if(window.bcLoadHumanitarianRequests)window.bcLoadHumanitarianRequests();if(window.bcLoadHumanitarianNotifications)window.bcLoadHumanitarianNotifications('bhRequesterNotifications');if(window.bcLoadHumanitarianOrganizationWorkspace)window.bcLoadHumanitarianOrganizationWorkspace();}
