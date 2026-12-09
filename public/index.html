@@ -971,6 +971,15 @@ body{background:#0A1628}
 #bopeDebatePage .bd-nav{display:none}
 #bopeDebatePage button{cursor:pointer}
 @media(max-width:360px){#bopeDebatePage .bd-main{padding:11px}#bopeDebatePage .bd-hero h1{font-size:20px}#bopeDebatePage .bd-action{font-size:11px;min-height:105px}#bopeDebatePage .bd-action-icon{width:43px;height:43px}}
+#bopeDebatePage .bd-type-grid{display:grid;grid-template-columns:1fr;gap:11px;margin:14px 0}
+#bopeDebatePage .bd-type-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:15px;text-align:left;border:1px solid #4775a8;border-radius:14px;background:linear-gradient(145deg,#17375f,#102746);color:#fff}
+#bopeDebatePage .bd-type-card.selected{border:2px solid #ffbd59;background:linear-gradient(145deg,#234c77,#173452);box-shadow:0 0 0 2px #ffbd5933}
+#bopeDebatePage .bd-type-icon{font-size:27px}
+#bopeDebatePage .bd-type-card strong{font-size:16px}
+#bopeDebatePage .bd-type-card span:not(.bd-type-icon){font-size:13px;line-height:1.5;color:#e0eaf5}
+#bopeDebatePage .bd-type-card small{font-size:11px;line-height:1.5;color:#b9cce0}
+#bopeDebatePage .bd-type-selected{padding:12px;border:1px solid #35577d;border-radius:12px;background:#0d1e33;color:#dce8f5;font-size:13px;line-height:1.55}
+@media(min-width:520px){#bopeDebatePage .bd-type-grid{grid-template-columns:1fr 1fr}}
 </style>
 <section id="bopeDebatePage" aria-label="BOPE DÉBAT"><div class="bd-wrap">
 <header class="bd-header"><button type="button" onclick="closeBopeDebate()">← BOPE IA</button><div class="bd-brand"><strong>🎙️ BOPE DÉBAT</strong><small>Les idées s'affrontent, les arguments font la différence.</small></div></header>
@@ -993,7 +1002,13 @@ body{background:#0A1628}
 <section class="bd-panel active" data-bd-panel="home"><h2>Accueil BOPE DÉBAT</h2><p>Retrouve ici les débats publics, les rendez-vous programmés et les échanges à venir.</p><div class="bd-coming">Les débats seront affichés ici après leur création et leur validation.</div></section>
 <section class="bd-panel" data-bd-panel="live"><h2>🔴 Débats en direct</h2><div class="bd-coming">Aucun débat en direct pour le moment.</div></section>
 <section class="bd-panel" data-bd-panel="upcoming"><h2>📅 Débats à venir</h2><p>Les débats approuvés et programmés apparaîtront ici.</p><div class="bd-coming">Aucun débat programmé pour le moment.</div></section>
-<section class="bd-panel" data-bd-panel="create"><h2>＋ Créer un débat</h2><p>Propose un sujet et invite d'autres personnes à confronter leurs idées.</p><div class="bd-coming">Le formulaire de création sera activé dans une prochaine étape.</div></section>
+<section class="bd-panel" data-bd-panel="create"><h2>＋ Créer un débat</h2><p>Choisis d'abord le format de discussion que tu souhaites proposer.</p>
+<div class="bd-type-grid">
+<button type="button" class="bd-type-card" data-debate-type="contradictoire" onclick="selectBopeDebateType('contradictoire',this)"><span class="bd-type-icon">⚖️</span><strong>Débat contradictoire</strong><span>Deux positions opposées : POUR et CONTRE. Chaque camp défend ses arguments.</span><small>Exemple : « La technologie crée-t-elle plus d'emplois qu'elle n'en supprime ? »</small></button>
+<button type="button" class="bd-type-card" data-debate-type="libre" onclick="selectBopeDebateType('libre',this)"><span class="bd-type-icon">💬</span><strong>Débat libre</strong><span>Plusieurs intervenants échangent leurs idées sans être répartis en deux camps.</span><small>Exemple : « Comment améliorer l'éducation en RDC ? »</small></button>
+</div>
+<div id="bdTypeSelected" class="bd-type-selected" aria-live="polite">Sélectionne un format pour voir son fonctionnement.</div>
+<div class="bd-coming" style="margin-top:12px">Cette étape présente les deux formats. Le formulaire complet, les invitations et la soumission à l'approbation BOPE seront ajoutés ensuite.</div></section>
 <section class="bd-panel" data-bd-panel="invitations"><h2>✉️ Mes invitations</h2><p>Retrouve les invitations reçues et les réponses à tes propositions.</p><div class="bd-coming">Aucune invitation disponible pour le moment.</div></section>
 <section class="bd-panel" data-bd-panel="champions"><h2>🏆 Champions</h2><p>Les distinctions et classements seront présentés ici.</p><div class="bd-coming">Le classement sera disponible après les premiers débats.</div></section>
 <section class="bd-panel" data-bd-panel="history"><h2>◷ Historique</h2><p>Retrouve les débats passés et les rediffusions auxquelles tu as accès.</p><div class="bd-coming">Ton historique apparaîtra ici après les premiers débats.</div></section>
@@ -2127,6 +2142,7 @@ body{background:#0A1628}
 
   function openBopeDebate(){const page=document.getElementById('bopeDebatePage');if(!page)return;page.classList.add('show');['welcome','chat'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});const composer=document.querySelector('.box'),games=document.getElementById('gamesLaunch'),hub=document.querySelector('.bope-hub');if(composer)composer.style.display='none';if(games)games.style.display='none';if(hub)hub.style.display='none';bopeDebateTab('home');window.scrollTo(0,0);}
   function closeBopeDebate(){const page=document.getElementById('bopeDebatePage');if(page)page.classList.remove('show');const hub=document.querySelector('.bope-hub'),welcome=document.getElementById('welcome'),chat=document.getElementById('chat'),composer=document.querySelector('.box'),games=document.getElementById('gamesLaunch');if(hub)hub.style.display='';if(welcome)welcome.style.display='';if(chat)chat.style.display='';if(composer)composer.style.display='';if(games)games.style.display='';window.scrollTo(0,0);}
+  function selectBopeDebateType(type,button){const page=document.getElementById('bopeDebatePage');if(!page)return;page.querySelectorAll('.bd-type-card').forEach(card=>card.classList.toggle('selected',card===button));const box=document.getElementById('bdTypeSelected');if(!box)return;box.innerHTML=type==='contradictoire'?'<strong>⚖️ Débat contradictoire sélectionné</strong><br>Le sujet sera présenté avec deux positions opposées (POUR et CONTRE). Les intervenants seront répartis entre les deux camps. Jusqu’à 10 intervenants au total, avec un modérateur.':'<strong>💬 Débat libre sélectionné</strong><br>Les intervenants échangent librement leurs idées sur un thème, sans répartition obligatoire en camps. Jusqu’à 10 intervenants au total, avec un modérateur.';page.dataset.selectedDebateType=type;}
   function bopeDebateTab(name,button){const page=document.getElementById('bopeDebatePage');if(!page)return;page.querySelectorAll('.bd-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.bdPanel===name));page.querySelectorAll('.bd-nav button').forEach(btn=>btn.classList.remove('active'));if(button)button.classList.add('active');else{const names=['home','live','upcoming','create','invitations','champions','history','admin'];const index=names.indexOf(name);if(index>=0)page.querySelectorAll('.bd-nav button')[index].classList.add('active');}}
   function openCampus(){document.getElementById('campusPage').classList.add('show');}
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
