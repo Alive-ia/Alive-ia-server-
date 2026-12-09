@@ -2552,6 +2552,9 @@ body{background:#0A1628}
          const title=document.createElement('strong');title.textContent=inv.debate?.title||'Débat BOPE';card.appendChild(title);
          const date=document.createElement('p');date.style.margin='6px 0';date.textContent=inv.invited_at?'Invitation reçue le '+new Date(inv.invited_at).toLocaleString('fr-FR'):'';card.appendChild(date);
          const state=document.createElement('p');state.style.margin='6px 0';state.textContent=inv.speaker_status==='confirmed'?'🟢 Intervenant confirmé — tu peux participer comme intervenant.':'🟡 Invitation en attente de ta réponse.';card.appendChild(state);
+         if(inv.speaker_status==='confirmed'){
+           const participate=document.createElement('button');participate.type='button';participate.className='bd-proposal-submit';participate.textContent='🎥 Participer au débat';participate.disabled=true;participate.title='La salle vidéo sera bientôt disponible.';participate.setAttribute('aria-label','Participer au débat — salle vidéo bientôt disponible');participate.style.cssText='margin-top:8px;opacity:.75;cursor:not-allowed';card.appendChild(participate);
+         }
          if(inv.speaker_status==='invited'){
            const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='8px';actions.style.flexWrap='wrap';
            const accept=document.createElement('button');accept.type='button';accept.className='bd-proposal-submit';accept.textContent='✓ Accepter l’invitation';accept.addEventListener('click',()=>bdRespondToSpeakerInvitation(inv.proposal_id,'accept',accept));actions.appendChild(accept);
