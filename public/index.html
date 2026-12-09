@@ -2287,6 +2287,7 @@ body{background:#0A1628}
           if(Array.isArray(prep.questions)&&prep.questions.length){const qh=document.createElement('strong');qh.textContent='Questions du débat';section.appendChild(qh);const ul=document.createElement('ul');prep.questions.forEach(q=>{const li=document.createElement('li');li.textContent=q;ul.appendChild(li);});section.appendChild(ul);}
           if(Array.isArray(prep.confirmed_speakers)&&prep.confirmed_speakers.length){const sh=document.createElement('strong');sh.textContent='Intervenants confirmés';section.appendChild(sh);const ul=document.createElement('ul');prep.confirmed_speakers.forEach(name=>{const li=document.createElement('li');li.textContent=name;ul.appendChild(li);});section.appendChild(ul);}
           const meta=document.createElement('p');meta.textContent=(prep.debate_format==='audio_live'?'🎙️ Audio en direct':'💬 Échanges écrits')+' • '+prep.duration_minutes+' minutes'+(prep.scheduled_at?' • '+new Date(prep.scheduled_at).toLocaleString('fr-FR'):'');section.appendChild(meta);card.appendChild(section);
+          const audience=document.createElement('button');audience.type='button';audience.className='bd-proposal-submit';audience.textContent='👁️ Rejoindre comme auditeur';audience.disabled=true;audience.title='La salle vidéo du débat sera bientôt disponible.';audience.setAttribute('aria-label','Rejoindre comme auditeur — salle vidéo bientôt disponible');audience.style.cssText='margin-top:10px;opacity:.75;cursor:not-allowed';card.appendChild(audience);
         }
         box.appendChild(card);
       });
