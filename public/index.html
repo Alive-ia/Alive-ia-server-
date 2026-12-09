@@ -1039,7 +1039,7 @@ body{background:#0A1628}
 <button class="bd-proposal-submit" type="submit">Préparer ma proposition</button>
 </form>
 <div id="bdProposalPreview" class="bd-proposal-preview" hidden aria-live="polite"></div>
-<div class="bd-coming" style="margin-top:12px">Important : cette première version prépare un aperçu sur ton appareil. La proposition n'est pas encore enregistrée ni envoyée à BOPE. L'approbation, les invitations et la programmation seront activées dans une prochaine étape.</div></section>
+<div class="bd-coming" style="margin-top:12px">Après l’aperçu, envoie ta proposition à BOPE. Elle restera privée et en attente de vérification jusqu’à la décision de l’administration.</div>
 <section class="bd-panel" data-bd-panel="invitations"><h2>✉️ Mes invitations</h2><p>Retrouve les invitations reçues et les réponses à tes propositions.</p><div class="bd-coming">Aucune invitation disponible pour le moment.</div></section>
 <section class="bd-panel" data-bd-panel="champions"><h2>🏆 Champions</h2><p>Les distinctions et classements seront présentés ici.</p><div class="bd-coming">Le classement sera disponible après les premiers débats.</div></section>
 <section class="bd-panel" data-bd-panel="history"><h2>◷ Historique</h2><p>Retrouve les débats passés et les rediffusions auxquelles tu as accès.</p><div class="bd-coming">Ton historique apparaîtra ici après les premiers débats.</div></section>
@@ -2176,7 +2176,67 @@ body{background:#0A1628}
   function selectBopeDebateType(type,button){const page=document.getElementById('bopeDebatePage');if(!page)return;page.querySelectorAll('.bd-type-card').forEach(card=>card.classList.toggle('selected',card===button));const box=document.getElementById('bdTypeSelected');if(!box)return;box.innerHTML=type==='contradictoire'?'<strong>⚖️ Débat contradictoire sélectionné</strong><br>Le sujet sera présenté avec deux positions opposées (POUR et CONTRE). Les intervenants seront répartis entre les deux camps. Jusqu’à 10 intervenants au total, avec un modérateur.':'<strong>💬 Débat libre sélectionné</strong><br>Les intervenants échangent librement leurs idées sur un thème, sans répartition obligatoire en camps. Jusqu’à 10 intervenants au total, avec un modérateur.';page.dataset.selectedDebateType=type;const form=document.getElementById('bdProposalForm');if(form)form.hidden=false;}
   function toggleBopeDebateSchedule(){const mode=document.querySelector('input[name="bdScheduleMode"]:checked');const fields=document.getElementById('bdScheduleFields');const date=document.getElementById('bdProposalDate'),time=document.getElementById('bdProposalTime');const scheduled=mode&&mode.value==='scheduled';if(fields)fields.hidden=!scheduled;if(date)date.required=!!scheduled;if(time)time.required=!!scheduled;}
   function bopeDebateEscapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,function(char){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char];});}
-  function prepareBopeDebateProposal(event){event.preventDefault();const page=document.getElementById('bopeDebatePage');const type=page&&page.dataset.selectedDebateType;if(!type){alert('Choisis d’abord le format du débat : contradictoire ou libre.');return;}const title=document.getElementById('bdProposalTitle').value.trim();const description=document.getElementById('bdProposalDescription').value.trim();const category=document.getElementById('bdProposalCategory').value;const language=document.getElementById('bdProposalLanguage').value;const duration=document.getElementById('bdProposalDuration').value;const speakers=document.getElementById('bdProposalSpeakers').value;const visibility=document.querySelector('input[name="bdVisibility"]:checked').value;const mode=document.querySelector('input[name="bdScheduleMode"]:checked').value;let schedule='Dès que possible';if(mode==='scheduled'){const date=document.getElementById('bdProposalDate').value;const time=document.getElementById('bdProposalTime').value;if(!date||!time){alert('Choisis une date et une heure.');return;}const chosen=new Date(date+'T'+time);if(Number.isNaN(chosen.getTime())||chosen<=new Date()){alert('La date et l’heure doivent être dans le futur.');return;}schedule=date+' à '+time;}const invitees=document.getElementById('bdProposalInvitees').value.trim();const typeLabel=type==='contradictoire'?'Débat contradictoire (POUR / CONTRE)':'Débat libre';const box=document.getElementById('bdProposalPreview');box.innerHTML='<strong>📋 Aperçu de ta proposition</strong><br><b>Format :</b> '+typeLabel+'<br><b>Titre :</b> '+bopeDebateEscapeHtml(title)+'<br><b>Description :</b> '+bopeDebateEscapeHtml(description).replace(/\n/g,'<br>')+'<br><b>Catégorie :</b> '+bopeDebateEscapeHtml(category)+'<br><b>Langue :</b> '+bopeDebateEscapeHtml(language)+'<br><b>Date :</b> '+bopeDebateEscapeHtml(schedule)+'<br><b>Durée :</b> '+bopeDebateEscapeHtml(duration)+'<br><b>Intervenants souhaités :</b> '+bopeDebateEscapeHtml(speakers)+' (maximum 10)<br><b>Visibilité :</b> '+bopeDebateEscapeHtml(visibility)+(invitees?'<br><b>Invités souhaités :</b> '+bopeDebateEscapeHtml(invitees):'')+'<hr><strong>⚠️ Aperçu uniquement :</strong> cette proposition n’est pas encore enregistrée ni transmise à BOPE.';box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  function prepareBopeDebateProposal(event){
+    event.preventDefault();
+    const page=document.getElementById('bopeDebatePage'),type=page&&page.dataset.selectedDebateType;
+    if(!type){alert("Choisis d’abord le format du débat : contradictoire ou libre.");return;}
+    const title=document.getElementById('bdProposalTitle').value.trim();
+    const description=document.getElementById('bdProposalDescription').value.trim();
+    const category=document.getElementById('bdProposalCategory').value;
+    const language=document.getElementById('bdProposalLanguage').value;
+    const duration=document.getElementById('bdProposalDuration').value;
+    const speakers=document.getElementById('bdProposalSpeakers').value;
+    const visibility=document.querySelector('input[name="bdVisibility"]:checked').value;
+    const mode=document.querySelector('input[name="bdScheduleMode"]:checked').value;
+    let schedule='Dès que possible',scheduledAt=null;
+    if(mode==='scheduled'){
+      const date=document.getElementById('bdProposalDate').value,time=document.getElementById('bdProposalTime').value;
+      if(!date||!time){alert('Choisis une date et une heure.');return;}
+      const chosen=new Date(date+'T'+time);
+      if(Number.isNaN(chosen.getTime())||chosen<=new Date()){alert('La date et l’heure doivent être dans le futur.');return;}
+      scheduledAt=chosen.toISOString();schedule=date+' à '+time;
+    }
+    const invitees=document.getElementById('bdProposalInvitees').value.trim();
+    const typeLabel=type==='contradictoire'?'Débat contradictoire (POUR / CONTRE)':'Débat libre';
+    const box=document.getElementById('bdProposalPreview');
+    box.innerHTML='<strong>📋 Aperçu de ta proposition</strong><br><b>Format :</b> '+typeLabel+'<br><b>Titre :</b> '+bopeDebateEscapeHtml(title)+'<br><b>Description :</b> '+bopeDebateEscapeHtml(description).replace(/\n/g,'<br>')+'<br><b>Catégorie :</b> '+bopeDebateEscapeHtml(category)+'<br><b>Langue :</b> '+bopeDebateEscapeHtml(language)+'<br><b>Date :</b> '+bopeDebateEscapeHtml(schedule)+'<br><b>Durée :</b> '+bopeDebateEscapeHtml(duration)+'<br><b>Intervenants souhaités :</b> '+bopeDebateEscapeHtml(speakers)+' (maximum 10)<br><b>Visibilité :</b> '+bopeDebateEscapeHtml(visibility)+(invitees?'<br><b>Invités souhaités :</b> '+bopeDebateEscapeHtml(invitees):'')+'<hr><strong>Prêt à être envoyé à BOPE.</strong><br><button type="button" class="bd-proposal-submit" id="bdProposalSendBtn" onclick="submitBopeDebateProposal()">📨 Envoyer ma proposition à BOPE</button><p id="bdProposalSaveStatus" role="status" aria-live="polite" style="margin:9px 0 0"></p>';
+    box.dataset.proposal=JSON.stringify({debate_type:type,title,description,category,language,schedule_mode:mode,duration_label:duration,desired_speakers:speakers,visibility,invitees_text:invitees,scheduled_at:scheduledAt});
+    box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  let bdSupabaseClient=null;
+  async function bdGetSupabaseClient(){
+    if(bdSupabaseClient)return bdSupabaseClient;
+    if(!window.supabase||!window.supabase.createClient)throw new Error('Le module de connexion BOPE ne s’est pas chargé.');
+    const response=await fetch('/api/supabase-config',{cache:'no-store'}),config=await response.json();
+    if(!response.ok||!config.url||!config.publishableKey)throw new Error(config.error||'Configuration BOPE indisponible.');
+    bdSupabaseClient=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    return bdSupabaseClient;
+  }
+  async function submitBopeDebateProposal(){
+    const box=document.getElementById('bdProposalPreview'),button=document.getElementById('bdProposalSendBtn'),status=document.getElementById('bdProposalSaveStatus');
+    if(!box||!box.dataset.proposal||!button||!status)return;
+    button.disabled=true;button.textContent='Envoi en cours…';status.textContent='Vérification de ta connexion BOPE…';
+    try{
+      const client=await bdGetSupabaseClient(),{data:sessionData,error:sessionError}=await client.auth.getSession();
+      if(sessionError)throw sessionError;
+      if(!sessionData?.session?.user){status.textContent='Connecte-toi à BOPE SOCIALE pour envoyer ta proposition.';button.disabled=false;button.textContent='📨 Envoyer ma proposition à BOPE';window.openBopeJobsAuth?.();return;}
+      const proposal=JSON.parse(box.dataset.proposal);
+      if(proposal.scheduled_at){
+        const d=new Date(proposal.scheduled_at);
+        proposal.date=d.toISOString().slice(0,10);proposal.time=d.toISOString().slice(11,16);
+      }
+      const {data,error}=await client.functions.invoke('bope-debate',{body:{action:'submit',proposal}});
+      if(error)throw new Error(data?.error||error.message||'Service BOPE DÉBAT indisponible.');
+      if(data?.error)throw new Error(data.error);
+      status.textContent='✅ Proposition enregistrée et transmise à BOPE. Elle est en attente de vérification. Elle ne sera pas publiée avant approbation.';
+      button.textContent='✓ Proposition envoyée';button.disabled=true;
+      const form=document.getElementById('bdProposalForm');if(form)form.reset();
+    }catch(error){
+      status.textContent='Impossible d’envoyer la proposition : '+(error?.message||String(error));
+      button.disabled=false;button.textContent='📨 Réessayer l’envoi';
+    }
+  }
+  window.submitBopeDebateProposal=submitBopeDebateProposal;
   function bopeDebateTab(name,button){const page=document.getElementById('bopeDebatePage');if(!page)return;page.querySelectorAll('.bd-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.bdPanel===name));page.querySelectorAll('.bd-nav button').forEach(btn=>btn.classList.remove('active'));if(button)button.classList.add('active');else{const names=['home','live','upcoming','create','invitations','champions','history','admin'];const index=names.indexOf(name);if(index>=0)page.querySelectorAll('.bd-nav button')[index].classList.add('active');}}
   function openCampus(){document.getElementById('campusPage').classList.add('show');}
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
