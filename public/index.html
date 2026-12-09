@@ -2211,7 +2211,7 @@ body{background:#0A1628}
     box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
   let bdSupabaseClient=null;
-  async async function bdGetSupabaseClient(){
+  async function bdGetSupabaseClient(){
     if(bdSupabaseClient)return bdSupabaseClient;
     if(!window.supabase||!window.supabase.createClient)throw new Error('Le module de connexion BOPE ne s’est pas chargé.');
     const response=await fetch('/api/supabase-config',{cache:'no-store'}),config=await response.json();
@@ -2322,7 +2322,7 @@ body{background:#0A1628}
     }catch(e){if(label)label.textContent=e.message||'Décision impossible à enregistrer.';}
   }
   window.bdLoadAdminProposals=bdLoadAdminProposals;
-  async async function bdLoadMyProposals(){
+  async function bdLoadMyProposals(){
     const status=document.getElementById('bdMyProposalsStatus'),box=document.getElementById('bdMyProposalsList');
     if(status)status.textContent='Vérification de ta connexion…';if(box)box.innerHTML='';
     try{
