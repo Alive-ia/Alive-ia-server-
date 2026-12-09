@@ -935,38 +935,70 @@ body{background:#0A1628}
 <style id="bope-debate-foundation-style">
 #bopeDebatePage{display:none;position:fixed;inset:0;z-index:10020;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,#17365b 0%,#0b1930 48%,#07111f 100%);color:#fff;font-family:Arial,sans-serif}
 #bopeDebatePage.show{display:block}#bopeDebatePage *{box-sizing:border-box}
-#bopeDebatePage .bd-wrap{max-width:680px;min-height:100%;margin:0 auto;padding-bottom:30px}
-#bopeDebatePage .bd-header{display:flex;align-items:center;gap:12px;padding:14px;background:#102747;border-bottom:1px solid #31547d;position:sticky;top:0;z-index:2}
-#bopeDebatePage .bd-header button{background:#1c3c62;color:#fff;border:1px solid #52749b;border-radius:10px;padding:9px 11px;font-weight:700}
-#bopeDebatePage .bd-brand{display:flex;flex-direction:column;gap:3px}#bopeDebatePage .bd-brand strong{font-size:18px;letter-spacing:.5px}#bopeDebatePage .bd-brand small{font-size:11px;color:#b8cbe0}
-#bopeDebatePage .bd-main{padding:16px}#bopeDebatePage .bd-hero{padding:22px 18px;border:1px solid #31547d;border-radius:18px;background:linear-gradient(135deg,#17385f,#102541);text-align:center}
-#bopeDebatePage .bd-hero-icon{font-size:38px}#bopeDebatePage .bd-hero h1{font-size:25px;margin:9px 0}#bopeDebatePage .bd-hero p{color:#c7d6e8;line-height:1.55;font-size:14px}
-#bopeDebatePage .bd-tag{display:inline-block;margin-top:7px;padding:7px 11px;border-radius:20px;background:#263f5c;color:#f5d98b;font-size:11px;font-weight:700}
-#bopeDebatePage .bd-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:17px 0}
-#bopeDebatePage .bd-nav button{min-height:55px;border:1px solid #35577d;border-radius:12px;background:#142b47;color:#fff;font-weight:700;padding:10px}
-#bopeDebatePage .bd-nav button.active{background:#24517e;border-color:#77a8d8}
-#bopeDebatePage .bd-panel{display:none;padding:17px;border:1px solid #31547d;border-radius:15px;background:#10233b}
-#bopeDebatePage .bd-panel.active{display:block}#bopeDebatePage .bd-panel h2{font-size:18px;margin:0 0 9px}#bopeDebatePage .bd-panel p{color:#c5d3e4;line-height:1.6;font-size:14px}
-#bopeDebatePage .bd-coming{padding:12px;border-radius:10px;background:#172f4c;color:#f2d58c;font-size:13px}
-@media(max-width:380px){#bopeDebatePage .bd-nav{grid-template-columns:1fr}}
+#bopeDebatePage .bd-wrap{max-width:680px;min-height:100%;margin:0 auto;padding-bottom:34px}
+#bopeDebatePage .bd-header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#102747;border-bottom:1px solid #31547d;position:sticky;top:0;z-index:5}
+#bopeDebatePage .bd-header button{flex:0 0 auto;background:#1c3c62;color:#fff;border:1px solid #52749b;border-radius:10px;padding:9px 10px;font-weight:700}
+#bopeDebatePage .bd-brand{display:flex;align-items:center;gap:9px;min-width:0}
+#bopeDebatePage .bd-brand strong{font-size:18px;letter-spacing:.5px;white-space:nowrap}
+#bopeDebatePage .bd-brand small{display:none}
+#bopeDebatePage .bd-main{padding:14px}
+#bopeDebatePage .bd-search{display:flex;align-items:center;gap:8px;margin:0 0 13px;padding:11px 13px;border:1px solid #35577d;border-radius:22px;background:#10233f;color:#aebfd4;font-size:13px}
+#bopeDebatePage .bd-hero{padding:18px 16px;border:1px solid #ffd08a;border-radius:17px;background:linear-gradient(120deg,#ffc36c,#ff9d35);color:#172033;text-align:left;box-shadow:0 5px 16px #0003}
+#bopeDebatePage .bd-hero h1{font-size:22px;line-height:1.2;margin:0 0 7px;color:#172033}
+#bopeDebatePage .bd-hero p{color:#332b24;line-height:1.45;font-size:13px;margin:0 0 12px}
+#bopeDebatePage .bd-hero-action{display:block;margin:0 auto;padding:9px 18px;border:1px solid #b86b17;border-radius:22px;background:#ffd17b;color:#2b2116;font-weight:800;box-shadow:0 2px 5px #7a410055}
+#bopeDebatePage .bd-section-title{margin:20px 0 10px;font-size:17px;font-weight:900;letter-spacing:.2px}
+#bopeDebatePage .bd-live-list{display:grid;grid-template-columns:1fr;gap:11px}
+#bopeDebatePage .bd-live-card{padding:13px;border:2px solid #ef625c;border-radius:16px;background:linear-gradient(145deg,#15345a,#102440);box-shadow:0 5px 14px #0004}
+#bopeDebatePage .bd-live-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+#bopeDebatePage .bd-live-badge{padding:5px 9px;border-radius:18px;background:#c83f3b;color:#fff;font-size:10px;font-weight:900}
+#bopeDebatePage .bd-live-meta{color:#d3dfed;font-size:11px}
+#bopeDebatePage .bd-live-card h3{font-size:16px;line-height:1.35;margin:0 0 12px}
+#bopeDebatePage .bd-live-empty{padding:14px;border:1px solid #35577d;border-radius:13px;background:#132a47;color:#d4e0ed;font-size:13px;line-height:1.5}
+#bopeDebatePage .bd-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#bopeDebatePage .bd-action{min-width:0;min-height:112px;padding:13px 6px;border:1px solid #4775a8;border-radius:14px;background:linear-gradient(145deg,#17375f,#102746);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-weight:800;font-size:12px}
+#bopeDebatePage .bd-action-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#2479c6;color:#fff;font-size:25px;box-shadow:0 3px 9px #0004}
+#bopeDebatePage .bd-follow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#bopeDebatePage .bd-follow .bd-action{min-height:125px}
+#bopeDebatePage .bd-follow .bd-action-icon{width:54px;height:54px}
+#bopeDebatePage .bd-panels{margin-top:17px}
+#bopeDebatePage .bd-panel{display:none;padding:16px;border:1px solid #31547d;border-radius:15px;background:#10233b}
+#bopeDebatePage .bd-panel.active{display:block}
+#bopeDebatePage .bd-panel h2{font-size:18px;margin:0 0 9px}
+#bopeDebatePage .bd-panel p{color:#c5d3e4;line-height:1.6;font-size:14px}
+#bopeDebatePage .bd-coming{padding:12px;border-radius:10px;background:#172f4c;color:#d9e6f5;font-size:13px;line-height:1.5}
+#bopeDebatePage .bd-admin-note{border-color:#7a6333;background:#302a1c;color:#ffe3a4}
+#bopeDebatePage .bd-nav{display:none}
+#bopeDebatePage button{cursor:pointer}
+@media(max-width:360px){#bopeDebatePage .bd-main{padding:11px}#bopeDebatePage .bd-hero h1{font-size:20px}#bopeDebatePage .bd-action{font-size:11px;min-height:105px}#bopeDebatePage .bd-action-icon{width:43px;height:43px}}
 </style>
 <section id="bopeDebatePage" aria-label="BOPE DÉBAT"><div class="bd-wrap">
 <header class="bd-header"><button type="button" onclick="closeBopeDebate()">← BOPE IA</button><div class="bd-brand"><strong>🎙️ BOPE DÉBAT</strong><small>Les idées s'affrontent, les arguments font la différence.</small></div></header>
 <main class="bd-main">
-<section class="bd-hero"><div class="bd-hero-icon">🎙️</div><h1>Bienvenue sur BOPE DÉBAT</h1><p>Un univers de BOPE IA pour échanger des idées, défendre ses arguments et participer à des débats dans un cadre respectueux.</p><span class="bd-tag">🇨🇩 MADE IN KIKWIT • UNIVERS BOPE IA</span></section>
+<div class="bd-search" aria-label="Recherche bientôt disponible">⌕ <span>Rechercher un débat…</span></div>
+<section class="bd-hero"><h1>🎙️ Débats, idées et arguments</h1><p>Bienvenue ! Partage tes idées, défends ton point de vue et participe aux débats dans un cadre respectueux.</p><button type="button" class="bd-hero-action" onclick="bopeDebateTab('create')">＋ Créer un débat</button></section>
+<section aria-labelledby="bdLiveTitle"><h2 class="bd-section-title" id="bdLiveTitle">🔴 DÉBATS EN DIRECT</h2><div class="bd-live-list"><div class="bd-live-empty">Aucun débat n'est actuellement diffusé. Les débats approuvés apparaîtront ici lorsqu'ils seront réellement en direct.</div></div></section>
+<section aria-labelledby="bdActionsTitle"><h2 class="bd-section-title" id="bdActionsTitle">ACTIONS</h2><div class="bd-actions">
+<button type="button" class="bd-action" onclick="bopeDebateTab('upcoming')"><span class="bd-action-icon">▦</span><span>Débats à venir</span></button>
+<button type="button" class="bd-action" onclick="bopeDebateTab('create')"><span class="bd-action-icon">＋</span><span>Créer un débat</span></button>
+<button type="button" class="bd-action" onclick="bopeDebateTab('invitations')"><span class="bd-action-icon">✉</span><span>Mes invitations</span></button>
+</div></section>
+<section aria-labelledby="bdFollowTitle"><h2 class="bd-section-title" id="bdFollowTitle">SUIVRE</h2><div class="bd-follow">
+<button type="button" class="bd-action" onclick="bopeDebateTab('champions')"><span class="bd-action-icon">🏆</span><span>Champions</span><small>Meilleurs débatteurs</small></button>
+<button type="button" class="bd-action" onclick="bopeDebateTab('history')"><span class="bd-action-icon">◷</span><span>Historique</span><small>Tes débats passés</small></button>
+</div></section>
+<section class="bd-panels">
 <nav class="bd-nav" aria-label="Navigation BOPE DÉBAT">
-<button type="button" class="active" onclick="bopeDebateTab('home',this)">⌂ Accueil</button><button type="button" onclick="bopeDebateTab('live',this)">🔴 Débats en direct</button>
-<button type="button" onclick="bopeDebateTab('upcoming',this)">📅 Débats à venir</button><button type="button" onclick="bopeDebateTab('create',this)">＋ Créer un débat</button>
-<button type="button" onclick="bopeDebateTab('invitations',this)">✉️ Mes invitations</button><button type="button" onclick="bopeDebateTab('champions',this)">🏆 Champions</button>
-<button type="button" onclick="bopeDebateTab('history',this)">▤ Historique</button><button type="button" onclick="bopeDebateTab('admin',this)">🔐 Administration</button></nav>
-<section class="bd-panel active" data-bd-panel="home"><h2>Bienvenue dans l'espace débat</h2><p>Découvre les échanges publics, les débats programmés et les rendez-vous qui feront avancer les idées.</p><div class="bd-coming">🚧 BOPE DÉBAT est en préparation. Les fonctionnalités seront activées progressivement.</div></section>
-<section class="bd-panel" data-bd-panel="live"><h2>🔴 Débats en direct</h2><p>Les débats actuellement diffusés apparaîtront ici.</p><div class="bd-coming">Aucun débat en direct pour le moment.</div></section>
-<section class="bd-panel" data-bd-panel="upcoming"><h2>📅 Débats à venir</h2><p>Retrouve ici les débats approuvés et programmés.</p><div class="bd-coming">Les prochains débats seront affichés ici.</div></section>
-<section class="bd-panel" data-bd-panel="create"><h2>＋ Créer un débat</h2><p>Propose un sujet et invite d'autres personnes à confronter leurs idées.</p><div class="bd-coming">La création de débats sera activée dans une prochaine étape.</div></section>
+<button type="button" onclick="bopeDebateTab('home',this)">Accueil</button><button type="button" onclick="bopeDebateTab('live',this)">Débats en direct</button><button type="button" onclick="bopeDebateTab('upcoming',this)">Débats à venir</button><button type="button" onclick="bopeDebateTab('create',this)">Créer un débat</button><button type="button" onclick="bopeDebateTab('invitations',this)">Mes invitations</button><button type="button" onclick="bopeDebateTab('champions',this)">Champions</button><button type="button" onclick="bopeDebateTab('history',this)">Historique</button><button type="button" onclick="bopeDebateTab('admin',this)">Administration</button></nav>
+<section class="bd-panel active" data-bd-panel="home"><h2>Accueil BOPE DÉBAT</h2><p>Retrouve ici les débats publics, les rendez-vous programmés et les échanges à venir.</p><div class="bd-coming">Les débats seront affichés ici après leur création et leur validation.</div></section>
+<section class="bd-panel" data-bd-panel="live"><h2>🔴 Débats en direct</h2><div class="bd-coming">Aucun débat en direct pour le moment.</div></section>
+<section class="bd-panel" data-bd-panel="upcoming"><h2>📅 Débats à venir</h2><p>Les débats approuvés et programmés apparaîtront ici.</p><div class="bd-coming">Aucun débat programmé pour le moment.</div></section>
+<section class="bd-panel" data-bd-panel="create"><h2>＋ Créer un débat</h2><p>Propose un sujet et invite d'autres personnes à confronter leurs idées.</p><div class="bd-coming">Le formulaire de création sera activé dans une prochaine étape.</div></section>
 <section class="bd-panel" data-bd-panel="invitations"><h2>✉️ Mes invitations</h2><p>Retrouve les invitations reçues et les réponses à tes propositions.</p><div class="bd-coming">Aucune invitation disponible pour le moment.</div></section>
-<section class="bd-panel" data-bd-panel="champions"><h2>🏆 Champions</h2><p>Les distinctions et classements des meilleurs débatteurs seront présentés ici.</p><div class="bd-coming">Le classement sera disponible après le lancement des débats.</div></section>
-<section class="bd-panel" data-bd-panel="history"><h2>▤ Historique</h2><p>Retrouve les débats passés et les rediffusions accessibles.</p><div class="bd-coming">L'historique sera activé avec les premiers débats.</div></section>
-<section class="bd-panel" data-bd-panel="admin"><h2>🔐 Administration BOPE DÉBAT</h2><p>Espace réservé à l'administration pour examiner les propositions et assurer la modération.</p><div class="bd-coming">Le panneau d'administration sera préparé séparément et sécurisé.</div></section>
+<section class="bd-panel" data-bd-panel="champions"><h2>🏆 Champions</h2><p>Les distinctions et classements seront présentés ici.</p><div class="bd-coming">Le classement sera disponible après les premiers débats.</div></section>
+<section class="bd-panel" data-bd-panel="history"><h2>◷ Historique</h2><p>Retrouve les débats passés et les rediffusions auxquelles tu as accès.</p><div class="bd-coming">Ton historique apparaîtra ici après les premiers débats.</div></section>
+<section class="bd-panel" data-bd-panel="admin"><h2>🔐 Administration BOPE DÉBAT</h2><p>Espace réservé à l'administration pour examiner les propositions et assurer la modération.</p><div class="bd-coming bd-admin-note">Accès administrateur et contrôles de sécurité à mettre en place avant l'activation de cet espace. Cette page de présentation ne constitue pas une protection d'accès.</div></section>
+</section>
 </main></div></section>
 
 <section id="bopeAlertPage" aria-label="BOPE ALERTE">
