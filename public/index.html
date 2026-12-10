@@ -873,7 +873,7 @@ body{background:#0A1628}
 
   <div class="topbar">
     <div class="top-left"><button class="icon-btn" onclick="toggleMenu()" aria-label="Ouvrir le menu">☰</button><span class="brand-mini">🇨🇩 BOPE IA</span></div>
-    <div class="top-actions"><button class="icon-btn" onclick="newConversation()" aria-label="Nouvelle conversation">✎</button></div>
+    <div class="top-actions"><button id="bopeTeamOpenBtn" class="icon-btn" hidden onclick="openBopeTeamManager()" aria-label="Gestion de l’équipe BOPE" title="Gestion de l’équipe BOPE">👥</button><button class="icon-btn" onclick="newConversation()" aria-label="Nouvelle conversation">✎</button></div>
   </div>
   <div id="menuShade" onclick="toggleMenu(false)"></div>
   <aside id="sideMenu" aria-label="Menu BOPE">
@@ -8776,6 +8776,98 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
    color:#FFFFFF!important;
  }
 </style>
+
+<style id="bope-team-manager-style">
+#bopeTeamOverlay{display:none;position:fixed;inset:0;z-index:12000;background:#07111fee;overflow:auto;padding:18px 12px 30px}
+#bopeTeamOverlay.show{display:block}
+#bopeTeamPanel{max-width:560px;margin:12px auto;background:#101d31;border:1px solid #34547d;border-radius:18px;padding:16px;color:#fff}
+#bopeTeamPanel h2{margin:0 0 5px;color:#fff;font-size:21px}
+#bopeTeamPanel .btm-note{color:#aebbd0;font-size:12px;line-height:1.5;margin:5px 0 14px}
+#bopeTeamPanel input,#bopeTeamPanel select{width:100%;min-width:0;background:#0b1628;border:1px solid #476184;border-radius:10px;padding:12px;color:#fff;font-size:14px}
+#bopeTeamPanel button{border:0;border-radius:10px;padding:10px 13px;background:#2456a6;color:#fff;font-weight:700}
+#bopeTeamPanel button.btm-muted{background:#26364d;border:1px solid #536781}
+#bopeTeamPanel button.btm-warn{background:#8a3030}
+.btm-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btm-row>*{flex:1}
+.btm-section{margin-top:17px;padding-top:14px;border-top:1px solid #2a3c55}
+.btm-user,.btm-member{padding:11px;margin:8px 0;border:1px solid #2d4666;border-radius:12px;background:#14243a}
+.btm-user strong,.btm-member strong{display:block;font-size:14px}.btm-user small,.btm-member small{display:block;color:#b2bfd1;font-size:11px;margin:4px 0}
+.btm-member .btm-row{margin-top:8px}.btm-status{font-size:11px;font-weight:800;color:#70d59a}.btm-status.off{color:#ff9c9c}
+#btmStatus{min-height:20px;color:#ffd36b;font-size:12px;margin:10px 0}
+@media(max-width:360px){#bopeTeamPanel{padding:12px}.btm-row{gap:6px}}
+</style>
+<div id="bopeTeamOverlay" aria-hidden="true">
+ <section id="bopeTeamPanel" role="dialog" aria-modal="true" aria-labelledby="bopeTeamTitle">
+  <div class="btm-row"><h2 id="bopeTeamTitle">👥 Gestion de l’équipe BOPE</h2><button class="btm-muted" style="flex:0 0 auto" onclick="closeBopeTeamManager()">Fermer ✕</button></div>
+  <p class="btm-note">Espace réservé au fondateur. Les membres reçoivent uniquement les responsabilités BOPE attribuées ici. Aucun accès à Supabase, GitHub, Render ou LiveKit.</p>
+  <div id="btmStatus" role="status" aria-live="polite"></div>
+  <div class="btm-section">
+   <strong>Ajouter un membre de BOPE SOCIAL</strong>
+   <p class="btm-note">Recherche par nom ou nom d’utilisateur. Les comptes trouvés sont affichés sans adresse e-mail.</p>
+   <div class="btm-row"><input id="btmSearch" maxlength="40" placeholder="Nom ou nom d’utilisateur"><button onclick="bopeTeamSearch()">Rechercher</button></div>
+   <div id="btmSearchResults"></div>
+  </div>
+  <div class="btm-section"><strong>Équipe actuelle</strong><div id="btmMembers"><p class="btm-note">Chargement…</p></div></div>
+ </section>
+</div>
+<script id="bope-team-manager-script">
+(()=>{
+ const roles={debate_moderator:"Modérateur BOPE DÉBAT",alert_manager:"Responsable BOPE ALERTE",jobs_manager:"Responsable BOPE JOBS",social_manager:"Responsable BOPE SOCIAL"};
+ const overlay=()=>document.getElementById('bopeTeamOverlay');
+ const status=(message)=>{const el=document.getElementById('btmStatus');if(el)el.textContent=message||''};
+ async function invoke(action,payload={}){
+  if(typeof bdGetSupabaseClient!=='function')throw new Error('Connexion BOPE indisponible.');
+  const client=await bdGetSupabaseClient();
+  const {data,error}=await client.functions.invoke('bope-team-admin',{body:{action,...payload}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||'Opération impossible.');
+  return data;
+ }
+ async function checkFounder(){
+  try{await invoke('check_access');const b=document.getElementById('bopeTeamOpenBtn');if(b)b.hidden=false;}
+  catch(_){const b=document.getElementById('bopeTeamOpenBtn');if(b)b.hidden=true;}
+ }
+ window.openBopeTeamManager=async function(){
+  const box=overlay();if(!box)return;box.classList.add('show');box.setAttribute('aria-hidden','false');status('Vérification des droits…');
+  try{await invoke('check_access');await loadMembers();status('Accès fondateur confirmé.');}
+  catch(e){box.classList.remove('show');box.setAttribute('aria-hidden','true');status(e.message);alert(e.message);}
+ };
+ window.closeBopeTeamManager=function(){const box=overlay();if(box){box.classList.remove('show');box.setAttribute('aria-hidden','true');}};
+ async function loadMembers(){
+  const target=document.getElementById('btmMembers');if(target)target.innerHTML='<p class="btm-note">Chargement…</p>';
+  const data=await invoke('list_members');const members=data.members||[];
+  if(!target)return;
+  if(!members.length){target.innerHTML='<p class="btm-note">Aucun membre ajouté pour le moment.</p>';return;}
+  target.innerHTML=members.map(m=>{
+   const name=m.profile?.display_name||'Membre BOPE SOCIAL';
+   const username=m.profile?.username?'@'+m.profile.username:'Compte BOPE SOCIAL';
+   const active=m.status==='active';
+   return '<article class="btm-member"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(username)+' · '+escapeHtml(roles[m.role]||m.role)+'</small><span class="btm-status '+(active?'':'off')+'">'+(active?'Actif':'Suspendu')+'</span><div class="btm-row"><button class="'+(active?'btm-warn':'')+'" onclick="bopeTeamSetStatus(\''+m.id+'\',\''+(active?'suspended':'active')+'\')">'+(active?'Suspendre':'Réactiver')+'</button></div></article>';
+  }).join('');
+ }
+ function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ window.bopeTeamSearch=async function(){
+  const input=document.getElementById('btmSearch'),out=document.getElementById('btmSearchResults'),query=input?.value?.trim()||'';
+  if(query.length<2){status('Saisis au moins 2 caractères.');return;}
+  if(out)out.innerHTML='<p class="btm-note">Recherche…</p>';
+  try{
+   const data=await invoke('search_users',{query});const users=data.users||[];
+   if(!out)return;
+   if(!users.length){out.innerHTML='<p class="btm-note">Aucun compte correspondant.</p>';return;}
+   out.innerHTML=users.map(u=>'<article class="btm-user"><strong>'+escapeHtml(u.display_name||'Membre BOPE SOCIAL')+'</strong><small>'+(u.username?'@'+escapeHtml(u.username):'Compte BOPE SOCIAL')+'</small><div class="btm-row"><select aria-label="Responsabilité" id="btmRole_'+u.id+'">'+Object.entries(roles).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select><button onclick="bopeTeamAssign(\''+u.id+'\')">Attribuer</button></div></article>').join('');
+  }catch(e){status(e.message);if(out)out.innerHTML='';}
+ };
+ window.bopeTeamAssign=async function(userId){
+  const role=document.getElementById('btmRole_'+userId)?.value;if(!role)return;
+  try{status('Attribution en cours…');await invoke('assign_role',{user_id:userId,role});status('Responsabilité attribuée avec succès.');await loadMembers();}
+  catch(e){status(e.message);}
+ };
+ window.bopeTeamSetStatus=async function(memberId,nextStatus){
+  try{await invoke('set_status',{member_id:memberId,status:nextStatus});status(nextStatus==='active'?'Responsabilité réactivée.':'Responsabilité suspendue.');await loadMembers();}
+  catch(e){status(e.message);}
+ };
+ document.addEventListener('DOMContentLoaded',checkFounder);
+})();
+</script>
+
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
 #bopeSportsPage .bs-wrap{background:radial-gradient(ellipse at 50% -12%,#145b32 0%,#0a2e1a 48%,#061d11 100%);padding-top:12px}
