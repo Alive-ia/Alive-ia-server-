@@ -1037,6 +1037,7 @@ body{background:#0A1628}
 </main>
 <section id="bdUpcomingPage" class="bd-subpage" aria-label="Débats à venir"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateUpcomingPage()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><section class="bd-panel active" data-bd-panel="upcoming"><h2>📅 Débats à venir</h2><p>Retrouve les propositions publiques à chaque étape de leur examen par BOPE.</p><div id="bdPublicProposalStatus" class="bd-coming" role="status" aria-live="polite">Chargement des propositions…</div><div class="bd-public-filters" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" class="bd-proposal-submit" onclick="bdLoadPublicProposals('all')">Toutes</button><button type="button" class="bd-proposal-submit" onclick="bdLoadPublicProposals('pending')">🟡 En attente</button><button type="button" class="bd-proposal-submit" onclick="bdLoadPublicProposals('approved')">🟢 Acceptées</button><button type="button" class="bd-proposal-submit" onclick="bdLoadPublicProposals('rejected')">🔴 Refusées</button></div><div id="bdPublicProposalsList"></div><small style="display:block;margin-top:12px">Seules les propositions publiques sont affichées ici. Les propositions privées restent accessibles uniquement aux personnes autorisées.</small></section></section>
 <section id="bdInvitationsPage" class="bd-subpage" aria-label="Mes invitations aux débats"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateInvitationsPage()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><section class="bd-panel active" data-bd-panel="invitations"><h2>✉️ Mes invitations aux débats</h2><p>Consulte les invitations reçues avec ton compte BOPE SOCIAL. Tu dois accepter toi-même pour devenir intervenant.</p><button type="button" class="bd-proposal-submit" onclick="bdLoadMyInvitations()">↻ Actualiser mes invitations</button><p id="bdMyInvitationsStatus" role="status" aria-live="polite">Connecte-toi pour consulter tes invitations.</p><div id="bdMyInvitationsList"></div></section></section>
+<section id="bdChampionsPage" class="bd-subpage" aria-label="Classement BOPE Champions"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateChampionsPage()">← Retour à BOPE DÉBAT</button><strong>🏆 BOPE CHAMPIONS</strong></div><section class="bd-panel active"><h2>🏆 Classement des champions</h2><p>Les notes sont données par les personnes présentes pendant les dix dernières minutes de chaque débat. La moyenne de chaque débat compte de façon égale dans le classement.</p><button type="button" class="bd-proposal-submit" onclick="bdLoadChampions()">↻ Actualiser le classement</button><p id="bdChampionsStatus" role="status" aria-live="polite">Chargement du classement…</p><div id="bdChampionsList"></div></section></section>
 <section id="bdHistoryPage" class="bd-subpage" aria-label="Historique des débats"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateHistoryPage()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><section class="bd-panel active"><h2>◷ Historique des débats</h2><p>Retrouve les débats effectivement clôturés. Les débats publics sont visibles par tous ; les débats privés uniquement par les personnes autorisées.</p><button type="button" class="bd-proposal-submit" onclick="bdLoadDebateHistory()">↻ Actualiser l’historique</button><p id="bdHistoryStatus" role="status" aria-live="polite">Chargement de l’historique…</p><div id="bdHistoryList"></div><small style="display:block;margin-top:12px;color:#999">Les rediffusions audio ou vidéo ne sont pas encore disponibles sur BOPE DÉBAT.</small></section></section>
 <section id="bdCreatePage" class="bd-subpage" aria-label="Créer un débat"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateCreatePage()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><section class="bd-panel active" data-bd-panel="create"><h2>＋ Créer un débat</h2><p>Choisis le format, puis renseigne les informations de ta proposition.</p>
 <div class="bd-type-grid">
@@ -2270,6 +2271,7 @@ body{background:#0A1628}
   // Salle vidéo BOPE DÉBAT — connexion LiveKit avec autorisations émises par Supabase.
   let bdLiveKitRoom=null;
   let bdLiveKitSdkPromise=null;
+  let bdChampionsPollTimer=null;
   async function bdLoadLiveKitSdk(){
     if(window.LivekitClient)return window.LivekitClient;
     if(!bdLiveKitSdkPromise){
@@ -2285,6 +2287,7 @@ body{background:#0A1628}
     return bdLiveKitSdkPromise;
   }
   window.closeBopeDebateRoom=async function(){
+    if(bdChampionsPollTimer){clearInterval(bdChampionsPollTimer);bdChampionsPollTimer=null;}
     const room=bdLiveKitRoom;bdLiveKitRoom=null;
     if(room){try{await room.disconnect();}catch(e){console.warn('BOPE DÉBAT disconnect:',e);}}
     document.getElementById('bdRoomOverlay')?.remove();
@@ -2317,6 +2320,7 @@ body{background:#0A1628}
         #bdRoomOverlay .room-actions button:disabled{opacity:.55}
         #bdRoomOverlay .room-muted{font-size:12px;color:#a9bdd3;line-height:1.5}
         #bdRoomOverlay .room-count{font-size:13px;color:#c9d9eb}
+        #bdRoomOverlay .vote-card{margin-top:10px;padding:12px;border:1px solid #52749b;border-radius:12px;background:#0b1c31}#bdRoomOverlay .vote-card strong{display:block;margin-bottom:8px}#bdRoomOverlay .vote-card select{background:#07111f;color:#fff;border:1px solid #52749b;border-radius:8px;padding:10px;min-width:105px}#bdRoomOverlay .vote-card button{margin-left:8px;background:#d5a93d;color:#17120a;border:0;border-radius:8px;padding:10px 12px;font-weight:800}#bdRoomOverlay .vote-card button:disabled{opacity:.5}
         @media(max-width:390px){#bdRoomOverlay .video-stage{grid-template-columns:1fr}#bdRoomOverlay .video-tile{min-height:125px}}
       </style>
       <header class="room-head"><button type="button" id="bdRoomBack">← Retour</button><strong>🇨🇩 BOPE DÉBAT</strong><span id="bdRoomHeaderRole" style="margin-left:auto;font-size:12px;color:#a9bdd3">${isSpeaker?'🎙️ Intervenant':'👁️ Auditeur'}</span></header>
@@ -2328,6 +2332,7 @@ body{background:#0A1628}
           <div class="video-tile" id="bdRoomWaiting"><div class="tile-placeholder">🎥</div><strong>En attente de connexion</strong><small class="room-muted">Les participants apparaîtront ici.</small></div>
         </section>
         <section class="room-card"><h3>👥 Participants</h3><p class="room-count" id="bdRoomParticipants">Connexion à la salle…</p></section>
+        <section class="room-card" id="bdRoomVotePanel" hidden><h3>🏆 Évaluation BOPE CHAMPIONS</h3><p class="room-muted" id="bdRoomVoteIntro">Le débat approche de sa fin. Évalue les intervenants présents sur 10.</p><div id="bdRoomVoteList"></div></section>
 
         <section class="room-card" id="bdRoomModeratorPanel" hidden>
           <h3>🛡️ Modération de ce débat</h3>
@@ -2389,6 +2394,58 @@ body{background:#0A1628}
       if(tokenError)throw new Error(tokenData?.error||tokenError.message||'Impossible de vérifier les droits d’accès.');
       if(tokenData?.error)throw new Error(tokenData.error);
       if(!tokenData?.token||!tokenData?.server_url)throw new Error('Le serveur vidéo n’a pas fourni les informations de connexion.');
+      const votePanel=overlay.querySelector('#bdRoomVotePanel');
+      const voteList=overlay.querySelector('#bdRoomVoteList');
+      const voteIntro=overlay.querySelector('#bdRoomVoteIntro');
+      let votePanelRendered=false;
+      let voteCheckBusy=false;
+      const refreshChampionsVote=async()=>{
+        if(voteCheckBusy||!document.getElementById('bdRoomOverlay'))return;
+        voteCheckBusy=true;
+        try{
+          const {data,error}=await client.functions.invoke('bope-debate',{body:{action:'champions_status',proposal_id:proposalId}});
+          if(error)throw new Error(data?.error||error.message);
+          if(data?.error)throw new Error(data.error);
+          if(data.ended){if(votePanel&&!votePanel.hidden){voteIntro.textContent='Le débat est terminé. Les votes sont clôturés.';voteList.querySelectorAll('button,select').forEach(el=>el.disabled=true);}return;}
+          if(!data.vote_open)return;
+          if(votePanel)votePanel.hidden=false;
+          if(votePanelRendered)return;
+          votePanelRendered=true;
+          voteIntro.textContent='Le débat approche de sa fin ! Donne une note de 0 à 10 à chaque intervenant. Chaque note ne peut être envoyée qu’une seule fois.';
+          const voted=new Set(data.voted_speaker_ids||[]);
+          const speakers=data.speakers||[];
+          const others=speakers.filter(s=>s.user_id!==sessionData.session.user.id);
+          if(!others.length){voteList.textContent='Aucun autre intervenant à évaluer.';return;}
+          others.forEach(speaker=>{
+            const card=document.createElement('div');card.className='vote-card';
+            const name=document.createElement('strong');name.textContent=speaker.profile?.display_name||speaker.profile?.username||'Intervenant BOPE';
+            card.appendChild(name);
+            if(voted.has(speaker.user_id)){
+              const done=document.createElement('small');done.textContent='✓ Ton vote est déjà enregistré.';done.style.color='#9be7b0';card.appendChild(done);
+            }else{
+              const select=document.createElement('select');select.setAttribute('aria-label','Note sur 10');
+              const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Note /10';placeholder.disabled=true;placeholder.selected=true;select.appendChild(placeholder);
+              for(let score=0;score<=10;score++){const option=document.createElement('option');option.value=String(score);option.textContent=score+'/10';select.appendChild(option);}
+              const button=document.createElement('button');button.type='button';button.textContent='Voter';
+              const result=document.createElement('small');result.style.display='block';result.style.marginTop='7px';result.setAttribute('role','status');
+              button.addEventListener('click',async()=>{
+                if(select.value===''){result.textContent='Choisis une note avant de voter.';return;}
+                button.disabled=true;select.disabled=true;result.textContent='Enregistrement…';
+                try{
+                  const {data:voteData,error:voteError}=await client.functions.invoke('bope-debate',{body:{action:'champions_vote',proposal_id:proposalId,speaker_user_id:speaker.user_id,score:Number(select.value)}});
+                  if(voteError)throw new Error(voteData?.error||voteError.message);
+                  if(voteData?.error)throw new Error(voteData.error);
+                  result.textContent='✓ Vote enregistré. Merci !';result.style.color='#9be7b0';
+                }catch(voteErr){result.textContent=voteErr?.message||'Vote impossible.';button.disabled=false;select.disabled=false;}
+              });
+              card.append(select,button,result);
+            }
+            voteList.appendChild(card);
+          });
+        }catch(e){console.warn('BOPE CHAMPIONS vote check:',e?.message||e);}
+        finally{voteCheckBusy=false;}
+      };
+
       let bdValidatedServerUrl='';
       try{
         const parsedServerUrl=new URL(String(tokenData.server_url).trim());
@@ -2431,6 +2488,9 @@ body{background:#0A1628}
         if(roleText)roleText.textContent='Tu peux regarder et écouter. Ton micro et ta caméra restent désactivés.';
       }
       setState('Connecté à BOPE DÉBAT • '+roomRoleLabel,true);
+      await refreshChampionsVote();
+      if(bdChampionsPollTimer)clearInterval(bdChampionsPollTimer);
+      bdChampionsPollTimer=setInterval(refreshChampionsVote,15000);
       if(tokenData.role==='moderator'||tokenData.role==='admin'){
         const roleText=overlay.querySelector('#bdRoomRoleText');
         if(roleText)roleText.textContent=tokenData.role==='admin'?'Tu assures la modération principale de BOPE DÉBAT.':'Tu assures la modération temporaire de ce débat uniquement. Tu peux aussi activer ton micro et ta caméra.';
@@ -3003,6 +3063,42 @@ body{background:#0A1628}
       }).join('');
     }catch(error){status.textContent='⚠️ '+(error?.message||'Impossible de charger l’historique.');}
   }
+
+  async function bdLoadChampions(){
+    const status=document.getElementById('bdChampionsStatus'),box=document.getElementById('bdChampionsList');
+    if(!status||!box)return;status.textContent='Chargement du classement…';box.innerHTML='';
+    try{
+      const client=await bdGetSupabaseClient();
+      const {data,error}=await client.functions.invoke('bope-debate',{body:{action:'champions_list'}});
+      if(error)throw new Error(data?.error||error.message);
+      if(data?.error)throw new Error(data.error);
+      const rows=Array.isArray(data?.champions)?data.champions:[];
+      if(!rows.length){status.textContent='Le classement apparaîtra après les premiers débats terminés et évalués.';return;}
+      status.textContent=rows.length+' champion(s) classé(s).';
+      rows.forEach((item,index)=>{
+        const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;margin:9px 0;padding:12px;border:1px solid #31547d;border-radius:12px;background:#10233b';
+        const rank=document.createElement('strong');rank.style.cssText='font-size:20px;min-width:35px';rank.textContent=index===0?'🥇':index===1?'🥈':index===2?'🥉':String(index+1)+'.';
+        const info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
+        const name=document.createElement('strong');name.textContent=item.profile?.display_name||item.profile?.username||'Champion BOPE';
+        const meta=document.createElement('small');meta.style.cssText='display:block;color:#a9bdd3;margin-top:4px';meta.textContent=(item.debates_count||0)+' débat(s) évalué(s) • '+(item.votes_count||0)+' vote(s)';
+        const score=document.createElement('strong');score.style.cssText='color:#ffe08a;font-size:18px';score.textContent=Number(item.average_score||0).toFixed(1)+'/10';
+        info.append(name,meta);row.append(rank,info,score);box.appendChild(row);
+      });
+    }catch(e){status.textContent='⚠️ '+(e?.message||'Classement indisponible.');}
+  }
+  function openBopeDebateChampionsPage(){
+    const page=document.getElementById('bopeDebatePage'),main=page&&page.querySelector('.bd-main'),sub=document.getElementById('bdChampionsPage');
+    if(!page||!main||!sub)return;
+    page.querySelectorAll('.bd-subpage').forEach(item=>item.classList.remove('active'));
+    main.classList.add('bd-hidden');sub.classList.add('active');page.scrollTop=0;window.scrollTo(0,0);bdLoadChampions();
+  }
+  window.openBopeDebateChampionsPage=openBopeDebateChampionsPage;
+  function closeBopeDebateChampionsPage(){
+    const page=document.getElementById('bopeDebatePage'),main=page&&page.querySelector('.bd-main'),sub=document.getElementById('bdChampionsPage');
+    if(!page||!main||!sub)return;sub.classList.remove('active');main.classList.remove('bd-hidden');bopeDebateTab('home');page.scrollTop=0;window.scrollTo(0,0);
+  }
+  window.closeBopeDebateChampionsPage=closeBopeDebateChampionsPage;
+
   function openBopeDebateHistoryPage(){
     const page=document.getElementById('bopeDebatePage'),main=page&&page.querySelector('.bd-main'),sub=document.getElementById('bdHistoryPage');
     if(!page||!main||!sub)return;
@@ -3020,7 +3116,7 @@ body{background:#0A1628}
   window.openBopeDebateCreatePage=openBopeDebateCreatePage;
   function closeBopeDebateCreatePage(){const page=document.getElementById('bopeDebatePage'),main=page&&page.querySelector('.bd-main'),create=document.getElementById('bdCreatePage');if(!page||!main||!create)return;create.classList.remove('active');main.classList.remove('bd-hidden');bopeDebateTab('home');page.scrollTop=0;window.scrollTo(0,0);}
   window.closeBopeDebateCreatePage=closeBopeDebateCreatePage;
-  function bopeDebateTab(name,button){const page=document.getElementById('bopeDebatePage');if(!page)return;if(name==='upcoming'){openBopeDebateUpcomingPage(button);return;}if(name==='create'){openBopeDebateCreatePage();return;}if(name==='myproposals'){openBopeDebateMyProposals();return;}if(name==='admin'){openBopeDebateAdmin();return;}if(name==='invitations'){openBopeDebateInvitationsPage(button);return;}if(name==='history'){openBopeDebateHistoryPage();return;}const admin=document.getElementById('bdAdminPage'),proposals=document.getElementById('bdMyProposalsPage'),main=page.querySelector('.bd-main');if(admin)admin.classList.remove('active');if(proposals)proposals.classList.remove('active');if(main)main.classList.remove('bd-hidden');page.querySelectorAll('.bd-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.bdPanel===name));page.querySelectorAll('.bd-nav button').forEach(btn=>btn.classList.remove('active'));if(button)button.classList.add('active');else{const names=['home','live','upcoming','create','invitations','myproposals','champions','history','admin'];const index=names.indexOf(name);if(index>=0)page.querySelectorAll('.bd-nav button')[index].classList.add('active');}}
+  function bopeDebateTab(name,button){const page=document.getElementById('bopeDebatePage');if(!page)return;if(name==='upcoming'){openBopeDebateUpcomingPage(button);return;}if(name==='create'){openBopeDebateCreatePage();return;}if(name==='myproposals'){openBopeDebateMyProposals();return;}if(name==='admin'){openBopeDebateAdmin();return;}if(name==='invitations'){openBopeDebateInvitationsPage(button);return;}if(name==='champions'){openBopeDebateChampionsPage();return;}if(name==='history'){openBopeDebateHistoryPage();return;}const admin=document.getElementById('bdAdminPage'),proposals=document.getElementById('bdMyProposalsPage'),main=page.querySelector('.bd-main');if(admin)admin.classList.remove('active');if(proposals)proposals.classList.remove('active');if(main)main.classList.remove('bd-hidden');page.querySelectorAll('.bd-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.bdPanel===name));page.querySelectorAll('.bd-nav button').forEach(btn=>btn.classList.remove('active'));if(button)button.classList.add('active');else{const names=['home','live','upcoming','create','invitations','myproposals','champions','history','admin'];const index=names.indexOf(name);if(index>=0)page.querySelectorAll('.bd-nav button')[index].classList.add('active');}}
   window.bopeDebateTab=bopeDebateTab;
   function openCampus(){document.getElementById('campusPage').classList.add('show');}
    function closeCampus(){document.getElementById('campusPage').classList.remove('show');}
