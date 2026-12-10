@@ -2332,6 +2332,7 @@ body{background:#0A1628}
           <div class="video-tile" id="bdRoomWaiting"><div class="tile-placeholder">🎥</div><strong>En attente de connexion</strong><small class="room-muted">Les participants apparaîtront ici.</small></div>
         </section>
         <section class="room-card"><h3>👥 Participants</h3><p class="room-count" id="bdRoomParticipants">Connexion à la salle…</p></section>
+        <section class="room-card"><h3>💬 Communauté du débat</h3><button type="button" id="bdRoomCommunity" style="background:#d5a93d;color:#17120a;padding:11px 13px;font-weight:800">Ouvrir la communauté</button></section>
         <button type="button" id="bdRoomVoteToast" hidden>🏆 Il reste 10 minutes : évalue les intervenants</button>
         <section class="room-card" id="bdRoomVotePanel" hidden><h3>🏆 Évaluation BOPE CHAMPIONS</h3><p class="room-muted" id="bdRoomVoteIntro">Le débat approche de sa fin. Évalue les intervenants présents sur 10.</p><div id="bdRoomVoteList"></div></section>
 
@@ -2383,6 +2384,7 @@ body{background:#0A1628}
       participantsLabel.textContent=count+' participant(s) connecté(s) • '+(room.remoteParticipants.size)+' autre(s) participant(s)';
     };
     overlay.querySelector('#bdRoomBack').addEventListener('click',window.closeBopeDebateRoom);
+    overlay.querySelector('#bdRoomCommunity')?.addEventListener('click',()=>window.openBopeDebateCommunity?.({proposalId,title}));
     overlay.querySelector('#bdRoomLeave').addEventListener('click',window.closeBopeDebateRoom);
     if(!proposalId){setState('Impossible d’ouvrir cette salle : identifiant du débat manquant.');return;}
     try{
@@ -2662,6 +2664,7 @@ body{background:#0A1628}
           if(Array.isArray(prep.confirmed_speakers)&&prep.confirmed_speakers.length){const sh=document.createElement('strong');sh.textContent='Intervenants confirmés';section.appendChild(sh);const ul=document.createElement('ul');prep.confirmed_speakers.forEach(name=>{const li=document.createElement('li');li.textContent=name;ul.appendChild(li);});section.appendChild(ul);}
           const meta=document.createElement('p');meta.textContent=(prep.debate_format==='audio_live'?'🎙️ Audio en direct':'💬 Échanges écrits')+' • '+prep.duration_minutes+' minutes'+(prep.scheduled_at?' • '+new Date(prep.scheduled_at).toLocaleString('fr-FR'):'');section.appendChild(meta);card.appendChild(section);
           const audience=document.createElement('button');audience.type='button';audience.className='bd-proposal-submit';audience.textContent='👁️ Ouvrir la salle comme auditeur';audience.style.cssText='margin-top:10px';audience.addEventListener('click',()=>window.openBopeDebateRoom?.({proposalId:p.id,title:prep.final_title||p.title,role:'audience'}));card.appendChild(audience);
+          const community=document.createElement('button');community.type='button';community.className='bd-proposal-submit';community.textContent='💬 Communauté du débat';community.style.cssText='margin:10px 0 0 8px';community.onclick=()=>window.openBopeDebateCommunity?.({proposalId:p.id,title:prep.final_title||p.title});card.appendChild(community);
         }
         box.appendChild(card);
       });
@@ -3064,10 +3067,49 @@ body{background:#0A1628}
         const speakers=(d.speakers||[]).map(x=>bopeDebateEscapeHtml(x.profile?.display_name||x.profile?.username||'Intervenant')).join(' • ');
         const author=bopeDebateEscapeHtml(d.author?.display_name||d.author?.username||'Utilisateur BOPE');
         const format=d.debate_type==='contradictory'?'Débat contradictoire (POUR / CONTRE)':'Débat libre';
-        return '<article class="bd-coming" style="margin:12px 0;text-align:left"><h3 style="margin:0 0 8px">'+title+'</h3><div style="font-size:13px;line-height:1.7;color:inherit"><div>🏷️ '+bopeDebateEscapeHtml(d.category||'Autre thème')+' • '+bopeDebateEscapeHtml(format)+'</div><div>👤 Proposé par '+author+'</div><div>👥 Intervenants : '+(speakers||'Non renseignés')+'</div><div>📅 Débat clôturé : '+fmt(p.ended_at)+'</div><div>⏱️ Durée prévue : '+(Number(p.duration_minutes||0)||'—')+' min</div><div>🔒 '+(d.visibility==='public'?'Débat public':'Débat privé autorisé')+'</div></div><div style="margin-top:8px;font-weight:700;color:#16834a">✓ Débat terminé</div></article>';
+        return '<article class="bd-coming" style="margin:12px 0;text-align:left"><h3 style="margin:0 0 8px">'+title+'</h3><div style="font-size:13px;line-height:1.7;color:inherit"><div>🏷️ '+bopeDebateEscapeHtml(d.category||'Autre thème')+' • '+bopeDebateEscapeHtml(format)+'</div><div>👤 Proposé par '+author+'</div><div>👥 Intervenants : '+(speakers||'Non renseignés')+'</div><div>📅 Débat clôturé : '+fmt(p.ended_at)+'</div><div>⏱️ Durée prévue : '+(Number(p.duration_minutes||0)||'—')+' min</div><div>🔒 '+(d.visibility==='public'?'Débat public':'Débat privé autorisé')+'</div></div><div style="margin-top:8px;font-weight:700;color:#16834a">✓ Débat terminé</div><button type="button" class="bd-proposal-submit" onclick="window.openBopeDebateCommunity?.({proposalId:'+JSON.stringify(d.id)+',title:'Communauté du débat'})" style="margin-top:10px">💬 Communauté du débat</button></article>';
       }).join('');
     }catch(error){status.textContent='⚠️ '+(error?.message||'Impossible de charger l’historique.');}
   }
+
+
+  let bdCommunityOverlay=null;
+  window.closeBopeDebateCommunity=()=>{bdCommunityOverlay?.remove();bdCommunityOverlay=null;};
+  window.openBopeDebateCommunity=async({proposalId,title}={})=>{
+    if(!proposalId)return;window.closeBopeDebateCommunity();
+    const client=await bdGetSupabaseClient(),{data:s,error:se}=await client.auth.getSession();
+    if(se)throw se;if(!s?.session?.user){alert('Connecte-toi à BOPE SOCIAL pour participer.');window.openBopeJobsAuth?.();return;}
+    const user=s.session.user,o=document.createElement('div');bdCommunityOverlay=o;o.id='bdCommunityOverlay';
+    o.style.cssText='position:fixed;inset:0;z-index:31000;overflow:auto;background:#071522;color:#f2f6fb;font-family:Arial;padding-bottom:env(safe-area-inset-bottom)';
+    o.innerHTML=`<style>#bdCommunityOverlay *{box-sizing:border-box}#bdCommunityOverlay header{position:sticky;top:0;padding:12px;background:#102747;display:flex;gap:10px}#bdCommunityOverlay button{padding:10px;border:0;border-radius:9px;font-weight:700}#bdCommunityOverlay .cm-wrap{max-width:760px;margin:auto;padding:13px}#bdCommunityOverlay .cm-card{margin:12px 0;padding:13px;border:1px solid #294867;border-radius:13px;background:#10233b}#bdCommunityOverlay textarea{width:100%;min-height:100px;padding:11px;background:#091a2d;color:white;border:1px solid #52749b;border-radius:9px}#bdCommunityOverlay .cm-muted{font-size:12px;color:#afc1d6}#bdCommunityOverlay .cm-media{display:block;max-width:100%;max-height:340px;margin-top:10px}#bdCommunityOverlay .cm-actions,#bdCommunityOverlay .cm-stickers{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}</style>
+    <header><button id="cmClose" style="background:#294867;color:white">← Retour</button><strong>💬 BOPE DÉBAT • Communauté</strong></header>
+    <main class="cm-wrap"><h2 id="cmTitle"></h2><p class="cm-muted">Les échanges restent accessibles avant, pendant et après le débat.</p>
+    <section class="cm-card"><h3>＋ Nouvelle publication</h3><textarea id="cmBody" maxlength="5000" placeholder="Partage ton opinion…"></textarea>
+    <div class="cm-stickers"><button data-sticker="😂">😂</button><button data-sticker="❤️">❤️</button><button data-sticker="👏">👏</button><button data-sticker="🙏">🙏</button><button data-sticker="🔥">🔥</button><button data-sticker="🇨🇩">🇨🇩</button><button data-sticker="😢">😢</button><button data-sticker="🤔">🤔</button></div>
+    <label class="cm-muted">Photo, vidéo ou sticker personnel <input id="cmMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"></label>
+    <select id="cmKind" style="display:block;margin:8px 0;padding:9px"><option value="image">Photo</option><option value="video">Vidéo courte</option><option value="sticker">Sticker personnel</option></select>
+    <p class="cm-muted">Maximum 20 Mo. Vidéos MP4 ou WebM.</p><button id="cmPublish" style="background:#f59e0b">Publier</button><p id="cmStatus" class="cm-muted"></p></section>
+    <h3>💬 Publications <button id="cmRefresh">↻</button></h3><p id="cmListStatus" class="cm-muted">Chargement…</p><div id="cmPosts"></div></main>`;
+    document.body.appendChild(o);o.querySelector('#cmTitle').textContent=title||'Discussion du débat';o.querySelector('#cmClose').onclick=window.closeBopeDebateCommunity;
+    o.querySelectorAll('[data-sticker]').forEach(b=>b.onclick=()=>{const t=o.querySelector('#cmBody');t.value+=(t.value?' ':'')+b.dataset.sticker;t.focus();});
+    const status=o.querySelector('#cmStatus'),ls=o.querySelector('#cmListStatus'),box=o.querySelector('#cmPosts');
+    const load=async()=>{
+      ls.textContent='Chargement…';box.replaceChildren();
+      try{
+        const {data:rows,error}=await client.from('bope_debate_community_posts').select('id,author_id,body,media_path,media_kind,created_at').eq('proposal_id',proposalId).order('created_at',{ascending:false}).limit(60);if(error)throw error;
+        if(!rows?.length){ls.textContent='Aucune publication pour le moment. Sois le premier !';return;}
+        const {data:profiles,error:pe}=await client.from('profiles').select('id,display_name,username,avatar_url').in('id',[...new Set(rows.map(x=>x.author_id))]);if(pe)throw pe;const pm=new Map((profiles||[]).map(x=>[x.id,x]));
+        for(const p of rows){const card=document.createElement('article');card.className='cm-card';const pr=pm.get(p.author_id)||{},name=document.createElement('strong');name.textContent=pr.display_name||pr.username||'Membre BOPE';card.append(name);const dt=document.createElement('small');dt.className='cm-muted';dt.style.display='block';dt.textContent=new Date(p.created_at).toLocaleString('fr-FR');card.append(dt);
+          if(p.body){const b=document.createElement('p');b.style.whiteSpace='pre-wrap';b.textContent=p.body;card.append(b);}
+          if(p.media_path){const {data:u,error:ue}=await client.storage.from('bope-debate-community').createSignedUrl(p.media_path,3600);if(!ue&&u?.signedUrl){if(p.media_kind==='video'){const v=document.createElement('video');v.src=u.signedUrl;v.controls=true;v.preload='none';v.className='cm-media';card.append(v);}else{const im=document.createElement('img');im.src=u.signedUrl;im.loading='lazy';im.className='cm-media';card.append(im);}}}
+          if(p.author_id===user.id){const a=document.createElement('div');a.className='cm-actions';const e=document.createElement('button');e.textContent='✏️ Modifier';e.onclick=async()=>{const val=prompt('Modifier ta publication :',p.body||'');if(val===null)return;if(!val.trim()&&!p.media_path){alert('Ajoute du texte ou un média.');return;}const {error}=await client.from('bope_debate_community_posts').update({body:val.trim(),updated_at:new Date().toISOString()}).eq('id',p.id);if(error)alert(error.message);else load();};const d=document.createElement('button');d.textContent='🗑️ Supprimer';d.onclick=async()=>{if(!confirm('Supprimer cette publication ?'))return;const {error}=await client.from('bope_debate_community_posts').delete().eq('id',p.id);if(error){alert(error.message);return;}if(p.media_path)await client.storage.from('bope-debate-community').remove([p.media_path]);load();};a.append(e,d);card.append(a);}box.append(card);}
+        ls.textContent=rows.length+' publication(s) affichée(s).';
+      }catch(e){ls.textContent='Chargement impossible : '+(e?.message||String(e));}
+    };
+    o.querySelector('#cmRefresh').onclick=load;
+    o.querySelector('#cmPublish').onclick=async()=>{const btn=o.querySelector('#cmPublish'),body=o.querySelector('#cmBody'),file=o.querySelector('#cmMedia').files?.[0],kind=o.querySelector('#cmKind').value,text=body.value.trim();if(!text&&!file){status.textContent='Écris un message ou ajoute un média.';return;}if(file&&file.size>20*1024*1024){status.textContent='Fichier supérieur à 20 Mo.';return;}if(file&&kind==='video'&&!['video/mp4','video/webm'].includes(file.type)){status.textContent='Vidéo MP4 ou WebM seulement.';return;}if(file&&kind!=='video'&&!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){status.textContent='Format d’image non accepté.';return;}btn.disabled=true;status.textContent='Publication en cours…';let path=null;try{if(file){const ext=(file.name.split('.').pop()||'img').toLowerCase().replace(/[^a-z0-9]/g,'');path=proposalId+'/'+user.id+'/'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from('bope-debate-community').upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;}const {error}=await client.from('bope_debate_community_posts').insert({proposal_id:proposalId,author_id:user.id,body:text,media_path:path,media_kind:file?kind:null,media_mime:file?.type||null,media_size_bytes:file?.size||null});if(error)throw error;if(file&&kind==='sticker'){const {error:st}=await client.from('bope_debate_stickers').insert({user_id:user.id,sticker_name:file.name.slice(0,60),storage_path:path,mime_type:file.type,size_bytes:file.size});if(st)console.warn(st.message);}body.value='';o.querySelector('#cmMedia').value='';status.textContent='✓ Publication publiée.';await load();}catch(e){if(path)await client.storage.from('bope-debate-community').remove([path]);status.textContent='Publication impossible : '+(e?.message||String(e));}finally{btn.disabled=false;}};
+    await load();
+  };
 
   async function bdLoadChampions(){
     const status=document.getElementById('bdChampionsStatus'),box=document.getElementById('bdChampionsList');
