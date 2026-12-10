@@ -2318,7 +2318,7 @@ body{background:#0A1628}
         #bdRoomOverlay .room-count{font-size:13px;color:#c9d9eb}
         @media(max-width:390px){#bdRoomOverlay .video-stage{grid-template-columns:1fr}#bdRoomOverlay .video-tile{min-height:125px}}
       </style>
-      <header class="room-head"><button type="button" id="bdRoomBack">← Retour</button><strong>🇨🇩 BOPE DÉBAT</strong><span style="margin-left:auto;font-size:12px;color:#a9bdd3">${isSpeaker?'Intervenant':'Auditeur'}</span></header>
+      <header class="room-head"><button type="button" id="bdRoomBack">← Retour</button><strong>🇨🇩 BOPE DÉBAT</strong><span id="bdRoomHeaderRole" style="margin-left:auto;font-size:12px;color:#a9bdd3">${isSpeaker?'🎙️ Intervenant':'👁️ Auditeur'}</span></header>
       <main class="room-wrap">
         <div class="room-state" id="bdRoomState" role="status" aria-live="polite">Connexion sécurisée en préparation…</div>
         <h1 class="room-title"></h1>
@@ -2341,7 +2341,7 @@ body{background:#0A1628}
           <button type="button" id="bdRoomSaveSpeakingOrder" style="margin-top:8px">Enregistrer l'ordre</button>
           <p id="bdRoomModeratorStatus" class="room-muted" role="status" aria-live="polite" style="margin-top:8px"></p>
         </section>
-        <section class="room-card"><h3>${isSpeaker?'🎙️ Commandes intervenant':'👁️ Mode auditeur'}</h3>
+        <section class="room-card"><h3 id="bdRoomRoleHeading">${isSpeaker?'🎙️ Commandes intervenant':'👁️ Mode auditeur'}</h3>
           <p class="room-muted" id="bdRoomRoleText">${isSpeaker?'Ta caméra et ton micro seront activés après autorisation du navigateur.':'Tu peux regarder et écouter. Ton micro et ta caméra restent désactivés.'}</p>
           <div class="room-actions" id="bdRoomControls">${isSpeaker?'<button type="button" id="bdRoomMic" disabled>🎙️ Micro</button><button type="button" id="bdRoomCamera" disabled>📷 Caméra</button>':'<button type="button" id="bdRoomMic" disabled>🎙️ Micro</button><button type="button" id="bdRoomCamera" disabled>📷 Caméra</button>'}</div>
           <div class="room-actions"><button type="button" id="bdRoomAudio" hidden>🔊 Activer le son</button></div>
@@ -2414,7 +2414,22 @@ body{background:#0A1628}
       setState('Connexion à la salle vidéo…');
       await room.connect(bdValidatedServerUrl,tokenData.token);
       if(!document.getElementById('bdRoomOverlay')){await room.disconnect();return;}
-      setState('Connecté à BOPE DÉBAT • '+(tokenData.role==='admin'?'Administration BOPE':tokenData.role==='moderator'?'Suppléant modérateur':isSpeaker?'Intervenant':'Auditeur'),true);
+      const roomRoleLabel=tokenData.role==='admin'?'🛡️ Fondateur — Modérateur principal':tokenData.role==='moderator'?'🛡️ Suppléant — Modérateur temporaire':(isSpeaker?'🎙️ Intervenant':'👁️ Auditeur');
+      const headerRole=overlay.querySelector('#bdRoomHeaderRole');
+      if(headerRole)headerRole.textContent=roomRoleLabel;
+      const roleHeading=overlay.querySelector('#bdRoomRoleHeading');
+      const roleText=overlay.querySelector('#bdRoomRoleText');
+      if(tokenData.role==='admin'||tokenData.role==='moderator'){
+        if(roleHeading)roleHeading.textContent=tokenData.role==='admin'?'🛡️ Modérateur principal — Fondateur':'🛡️ Suppléant temporaire du débat';
+        if(roleText)roleText.textContent='Tu es visible dans la salle lorsque ta caméra est activée. Tu peux prendre la parole avec ton micro et assurer la modération de ce débat.';
+      }else if(isSpeaker){
+        if(roleHeading)roleHeading.textContent='🎙️ Commandes intervenant';
+        if(roleText)roleText.textContent='Ta caméra et ton micro peuvent être activés pour participer au débat.';
+      }else{
+        if(roleHeading)roleHeading.textContent='👁️ Mode auditeur';
+        if(roleText)roleText.textContent='Tu peux regarder et écouter. Ton micro et ta caméra restent désactivés.';
+      }
+      setState('Connecté à BOPE DÉBAT • '+roomRoleLabel,true);
       if(tokenData.role==='moderator'||tokenData.role==='admin'){
         const roleText=overlay.querySelector('#bdRoomRoleText');
         if(roleText)roleText.textContent=tokenData.role==='admin'?'Tu assures la modération principale de BOPE DÉBAT.':'Tu assures la modération temporaire de ce débat uniquement. Tu peux aussi activer ton micro et ta caméra.';
