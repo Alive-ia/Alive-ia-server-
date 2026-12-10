@@ -1075,6 +1075,20 @@ body{background:#0A1628}
 <button type="button" class="bd-proposal-submit" onclick="bdLoadSpeakers()">↻ Actualiser la liste</button>
 <div id="bdSpeakerList" style="margin-top:9px"></div>
 </div>
+
+<div id="bdModeratorManager" style="margin-top:18px;padding:13px;border:1px solid #a8792d;border-radius:13px;background:#1d2b3b">
+<h4 style="margin:0 0 8px">🛡️ Suppléant temporaire du débat</h4>
+<p style="font-size:12px;color:#d7e2ef;line-height:1.5">Tu restes le modérateur principal. Quand tu es occupé, tu peux confier uniquement ce débat à une personne de confiance. Un seul suppléant actif par débat ; tu peux révoquer sa mission à tout moment. Il ne peut ni accepter des propositions, ni inviter des intervenants, ni gérer d'autres débats ou l'administration BOPE.</p>
+<label style="display:block;font-size:13px;margin:10px 0">Rechercher un membre BOPE SOCIAL
+<div style="display:flex;gap:7px;margin-top:6px"><input id="bdModeratorSearch" type="search" minlength="2" maxlength="40" placeholder="Nom ou nom d'utilisateur" style="min-width:0;flex:1;padding:11px;border-radius:9px;background:#0b1930;color:#fff;border:1px solid #52749b"><button type="button" class="bd-proposal-submit" onclick="bdSearchModerator()">Rechercher</button></div>
+</label>
+<p id="bdModeratorSearchStatus" role="status" aria-live="polite" style="font-size:12px"></p>
+<div id="bdModeratorSearchResults"></div>
+<h4 style="margin:16px 0 8px">Mission actuelle</h4>
+<button type="button" class="bd-proposal-submit" onclick="bdLoadModerator()">↻ Actualiser</button>
+<div id="bdModeratorCurrent" style="margin-top:9px;font-size:13px"></div>
+</div>
+
 </div></section>
 <section id="bdMyProposalsPage" class="bd-subpage" aria-label="Mes propositions">
   <div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateMyProposals()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div>
@@ -2313,6 +2327,18 @@ body{background:#0A1628}
           <div class="video-tile" id="bdRoomWaiting"><div class="tile-placeholder">🎥</div><strong>En attente de connexion</strong><small class="room-muted">Les participants apparaîtront ici.</small></div>
         </section>
         <section class="room-card"><h3>👥 Participants</h3><p class="room-count" id="bdRoomParticipants">Connexion à la salle…</p></section>
+
+        <section class="room-card" id="bdRoomModeratorPanel" hidden>
+          <h3>🛡️ Modération de ce débat</h3>
+          <p class="room-muted">Ces commandes s'appliquent uniquement à ce débat. Le Fondateur conserve tous les pouvoirs.</p>
+          <div class="room-actions"><button type="button" id="bdRoomRefreshParticipants">↻ Participants</button><button type="button" id="bdRoomEndDebate" style="background:#8b3030">Terminer le débat</button></div>
+          <div id="bdRoomModeratorParticipants" class="room-muted" style="margin-top:10px"></div>
+          <h3 style="margin-top:16px">📋 Ordre de parole</h3>
+          <p class="room-muted">Réorganise les intervenants déjà confirmés. Cela ne permet pas d'ajouter de nouveaux intervenants.</p>
+          <div id="bdRoomSpeakingOrder" style="margin-top:8px"></div>
+          <button type="button" id="bdRoomSaveSpeakingOrder" style="margin-top:8px">Enregistrer l'ordre</button>
+          <p id="bdRoomModeratorStatus" class="room-muted" role="status" aria-live="polite" style="margin-top:8px"></p>
+        </section>
         <section class="room-card"><h3>${isSpeaker?'🎙️ Commandes intervenant':'👁️ Mode auditeur'}</h3>
           <p class="room-muted" id="bdRoomRoleText">${isSpeaker?'Ta caméra et ton micro seront activés après autorisation du navigateur.':'Tu peux regarder et écouter. Ton micro et ta caméra restent désactivés.'}</p>
           <div class="room-actions" id="bdRoomControls">${isSpeaker?'<button type="button" id="bdRoomMic" disabled>🎙️ Micro</button><button type="button" id="bdRoomCamera" disabled>📷 Caméra</button>':'<button type="button" disabled>Micro désactivé</button><button type="button" disabled>Caméra désactivée</button>'}</div>
@@ -2386,7 +2412,67 @@ body{background:#0A1628}
       setState('Connexion à la salle vidéo…');
       await room.connect(bdValidatedServerUrl,tokenData.token);
       if(!document.getElementById('bdRoomOverlay')){await room.disconnect();return;}
-      setState('Connecté à BOPE DÉBAT • '+(tokenData.role==='admin'?'Administration BOPE':isSpeaker?'Intervenant':'Auditeur'),true);
+      setState('Connecté à BOPE DÉBAT • '+(tokenData.role==='admin'?'Administration BOPE':tokenData.role==='moderator'?'Suppléant modérateur':isSpeaker?'Intervenant':'Auditeur'),true);
+      if(tokenData.role==='moderator'||tokenData.role==='admin'){
+        const panel=overlay.querySelector('#bdRoomModeratorPanel');
+        const modStatus=overlay.querySelector('#bdRoomModeratorStatus');
+        const participantBox=overlay.querySelector('#bdRoomModeratorParticipants');
+        const orderBox=overlay.querySelector('#bdRoomSpeakingOrder');
+        if(panel)panel.hidden=false;
+        const modCall=async(action,extra={})=>{
+          const {data,error}=await client.functions.invoke('bope-debate',{body:{action,proposal_id:proposalId,...extra}});
+          if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);return data;
+        };
+        const loadRoomParticipants=async()=>{
+          if(modStatus)modStatus.textContent='Chargement des participants…';
+          try{
+            const data=await modCall('moderator_participants');
+            participantBox.innerHTML='';
+            const people=data.participants||[];
+            if(!people.length){participantBox.textContent='Aucun participant connecté.';return;}
+            people.forEach(p=>{
+              const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #365575';
+              const name=document.createElement('span');name.textContent=p.name||'Participant BOPE';
+              const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+              if(p.identity!==sessionData.session.user.id){
+                const mute=document.createElement('button');mute.type='button';mute.textContent='Couper micro';mute.addEventListener('click',async()=>{try{await modCall('moderator_mute',{participant_id:p.identity});if(modStatus)modStatus.textContent='Micro coupé.';}catch(e){if(modStatus)modStatus.textContent=e.message||'Action impossible.';}});
+                const remove=document.createElement('button');remove.type='button';remove.textContent='Exclure';remove.style.background='#8b3030';remove.addEventListener('click',async()=>{if(!confirm('Exclure ce participant de cette salle ?'))return;try{await modCall('moderator_remove',{participant_id:p.identity});if(modStatus)modStatus.textContent='Participant exclu.';await loadRoomParticipants();}catch(e){if(modStatus)modStatus.textContent=e.message||'Exclusion impossible.';}});
+                actions.append(mute,remove);
+              }else{const you=document.createElement('small');you.textContent='Toi';actions.appendChild(you);}
+              row.append(name,actions);participantBox.appendChild(row);
+            });
+            if(modStatus)modStatus.textContent=people.length+' participant(s) dans la salle.';
+          }catch(e){if(modStatus)modStatus.textContent=e.message||'Chargement impossible.';}
+        };
+        let speakingRows=[];
+        const renderSpeakingOrder=()=>{
+          orderBox.innerHTML='';
+          if(!speakingRows.length){orderBox.textContent='Aucun intervenant confirmé.';return;}
+          speakingRows.forEach((speaker,index)=>{
+            const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #365575';
+            const label=document.createElement('span');label.style.flex='1';label.textContent=(index+1)+'. '+(speaker.profile?.display_name||speaker.profile?.username||'Intervenant BOPE');
+            const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=index===0;up.addEventListener('click',()=>{[speakingRows[index-1],speakingRows[index]]=[speakingRows[index],speakingRows[index-1]];renderSpeakingOrder();});
+            const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=index===speakingRows.length-1;down.addEventListener('click',()=>{[speakingRows[index+1],speakingRows[index]]=[speakingRows[index],speakingRows[index+1]];renderSpeakingOrder();});
+            row.append(label,up,down);orderBox.appendChild(row);
+          });
+        };
+        const loadSpeakingOrder=async()=>{
+          try{const data=await modCall('moderator_speakers_list');speakingRows=data.speakers||[];renderSpeakingOrder();}
+          catch(e){if(modStatus)modStatus.textContent=e.message||'Ordre de parole indisponible.';}
+        };
+        overlay.querySelector('#bdRoomRefreshParticipants')?.addEventListener('click',loadRoomParticipants);
+        overlay.querySelector('#bdRoomSaveSpeakingOrder')?.addEventListener('click',async()=>{
+          try{await modCall('moderator_speaking_order',{speaker_ids:speakingRows.map(s=>s.id)});if(modStatus)modStatus.textContent='Ordre de parole enregistré.';}
+          catch(e){if(modStatus)modStatus.textContent=e.message||'Enregistrement impossible.';}
+        });
+        overlay.querySelector('#bdRoomEndDebate')?.addEventListener('click',async()=>{
+          if(!confirm('Terminer définitivement ce débat ? Tous les participants seront déconnectés et aucune nouvelle connexion ne sera acceptée.'))return;
+          try{await modCall('moderator_end');setState('Ce débat est terminé. La salle est fermée.',true);if(modStatus)modStatus.textContent='Débat terminé.';setTimeout(()=>window.closeBopeDebateRoom(),1200);}
+          catch(e){if(modStatus)modStatus.textContent=e.message||'Impossible de terminer le débat.';}
+        });
+        await Promise.all([loadRoomParticipants(),loadSpeakingOrder()]);
+      }
+
       stage.querySelector('#bdRoomWaiting')?.remove();
       updateParticipants(room);
       for(const participant of room.remoteParticipants.values()){
@@ -2579,6 +2665,58 @@ body{background:#0A1628}
       await bdLoadAdminProposals('pending');
     }catch(e){if(label)label.textContent=e.message||'Décision impossible à enregistrer.';}
   }
+
+  window.bdSearchModerator=async function(){
+    const input=document.getElementById('bdModeratorSearch'),status=document.getElementById('bdModeratorSearchStatus'),box=document.getElementById('bdModeratorSearchResults');
+    if(!input||!status||!box)return;
+    const query=input.value.trim().replace(/^@/,'');if(query.length<2){status.textContent='Saisis au moins deux caractères.';return;}
+    status.textContent='Recherche dans BOPE SOCIAL…';box.innerHTML='';
+    try{
+      const client=await bdGetSupabaseClient(),{data,error}=await client.functions.invoke('bope-debate',{body:{action:'admin_speaker_search',query}});
+      if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);
+      const users=data.users||[];status.textContent=users.length+' compte(s) trouvé(s).';
+      users.forEach(u=>{
+        const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #365575';
+        const name=document.createElement('span');name.textContent=(u.display_name||u.username||'Membre BOPE')+(u.username?' • @'+u.username:'');
+        const btn=document.createElement('button');btn.type='button';btn.className='bd-proposal-submit';btn.textContent='Désigner';btn.addEventListener('click',()=>window.bdAssignModerator(u.id));
+        row.append(name,btn);box.appendChild(row);
+      });
+      if(!users.length)box.textContent='Aucun compte trouvé.';
+    }catch(e){status.textContent=e.message||'Recherche impossible.';}
+  };
+  window.bdAssignModerator=async function(userId){
+    const proposalId=document.getElementById('bdPrepProposalId')?.value;if(!proposalId||!userId)return;
+    if(!confirm('Confirmer la désignation de ce suppléant pour ce débat uniquement ?'))return;
+    const status=document.getElementById('bdModeratorSearchStatus');if(status)status.textContent='Enregistrement de la mission…';
+    try{
+      const client=await bdGetSupabaseClient(),{data,error}=await client.functions.invoke('bope-debate',{body:{action:'admin_moderator_assign',proposal_id:proposalId,user_id:userId}});
+      if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);
+      if(status)status.textContent='Suppléant désigné pour ce débat.';
+      await window.bdLoadModerator();
+    }catch(e){if(status)status.textContent=e.message||'Désignation impossible.';}
+  };
+  window.bdLoadModerator=async function(){
+    const proposalId=document.getElementById('bdPrepProposalId')?.value,box=document.getElementById('bdModeratorCurrent');if(!proposalId||!box)return;
+    box.textContent='Chargement de la mission…';
+    try{
+      const client=await bdGetSupabaseClient(),{data,error}=await client.functions.invoke('bope-debate',{body:{action:'admin_moderator_list',proposal_id:proposalId}});
+      if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);
+      const current=(data.moderators||[]).find(m=>m.status==='active');
+      box.innerHTML='';
+      if(!current){box.textContent='Aucun suppléant désigné. Tu restes le modérateur principal.';return;}
+      const label=document.createElement('p');label.textContent=(current.profile?.display_name||current.profile?.username||'Membre BOPE')+(current.profile?.username?' • @'+current.profile.username:'')+' — Mission active';
+      const revoke=document.createElement('button');revoke.type='button';revoke.className='bd-proposal-submit';revoke.style.background='#9f2929';revoke.textContent='Révoquer sa mission';revoke.addEventListener('click',async()=>{
+        if(!confirm('Révoquer immédiatement la mission de ce suppléant ?'))return;
+        try{
+          const {data:result,error:revokeError}=await client.functions.invoke('bope-debate',{body:{action:'admin_moderator_revoke',proposal_id:proposalId}});
+          if(revokeError)throw new Error(result?.error||revokeError.message);if(result?.error)throw new Error(result.error);
+          await window.bdLoadModerator();
+        }catch(e){box.textContent=e.message||'Révocation impossible.';}
+      });
+      box.append(label,revoke);
+    }catch(e){box.textContent=e.message||'Impossible de charger la mission.';}
+  };
+
   window.bdLoadAdminProposals=bdLoadAdminProposals;
   function bdClosePreparation(){const editor=document.getElementById('bdPrepEditor');if(editor)editor.hidden=true;}
   async function bdOpenPreparation(id){
@@ -2602,6 +2740,7 @@ body{background:#0A1628}
       if(status)status.textContent=prep.preparation_status==='ready'?'Préparation enregistrée et prête à publier.': 'Complète les éléments, puis enregistre le brouillon.';
       const manager=document.getElementById('bdSpeakerManager');if(manager)manager.style.display=prep.preparation_status==='ready'||prep.preparation_status==='published'?'block':'none';
       await bdLoadSpeakers();
+      await window.bdLoadModerator();
     }catch(e){if(status)status.textContent='Impossible de charger : '+(e?.message||String(e));}
   }
   async function bdSearchSpeakers(){
@@ -8835,7 +8974,7 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 </div>
 <script id="bope-team-manager-script">
 (()=>{
- const roles={debate_moderator:"Modérateur BOPE DÉBAT",alert_manager:"Responsable BOPE ALERTE",jobs_manager:"Responsable BOPE JOBS",social_manager:"Responsable BOPE SOCIAL"};
+ const roles={alert_manager:"Responsable BOPE ALERTE",jobs_manager:"Responsable BOPE JOBS",social_manager:"Responsable BOPE SOCIAL"};
  const overlay=()=>document.getElementById('bopeTeamOverlay');
  const status=(message)=>{const el=document.getElementById('btmStatus');if(el)el.textContent=message||''};
  async function invoke(action,payload={}){
