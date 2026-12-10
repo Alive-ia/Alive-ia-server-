@@ -2341,7 +2341,7 @@ body{background:#0A1628}
         </section>
         <section class="room-card"><h3>${isSpeaker?'🎙️ Commandes intervenant':'👁️ Mode auditeur'}</h3>
           <p class="room-muted" id="bdRoomRoleText">${isSpeaker?'Ta caméra et ton micro seront activés après autorisation du navigateur.':'Tu peux regarder et écouter. Ton micro et ta caméra restent désactivés.'}</p>
-          <div class="room-actions" id="bdRoomControls">${isSpeaker?'<button type="button" id="bdRoomMic" disabled>🎙️ Micro</button><button type="button" id="bdRoomCamera" disabled>📷 Caméra</button>':'<button type="button" disabled>Micro désactivé</button><button type="button" disabled>Caméra désactivée</button>'}</div>
+          <div class="room-actions" id="bdRoomControls">${isSpeaker?'<button type="button" id="bdRoomMic" disabled>🎙️ Micro</button><button type="button" id="bdRoomCamera" disabled>📷 Caméra</button>':'<button type="button" id="bdRoomMic" disabled>🎙️ Micro</button><button type="button" id="bdRoomCamera" disabled>📷 Caméra</button>'}</div>
           <div class="room-actions"><button type="button" id="bdRoomAudio" hidden>🔊 Activer le son</button></div>
         </section>
         <div class="room-actions"><button type="button" id="bdRoomLeave" style="background:#8b3030;color:#fff">Quitter la salle</button></div>
@@ -2414,6 +2414,9 @@ body{background:#0A1628}
       if(!document.getElementById('bdRoomOverlay')){await room.disconnect();return;}
       setState('Connecté à BOPE DÉBAT • '+(tokenData.role==='admin'?'Administration BOPE':tokenData.role==='moderator'?'Suppléant modérateur':isSpeaker?'Intervenant':'Auditeur'),true);
       if(tokenData.role==='moderator'||tokenData.role==='admin'){
+        const roleText=overlay.querySelector('#bdRoomRoleText');
+        if(roleText)roleText.textContent=tokenData.role==='admin'?'Tu assures la modération principale de BOPE DÉBAT.':'Tu assures la modération temporaire de ce débat uniquement. Tu peux aussi activer ton micro et ta caméra.';
+
         const panel=overlay.querySelector('#bdRoomModeratorPanel');
         const modStatus=overlay.querySelector('#bdRoomModeratorStatus');
         const participantBox=overlay.querySelector('#bdRoomModeratorParticipants');
