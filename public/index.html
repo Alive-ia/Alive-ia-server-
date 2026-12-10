@@ -8909,7 +8909,7 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
    <h2 style="font-size:18px;margin:0 0 8px">Organisation nationale</h2>
    <p>Chargement des données sécurisées…</p>
   </section>
-  <p style="font-size:12px;color:#667085;line-height:1.5;margin:12px 2px">Espace réservé au Fondateur. Les recrutements définitifs restent soumis à son approbation. Cette première version permet la consultation ; aucune donnée personnelle ni décision de recrutement n'est modifiée ici.</p>
+  <p style="font-size:12px;color:#667085;line-height:1.5;margin:12px 2px">Espace réservé au Fondateur. Les suivis RH sont enregistrés de manière sécurisée ; seule la décision finale du Fondateur peut approuver un recrutement.</p>
  </div>
 </section>
 <script>
@@ -8917,10 +8917,10 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
  const panel=()=>document.getElementById('bopeHrPanel');
  const status=(s)=>{const e=document.getElementById('bopeHrStatus');if(e)e.textContent=s||'';};
  const content=()=>document.getElementById('bopeHrContent');
- async function invoke(action){
+ async function invoke(action, extra={}){
   if(typeof bdGetSupabaseClient!=='function')throw new Error('Connexion BOPE indisponible.');
   const client=await bdGetSupabaseClient();
-  const {data,error}=await client.functions.invoke('bope-hr-admin',{body:{action}});
+  const {data,error}=await client.functions.invoke('bope-hr-admin',{body:{...extra,action}});
   if(error||data?.error)throw new Error(data?.error||error?.message||'Chargement impossible.');
   return data;
  }
@@ -8935,6 +8935,66 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
   lines.forEach(line=>{if(line){const p=document.createElement('div');p.textContent=line;p.style.cssText='font-size:13px;color:#475569;margin:3px 0;overflow-wrap:anywhere';card.appendChild(p);}});
   parent.appendChild(card);
  }
+ function localDateTime(value){
+  if(!value)return '';
+  const d=new Date(value);if(Number.isNaN(d.getTime()))return '';
+  const pad=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+ }
+ function renderRecruitmentCard(parent,x){
+  const labels={received:'Candidature reçue',under_review:'En examen',shortlisted:'Présélectionné',interview:'Entretien programmé',recommended:'Recommandé au Fondateur',approved:'Approuvé par le Fondateur',rejected:'Refusé',withdrawn:'Retiré'};
+  const card=document.createElement('article');
+  card.style.cssText='padding:14px;margin:12px 0;border:1px solid #DCE5E8;border-radius:13px;background:#fff';
+  const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap';
+  const name=document.createElement('strong');name.textContent=x.full_name||'Candidat';name.style.cssText='font-size:16px;color:#0F3D2E';
+  const badge=document.createElement('span');badge.textContent=labels[x.status]||x.status;badge.style.cssText='font-size:11px;font-weight:700;background:#EAF3EF;color:#0F3D2E;padding:5px 8px;border-radius:20px';
+  head.append(name,badge);card.appendChild(head);
+  const info=document.createElement('p');info.textContent=[x.position_title,x.city,x.phone,x.email].filter(Boolean).join(' • ');info.style.cssText='font-size:12px;color:#475569;line-height:1.5;margin:8px 0 12px;overflow-wrap:anywhere';card.appendChild(info);
+  const field=(labelText,el)=>{const wrap=document.createElement('label');wrap.style.cssText='display:block;margin:10px 0;font-size:12px;font-weight:700;color:#334155';const label=document.createElement('span');label.textContent=labelText;label.style.display='block';label.style.marginBottom='5px';el.style.cssText='width:100%;box-sizing:border-box;padding:10px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#17324D;font:14px Arial,sans-serif';wrap.append(label,el);card.appendChild(wrap);};
+  const select=document.createElement('select');select.id='bopeHrStatus_'+x.id;
+  [['received','Candidature reçue'],['under_review','En examen'],['shortlisted','Présélectionné'],['interview','Entretien programmé'],['recommended','Recommandé au Fondateur']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;select.appendChild(o);});
+  select.value=['received','under_review','shortlisted','interview','recommended'].includes(x.status)?x.status:'received';
+  if(x.status==='approved'||x.status==='rejected'||x.status==='withdrawn')select.disabled=true;
+  field('Étape du recrutement',select);
+  const interview=document.createElement('input');interview.type='datetime-local';interview.id='bopeHrInterview_'+x.id;interview.value=localDateTime(x.interview_at);field('Date et heure de l’entretien (obligatoire si entretien programmé)',interview);
+  const notes=document.createElement('textarea');notes.id='bopeHrNotes_'+x.id;notes.rows=3;notes.maxLength=4000;notes.value=x.hr_notes||'';notes.placeholder='Notes confidentielles de suivi RH…';field('Notes internes RH (confidentielles)',notes);
+  const rec=document.createElement('textarea');rec.id='bopeHrRecommendation_'+x.id;rec.rows=2;rec.maxLength=4000;rec.value=x.recommendation||'';rec.placeholder='Avis et recommandation au Fondateur…';field('Avis / recommandation',rec);
+  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';
+  const save=document.createElement('button');save.type='button';save.textContent='Enregistrer le suivi';save.style.cssText='border:0;border-radius:8px;padding:11px 13px;background:#0F3D2E;color:white;font-weight:700';save.onclick=()=>window.bopeHrSaveCandidate(x.id);
+  actions.appendChild(save);
+  if(x.status!=='approved'&&x.status!=='rejected'&&x.status!=='withdrawn'){
+   const reject=document.createElement('button');reject.type='button';reject.textContent='Refuser';reject.style.cssText='border:1px solid #DC2626;border-radius:8px;padding:10px 12px;background:#fff;color:#B91C1C;font-weight:700';reject.onclick=()=>window.bopeHrDecideCandidate(x.id,'reject');actions.appendChild(reject);
+  }
+  if(x.status==='recommended'){
+   const approve=document.createElement('button');approve.type='button';approve.textContent='Approuver définitivement';approve.style.cssText='border:0;border-radius:8px;padding:11px 13px;background:#15803D;color:white;font-weight:700';approve.onclick=()=>window.bopeHrDecideCandidate(x.id,'approve');actions.appendChild(approve);
+  }
+  card.appendChild(actions);
+  if(x.status==='approved'){const note=document.createElement('p');note.textContent='Décision finale du Fondateur enregistrée. Le candidat n’est pas encore automatiquement inscrit comme employé.';note.style.cssText='font-size:12px;color:#166534;margin:10px 0 0';card.appendChild(note);}
+  parent.appendChild(card);
+ }
+ window.bopeHrSaveCandidate=async function(id){
+  const statusValue=document.getElementById('bopeHrStatus_'+id)?.value;
+  const interviewValue=document.getElementById('bopeHrInterview_'+id)?.value||null;
+  const hrNotes=document.getElementById('bopeHrNotes_'+id)?.value||'';
+  const recommendation=document.getElementById('bopeHrRecommendation_'+id)?.value||'';
+  try{
+   status('Enregistrement du suivi RH…');
+   await invoke('update_candidate',{candidate_id:id,status:statusValue,interview_at:interviewValue,hr_notes:hrNotes,recommendation});
+   status('Suivi RH enregistré.');await window.bopeHrTab('recruitment');
+  }catch(e){status(e.message);alert(e.message);}
+ };
+ window.bopeHrDecideCandidate=async function(id,decision){
+  const message=decision==='approve'
+   ?'Confirmer l’approbation définitive de ce candidat ? Cette décision sera enregistrée au nom du Fondateur. Elle ne crée pas automatiquement son dossier employé.'
+   :'Confirmer le refus définitif de cette candidature ?';
+  if(!confirm(message))return;
+  try{
+   status('Enregistrement de la décision…');
+   await invoke('decide_candidate',{candidate_id:id,decision});
+   status(decision==='approve'?'Candidat approuvé par le Fondateur.':'Candidature refusée.');
+   await window.bopeHrTab('recruitment');
+  }catch(e){status(e.message);alert(e.message);}
+ };
  window.bopeHrTab=async function(tab){
   const target=content();if(!target)return;
   target.replaceChildren();status('Chargement…');
@@ -8954,7 +9014,8 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
     title.textContent='Suivi des candidatures';target.appendChild(title);
     const data=await invoke('list_recruitment');const rows=data.candidates||[];
     if(!rows.length)addCard(target,'Aucune candidature RH',['Publie une offre BOPE IA, puis marque-la comme recrutement interne dans la modération des offres. Ses candidatures seront synchronisées ici automatiquement.']);
-    rows.forEach(x=>addCard(target,x.full_name,[x.position_title,x.city,x.status,x.phone,x.recommendation||'']));
+    rows.forEach(x=>renderRecruitmentCard(target,x));
+
    }
    status('Données chargées. '+(tab==='structure'?'43 unités organisationnelles prévues.':''));
   }catch(e){status(e.message);addCard(target,'Chargement impossible',[e.message]);}
