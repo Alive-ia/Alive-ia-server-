@@ -3459,7 +3459,8 @@ async function bjLoadAdminOffers(status='pending'){
    const deadline=offer.application_deadline?'<small>Date limite : '+bjAdminEscape(offer.application_deadline)+'</small>':'';
    const extra=offer.contract_type==='Stage'?(training?'<p><strong>Formation :</strong> '+training+'</p>':''):'';
    const actions=status==='pending'?'<div class="bj-admin-actions"><button class="approve" type="button" onclick="bjModerateOffer(\''+id+'\',\'publish\')">✓ Approuver</button><button class="reject" type="button" onclick="bjModerateOffer(\''+id+'\',\'reject\')">✕ Refuser</button></div>':'';
-   return '<article class="bj-admin-offer"><h3>'+title+'</h3><small>'+employer+' · '+city+' · '+contract+'</small><small>Reçue le '+date+'</small><p>'+description+'</p><p><strong>'+bjAdminMoney(offer)+'</strong></p>'+extra+(instructions?'<p><strong>Candidature :</strong> '+instructions+'</p>':'')+deadline+note+actions+'</article>';
+   const internalAction=status==='published'?'<div class="bj-admin-actions"><button type="button" style="background:'+(offer.is_bope_internal?'#EAF3EF':'#FFF4E5')+';color:'+(offer.is_bope_internal?'#0F3D2E':'#8A4B08')+';border:1px solid '+(offer.is_bope_internal?'#B7D8C8':'#F2D19B')+'" onclick="bjSetOfferInternal(\\''+id+'\\','+(!offer.is_bope_internal)+')">'+(offer.is_bope_internal?'✓ Offre de recrutement BOPE IA · Retirer':'＋ Marquer comme offre interne BOPE IA')+'</button></div>':'';
+   return '<article class="bj-admin-offer"><h3>'+title+'</h3><small>'+employer+' · '+city+' · '+contract+'</small><small>Reçue le '+date+'</small><p>'+description+'</p><p><strong>'+bjAdminMoney(offer)+'</strong></p>'+extra+(instructions?'<p><strong>Candidature :</strong> '+instructions+'</p>':'')+deadline+note+internalAction+actions+'</article>';
   }).join('');
  }catch(error){statusEl.textContent=error.message||'Impossible de charger les offres.';}
 }
@@ -3477,6 +3478,18 @@ async function bjModerateOffer(offerId,decision){
   await bjLoadAdminOffers(bjAdminCurrentStatus);
   await bjCheckJobsAdmin();
  }catch(error){if(status)status.textContent=error.message||'La décision n’a pas pu être enregistrée.';}
+}
+
+async function bjSetOfferInternal(offerId,isInternal){
+ const message=isInternal?'Marquer cette offre comme recrutement interne BOPE IA ? Seules ses candidatures seront transmises aux RH.':'Retirer cette offre du recrutement interne BOPE IA ? Les candidatures déjà synchronisées resteront dans le suivi RH.';
+ if(!confirm(message))return;
+ const status=document.getElementById('bjAdminStatus');
+ if(status)status.textContent='Mise à jour du marqueur...';
+ try{
+  await bjCallAdmin('set_internal_offer',{offer_id:offerId,is_bope_internal:isInternal});
+  if(status)status.textContent=isInternal?'✓ Offre identifiée comme recrutement interne BOPE IA.':'✓ Offre retirée du recrutement interne.';
+  await bjLoadAdminOffers(bjAdminCurrentStatus);
+ }catch(error){if(status)status.textContent=error.message||'Impossible de modifier le marqueur.';}
 }
 
 function openBopeSports(){
@@ -8929,7 +8942,7 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
    }else if(tab==='recruitment'){
     title.textContent='Suivi des candidatures';target.appendChild(title);
     const data=await invoke('list_recruitment');const rows=data.candidates||[];
-    if(!rows.length)addCard(target,'Aucune candidature RH',['Les candidatures BOPE JOBS ne sont pas encore synchronisées avec le suivi RH.']);
+    if(!rows.length)addCard(target,'Aucune candidature RH',['Publie une offre BOPE IA, puis marque-la comme recrutement interne dans la modération des offres. Ses candidatures seront synchronisées ici automatiquement.']);
     rows.forEach(x=>addCard(target,x.full_name,[x.position_title,x.city,x.status,x.phone,x.recommendation||'']));
    }
    status('Données chargées. '+(tab==='structure'?'43 unités organisationnelles prévues.':''));
