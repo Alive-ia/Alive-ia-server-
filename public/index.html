@@ -2320,7 +2320,7 @@ body{background:#0A1628}
         #bdRoomOverlay .room-actions button:disabled{opacity:.55}
         #bdRoomOverlay .room-muted{font-size:12px;color:#a9bdd3;line-height:1.5}
         #bdRoomOverlay .room-count{font-size:13px;color:#c9d9eb}
-        #bdRoomOverlay .vote-card{margin-top:10px;padding:12px;border:1px solid #52749b;border-radius:12px;background:#0b1c31}#bdRoomOverlay .vote-card strong{display:block;margin-bottom:8px}#bdRoomOverlay .vote-card select{background:#07111f;color:#fff;border:1px solid #52749b;border-radius:8px;padding:10px;min-width:105px}#bdRoomOverlay .vote-card button{margin-left:8px;background:#d5a93d;color:#17120a;border:0;border-radius:8px;padding:10px 12px;font-weight:800}#bdRoomOverlay .vote-card button:disabled{opacity:.5}
+        #bdRoomOverlay #bdRoomVoteToast{position:fixed;z-index:12;left:14px;right:14px;bottom:18px;padding:13px;border:1px solid #d5a93d;border-radius:12px;background:#152b45;color:#fff;font-weight:800;box-shadow:0 8px 28px #000b;text-align:center}        #bdRoomOverlay .vote-card{margin-top:10px;padding:12px;border:1px solid #52749b;border-radius:12px;background:#0b1c31}#bdRoomOverlay .vote-card strong{display:block;margin-bottom:8px}#bdRoomOverlay .vote-card select{background:#07111f;color:#fff;border:1px solid #52749b;border-radius:8px;padding:10px;min-width:105px}#bdRoomOverlay .vote-card button{margin-left:8px;background:#d5a93d;color:#17120a;border:0;border-radius:8px;padding:10px 12px;font-weight:800}#bdRoomOverlay .vote-card button:disabled{opacity:.5}
         @media(max-width:390px){#bdRoomOverlay .video-stage{grid-template-columns:1fr}#bdRoomOverlay .video-tile{min-height:125px}}
       </style>
       <header class="room-head"><button type="button" id="bdRoomBack">← Retour</button><strong>🇨🇩 BOPE DÉBAT</strong><span id="bdRoomHeaderRole" style="margin-left:auto;font-size:12px;color:#a9bdd3">${isSpeaker?'🎙️ Intervenant':'👁️ Auditeur'}</span></header>
@@ -2332,6 +2332,7 @@ body{background:#0A1628}
           <div class="video-tile" id="bdRoomWaiting"><div class="tile-placeholder">🎥</div><strong>En attente de connexion</strong><small class="room-muted">Les participants apparaîtront ici.</small></div>
         </section>
         <section class="room-card"><h3>👥 Participants</h3><p class="room-count" id="bdRoomParticipants">Connexion à la salle…</p></section>
+        <button type="button" id="bdRoomVoteToast" hidden>🏆 Il reste 10 minutes : évalue les intervenants</button>
         <section class="room-card" id="bdRoomVotePanel" hidden><h3>🏆 Évaluation BOPE CHAMPIONS</h3><p class="room-muted" id="bdRoomVoteIntro">Le débat approche de sa fin. Évalue les intervenants présents sur 10.</p><div id="bdRoomVoteList"></div></section>
 
         <section class="room-card" id="bdRoomModeratorPanel" hidden>
@@ -2397,6 +2398,8 @@ body{background:#0A1628}
       const votePanel=overlay.querySelector('#bdRoomVotePanel');
       const voteList=overlay.querySelector('#bdRoomVoteList');
       const voteIntro=overlay.querySelector('#bdRoomVoteIntro');
+      const voteToast=overlay.querySelector('#bdRoomVoteToast');
+      voteToast?.addEventListener('click',()=>{votePanel?.scrollIntoView({behavior:'smooth',block:'center'});voteToast.hidden=true;});
       let votePanelRendered=false;
       let voteCheckBusy=false;
       const refreshChampionsVote=async()=>{
@@ -2406,9 +2409,11 @@ body{background:#0A1628}
           const {data,error}=await client.functions.invoke('bope-debate',{body:{action:'champions_status',proposal_id:proposalId}});
           if(error)throw new Error(data?.error||error.message);
           if(data?.error)throw new Error(data.error);
-          if(data.ended){if(votePanel&&!votePanel.hidden){voteIntro.textContent='Le débat est terminé. Les votes sont clôturés.';voteList.querySelectorAll('button,select').forEach(el=>el.disabled=true);}return;}
+          if(data.ended){if(votePanel&&!votePanel.hidden){voteIntro.textContent='Le débat est terminé. Les votes sont clôturés.';voteList.querySelectorAll('button,select').forEach(el=>el.disabled=true);}if(voteToast)voteToast.hidden=true;return;}
+          if(Number(data.remaining_seconds)<=0&&votePanel&&!votePanel.hidden){voteIntro.textContent='Le temps du débat est écoulé. Les votes sont clôturés.';voteList.querySelectorAll('button,select').forEach(el=>el.disabled=true);if(voteToast)voteToast.hidden=true;return;}
           if(!data.vote_open)return;
           if(votePanel)votePanel.hidden=false;
+          if(voteToast)voteToast.hidden=false;
           if(votePanelRendered)return;
           votePanelRendered=true;
           voteIntro.textContent='Le débat approche de sa fin ! Donne une note de 0 à 10 à chaque intervenant. Chaque note ne peut être envoyée qu’une seule fois.';
