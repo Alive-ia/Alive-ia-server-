@@ -3438,6 +3438,7 @@ function bjAdminMoney(offer){
   if(offer.stage_fee_amount==null)return 'Frais de stage non renseignés';
   return 'Frais à payer par le candidat : '+bjAdminEscape(offer.stage_fee_amount)+' '+bjAdminEscape(offer.stage_fee_currency||'')+' '+bjAdminEscape(offer.stage_fee_period||'');
  }
+ if(offer.compensation_type==='À négocier'||offer.compensation_period==='Negocier')return 'Rémunération : À négocier';
  if(offer.compensation_min==null&&offer.compensation_max==null)return 'Rémunération non renseignée';
  const min=offer.compensation_min==null?'':offer.compensation_min;
  const max=offer.compensation_max==null?'':offer.compensation_max;
