@@ -2333,6 +2333,8 @@ body{background:#0A1628}
           <p class="room-muted">Ces commandes s'appliquent uniquement à ce débat. Le Fondateur conserve tous les pouvoirs.</p>
           <div class="room-actions"><button type="button" id="bdRoomRefreshParticipants">↻ Participants</button><button type="button" id="bdRoomEndDebate" style="background:#8b3030">Terminer le débat</button></div>
           <div id="bdRoomModeratorParticipants" class="room-muted" style="margin-top:10px"></div>
+          <h3 style="margin-top:16px">⛔ Participants exclus de ce débat</h3>
+          <div id="bdRoomModeratorBans" class="room-muted" style="margin-top:8px"></div>
           <h3 style="margin-top:16px">📋 Ordre de parole</h3>
           <p class="room-muted">Réorganise les intervenants déjà confirmés. Cela ne permet pas d'ajouter de nouveaux intervenants.</p>
           <div id="bdRoomSpeakingOrder" style="margin-top:8px"></div>
@@ -2439,13 +2441,39 @@ body{background:#0A1628}
               const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
               if(p.identity!==sessionData.session.user.id){
                 const mute=document.createElement('button');mute.type='button';mute.textContent='Couper micro';mute.addEventListener('click',async()=>{try{await modCall('moderator_mute',{participant_id:p.identity});if(modStatus)modStatus.textContent='Micro coupé.';}catch(e){if(modStatus)modStatus.textContent=e.message||'Action impossible.';}});
-                const remove=document.createElement('button');remove.type='button';remove.textContent='Exclure';remove.style.background='#8b3030';remove.addEventListener('click',async()=>{if(!confirm('Exclure ce participant de cette salle ?'))return;try{await modCall('moderator_remove',{participant_id:p.identity});if(modStatus)modStatus.textContent='Participant exclu.';await loadRoomParticipants();}catch(e){if(modStatus)modStatus.textContent=e.message||'Exclusion impossible.';}});
+                const remove=document.createElement('button');remove.type='button';remove.textContent='Exclure';remove.style.background='#8b3030';remove.addEventListener('click',async()=>{if(!confirm('Exclure ce participant de cette salle ?'))return;try{await modCall('moderator_remove',{participant_id:p.identity});if(modStatus)modStatus.textContent='Participant exclu.';await Promise.all([loadRoomParticipants(),loadBans()]);}catch(e){if(modStatus)modStatus.textContent=e.message||'Exclusion impossible.';}});
                 actions.append(mute,remove);
               }else{const you=document.createElement('small');you.textContent='Toi';actions.appendChild(you);}
               row.append(name,actions);participantBox.appendChild(row);
             });
             if(modStatus)modStatus.textContent=people.length+' participant(s) dans la salle.';
           }catch(e){if(modStatus)modStatus.textContent=e.message||'Chargement impossible.';}
+        };
+
+        const banBox=overlay.querySelector('#bdRoomModeratorBans');
+        const loadBans=async()=>{
+          try{
+            const data=await modCall('moderator_bans_list');banBox.innerHTML='';
+            const bans=data.bans||[];
+            if(!bans.length){banBox.textContent='Aucun participant exclu.';return;}
+            bans.forEach(b=>{
+              const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #365575';
+              const label=document.createElement('span');label.textContent=b.profile?.display_name||b.profile?.username||'Membre BOPE';
+              row.appendChild(label);
+              if(tokenData.role==='admin'){
+                const restore=document.createElement('button');restore.type='button';restore.textContent='Rétablir';restore.addEventListener('click',async()=>{
+                  if(!confirm('Rétablir l’accès de cette personne à ce débat ?'))return;
+                  try{
+                    const {data:result,error}=await client.functions.invoke('bope-debate',{body:{action:'admin_debate_unban',proposal_id:proposalId,user_id:b.user_id}});
+                    if(error)throw new Error(result?.error||error.message);if(result?.error)throw new Error(result.error);
+                    if(modStatus)modStatus.textContent='Accès rétabli pour ce débat.';await loadBans();
+                  }catch(e){if(modStatus)modStatus.textContent=e.message||'Rétablissement impossible.';}
+                });
+                row.appendChild(restore);
+              }
+              banBox.appendChild(row);
+            });
+          }catch(e){banBox.textContent=e.message||'Liste des exclusions indisponible.';}
         };
         let speakingRows=[];
         const renderSpeakingOrder=()=>{
@@ -2473,7 +2501,7 @@ body{background:#0A1628}
           try{await modCall('moderator_end');setState('Ce débat est terminé. La salle est fermée.',true);if(modStatus)modStatus.textContent='Débat terminé.';setTimeout(()=>window.closeBopeDebateRoom(),1200);}
           catch(e){if(modStatus)modStatus.textContent=e.message||'Impossible de terminer le débat.';}
         });
-        await Promise.all([loadRoomParticipants(),loadSpeakingOrder()]);
+        await Promise.all([loadRoomParticipants(),loadSpeakingOrder(),loadBans()]);
       }
 
       stage.querySelector('#bdRoomWaiting')?.remove();
