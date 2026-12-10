@@ -1223,7 +1223,7 @@ body{background:#0A1628}
     <h2>Important</h2>
     <button type="button" onclick="bjOpenEmployerSpace()"><span class="bj-row-icon bj-company">🏢</span><span><strong>Espace employeur</strong><small>Gérer tes offres et les candidatures</small></span><b>›</b></button>
     <button type="button" id="bjNotificationsButton" onclick="if(typeof window.bjOpenNotifications==='function'){window.bjOpenNotifications();}else{alert('Les notifications ne sont pas encore disponibles. Recharge la page.');}"><span class="bj-row-icon bj-notif" style="position:relative">♟</span><span><strong>Notifications</strong><small>Retrouve les nouveautés de BOPE JOBS</small></span><b>›</b></button>
-    <button type="button" onclick="window.bjOpenHelpContact()"><span class="bj-row-icon bj-help">?</span><span><strong>Aide et contact</strong><small>Besoin d’assistance ?</small></span><b>›</b></button>
+    <button type="button" onclick="window.bjOpenHelpContact()"><span class="bj-row-icon bj-help">?</span><span><strong>Aide et contact</strong><small>Besoin d’assistance ?</small></span><b>›</b></button>\n    <button type="button" id="bopeHrOpenButton" hidden onclick="window.openBopeHR()"><span class="bj-row-icon" style="background:#EAF3EF;color:#0F3D2E">👥</span><span><strong>Carrières chez BOPE IA</strong><small>Organisation nationale et gestion du personnel</small></span><b>›</b></button>
    </section>
    <p class="bj-fairness">🤝 Toute offre publiée sur BOPE JOBS doit préciser une rémunération ou une indemnité. Aucune mission bénévole non rémunérée.</p>
    <div id="bjAdminEntry" class="bj-admin-entry" hidden>
@@ -8868,6 +8868,82 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 })();
 </script>
 
+
+<section id="bopeHrPanel" aria-label="Ressources humaines BOPE IA" style="display:none;position:fixed;inset:0;z-index:12000;overflow:auto;background:#F3F6F8;color:#17324D;font-family:Arial,sans-serif;padding:14px;box-sizing:border-box">
+ <div style="max-width:760px;margin:0 auto">
+  <header style="display:flex;align-items:center;gap:12px;background:#0F3D2E;color:#fff;padding:14px;border-radius:15px">
+   <button type="button" onclick="window.closeBopeHR()" style="border:0;background:#ffffff22;color:#fff;border-radius:9px;padding:9px 12px">←</button>
+   <div><strong style="font-size:19px">BOPE IA • RESSOURCES HUMAINES</strong><div style="font-size:12px;margin-top:4px">Administration nationale du personnel</div></div>
+  </header>
+  <div id="bopeHrStatus" role="status" aria-live="polite" style="padding:12px 2px;font-size:14px">Vérification des accès…</div>
+  <nav style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px">
+   <button type="button" onclick="window.bopeHrTab('structure')" style="padding:12px 5px;border:0;border-radius:10px;background:#0F3D2E;color:white;font-weight:700">Organisation</button>
+   <button type="button" onclick="window.bopeHrTab('employees')" style="padding:12px 5px;border:0;border-radius:10px;background:#0F3D2E;color:white;font-weight:700">Personnel</button>
+   <button type="button" onclick="window.bopeHrTab('recruitment')" style="padding:12px 5px;border:0;border-radius:10px;background:#0F3D2E;color:white;font-weight:700">Candidatures</button>
+  </nav>
+  <section id="bopeHrContent" style="background:white;border:1px solid #DCE5E8;border-radius:14px;padding:14px;min-height:180px">
+   <h2 style="font-size:18px;margin:0 0 8px">Organisation nationale</h2>
+   <p>Chargement des données sécurisées…</p>
+  </section>
+  <p style="font-size:12px;color:#667085;line-height:1.5;margin:12px 2px">Espace réservé au Fondateur. Les recrutements définitifs restent soumis à son approbation. Cette première version permet la consultation ; aucune donnée personnelle ni décision de recrutement n'est modifiée ici.</p>
+ </div>
+</section>
+<script>
+(function(){
+ const panel=()=>document.getElementById('bopeHrPanel');
+ const status=(s)=>{const e=document.getElementById('bopeHrStatus');if(e)e.textContent=s||'';};
+ const content=()=>document.getElementById('bopeHrContent');
+ async function invoke(action){
+  if(typeof bdGetSupabaseClient!=='function')throw new Error('Connexion BOPE indisponible.');
+  const client=await bdGetSupabaseClient();
+  const {data,error}=await client.functions.invoke('bope-hr-admin',{body:{action}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||'Chargement impossible.');
+  return data;
+ }
+ async function founderCheck(){
+  try{await invoke('check_access');const b=document.getElementById('bopeHrOpenButton');if(b)b.hidden=false;}
+  catch(_){const b=document.getElementById('bopeHrOpenButton');if(b)b.hidden=true;}
+ }
+ function addCard(parent,title,lines){
+  const card=document.createElement('article');
+  card.style.cssText='padding:12px;margin:10px 0;border:1px solid #E2E8F0;border-radius:11px;background:#fff';
+  const h=document.createElement('strong');h.textContent=title;h.style.cssText='display:block;color:#0F3D2E;font-size:15px;margin-bottom:6px';card.appendChild(h);
+  lines.forEach(line=>{if(line){const p=document.createElement('div');p.textContent=line;p.style.cssText='font-size:13px;color:#475569;margin:3px 0;overflow-wrap:anywhere';card.appendChild(p);}});
+  parent.appendChild(card);
+ }
+ window.bopeHrTab=async function(tab){
+  const target=content();if(!target)return;
+  target.replaceChildren();status('Chargement…');
+  const title=document.createElement('h2');title.style.cssText='font-size:18px;margin:0 0 10px';
+  try{
+   if(tab==='structure'){
+    title.textContent='Organisation nationale';target.appendChild(title);
+    const data=await invoke('list_structure');const rows=data.structures||[];
+    const groups=[['national_direction','Directions nationales'],['bope_service','Services BOPE'],['provincial_coordination','Coordinations provinciales']];
+    groups.forEach(([key,label])=>{const h=document.createElement('h3');h.textContent=label+' ('+rows.filter(x=>x.unit_type===key).length+')';h.style.cssText='font-size:15px;margin:16px 0 6px';target.appendChild(h);rows.filter(x=>x.unit_type===key).forEach(x=>addCard(target,x.name,[x.code,x.province_name||'',x.description||'']));});
+   }else if(tab==='employees'){
+    title.textContent='Registre du personnel';target.appendChild(title);
+    const data=await invoke('list_employees');const rows=data.employees||[];
+    if(!rows.length)addCard(target,'Aucun employé enregistré',['Le registre est prêt. Aucun recrutement définitif n’a encore été enregistré.']);
+    rows.forEach(x=>addCard(target,x.full_name,[x.employee_number,x.job_title,x.status,x.province_name||'',x.phone]));
+   }else if(tab==='recruitment'){
+    title.textContent='Suivi des candidatures';target.appendChild(title);
+    const data=await invoke('list_recruitment');const rows=data.candidates||[];
+    if(!rows.length)addCard(target,'Aucune candidature RH',['Les candidatures BOPE JOBS ne sont pas encore synchronisées avec le suivi RH.']);
+    rows.forEach(x=>addCard(target,x.full_name,[x.position_title,x.city,x.status,x.phone,x.recommendation||'']));
+   }
+   status('Données chargées. '+(tab==='structure'?'43 unités organisationnelles prévues.':''));
+  }catch(e){status(e.message);addCard(target,'Chargement impossible',[e.message]);}
+ };
+ window.openBopeHR=async function(){
+  const box=panel();if(!box)return;box.style.display='block';status('Vérification des droits fondateur…');
+  try{await invoke('check_access');await window.bopeHrTab('structure');}
+  catch(e){box.style.display='none';alert(e.message);}
+ };
+ window.closeBopeHR=function(){const box=panel();if(box)box.style.display='none';};
+ document.addEventListener('DOMContentLoaded',founderCheck);
+})();
+</script>
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
 #bopeSportsPage .bs-wrap{background:radial-gradient(ellipse at 50% -12%,#145b32 0%,#0a2e1a 48%,#061d11 100%);padding-top:12px}
