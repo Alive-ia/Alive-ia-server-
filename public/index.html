@@ -1228,7 +1228,7 @@ body{background:#0A1628}
    <p class="bj-fairness">🤝 Toute offre publiée sur BOPE JOBS doit préciser une rémunération ou une indemnité. Aucune mission bénévole non rémunérée.</p>
    <div id="bjAdminEntry" class="bj-admin-entry" hidden>
     <div><span>🔐 ESPACE SÉCURISÉ</span><strong>Administration BOPE JOBS</strong><small id="bjAdminEntryCount">Gérer les offres soumises.</small></div>
-    <button type="button" onclick="bjOpenAdminPanel()">Ouvrir</button>
+    <button type="button" onclick="window.bjOpenAdminPanel()">Ouvrir</button>
    </div>
    <section id="bjAdminPanel" class="bj-admin-panel" hidden aria-label="Administration BOPE JOBS">
     <div class="bj-admin-head"><div><span>MODÉRATION</span><h2>Administration BOPE JOBS</h2></div><button type="button" onclick="bjCloseAdminPanel()" aria-label="Fermer">✕</button></div>
@@ -3363,11 +3363,21 @@ async function bjCheckJobsAdmin(){
 }
 async function bjOpenAdminPanel(){
  const panel=document.getElementById('bjAdminPanel');
- if(!panel)return;
+ const status=document.getElementById('bjAdminStatus');
+ if(!panel){alert("L’espace Administration BOPE JOBS est introuvable. Recharge la page.");return;}
  panel.hidden=false;
- bjShowAdminSection('offers');
- await bjLoadAdminOffers('pending');
+ panel.style.display='block';
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  bjShowAdminSection('offers');
+  if(status)status.textContent='Ouverture de l’administration…';
+  await bjLoadAdminOffers('pending');
+ }catch(error){
+  if(status)status.textContent='Administration ouverte, mais chargement impossible : '+(error?.message||error);
+  else alert(error?.message||'Impossible de charger l’administration.');
+ }
 }
+window.bjOpenAdminPanel=bjOpenAdminPanel;
 function bjShowAdminSection(section='offers'){
  const offers=document.getElementById('bjAdminOffersSection');
  const applications=document.getElementById('bjAdminApplicationsSection');
