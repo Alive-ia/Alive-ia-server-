@@ -8954,14 +8954,15 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
   const select=document.createElement('select');select.id='bopeHrStatus_'+x.id;
   [['received','Candidature reçue'],['under_review','En examen'],['shortlisted','Présélectionné'],['interview','Entretien programmé'],['recommended','Recommandé au Fondateur']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;select.appendChild(o);});
   select.value=['received','under_review','shortlisted','interview','recommended'].includes(x.status)?x.status:'received';
-  if(x.status==='approved'||x.status==='rejected'||x.status==='withdrawn')select.disabled=true;
+  const terminal=['approved','rejected','withdrawn'].includes(x.status);
+  if(terminal)select.disabled=true;
   field('Étape du recrutement',select);
-  const interview=document.createElement('input');interview.type='datetime-local';interview.id='bopeHrInterview_'+x.id;interview.value=localDateTime(x.interview_at);field('Date et heure de l’entretien (obligatoire si entretien programmé)',interview);
-  const notes=document.createElement('textarea');notes.id='bopeHrNotes_'+x.id;notes.rows=3;notes.maxLength=4000;notes.value=x.hr_notes||'';notes.placeholder='Notes confidentielles de suivi RH…';field('Notes internes RH (confidentielles)',notes);
-  const rec=document.createElement('textarea');rec.id='bopeHrRecommendation_'+x.id;rec.rows=2;rec.maxLength=4000;rec.value=x.recommendation||'';rec.placeholder='Avis et recommandation au Fondateur…';field('Avis / recommandation',rec);
+  const interview=document.createElement('input');interview.type='datetime-local';interview.id='bopeHrInterview_'+x.id;interview.value=localDateTime(x.interview_at);interview.disabled=terminal;field('Date et heure de l’entretien (obligatoire si entretien programmé)',interview);
+  const notes=document.createElement('textarea');notes.id='bopeHrNotes_'+x.id;notes.rows=3;notes.maxLength=4000;notes.value=x.hr_notes||'';notes.placeholder='Notes confidentielles de suivi RH…';notes.disabled=terminal;field('Notes internes RH (confidentielles)',notes);
+  const rec=document.createElement('textarea');rec.id='bopeHrRecommendation_'+x.id;rec.rows=2;rec.maxLength=4000;rec.value=x.recommendation||'';rec.placeholder='Avis et recommandation au Fondateur…';rec.disabled=terminal;field('Avis / recommandation',rec);
   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';
   const save=document.createElement('button');save.type='button';save.textContent='Enregistrer le suivi';save.style.cssText='border:0;border-radius:8px;padding:11px 13px;background:#0F3D2E;color:white;font-weight:700';save.onclick=()=>window.bopeHrSaveCandidate(x.id);
-  actions.appendChild(save);
+  if(!terminal)actions.appendChild(save);
   if(x.status!=='approved'&&x.status!=='rejected'&&x.status!=='withdrawn'){
    const reject=document.createElement('button');reject.type='button';reject.textContent='Refuser';reject.style.cssText='border:1px solid #DC2626;border-radius:8px;padding:10px 12px;background:#fff;color:#B91C1C;font-weight:700';reject.onclick=()=>window.bopeHrDecideCandidate(x.id,'reject');actions.appendChild(reject);
   }
