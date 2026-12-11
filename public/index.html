@@ -4761,8 +4761,8 @@ function applyDRoute(route){
    <form id="bcSignupForm">
     <label class="bc-field"><span>Nom complet</span><input id="bcFullName" autocomplete="name" maxlength="70" required placeholder="Ton nom complet"></label>
     <label class="bc-field"><span>Numéro de téléphone</span><input id="bcSignupPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="+243XXXXXXXXX"></label>
-    <label class="bc-field"><span>Nom d'utilisateur</span><input id="bcSignupUsername" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required placeholder="Exemple : alive_bope"></label>
-    <small class="bc-small" style="display:block;margin:-4px 0 12px">3 à 24 caractères : lettres sans accent, chiffres ou tiret bas. Ce nom sera unique sur BOPE SOCIAL.</small>
+    <label class="bc-field"><span>Nom d'utilisateur</span><input id="bcSignupUsername" autocomplete="username" minlength="2" maxlength="50" required placeholder="Ex. : Boshi ou Boshi Jullien"></label>
+    <small class="bc-small" style="display:block;margin:-4px 0 12px">Indique uniquement ton nom, ou ton nom et ton postnom séparés par un espace. Majuscules et minuscules sont acceptées. Ce nom sera unique sur BOPE SOCIAL.</small>
     <label class="bc-field"><span>Mot de passe</span><input id="bcSignupPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="8 caractères minimum"></label>
     <label class="bc-field"><span>Confirmer le mot de passe</span><input id="bcSignupConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="Répète ton mot de passe"></label>
     <small class="bc-small" style="display:block;margin:-4px 0 12px">Un numéro peut être utilisé pour trois comptes maximum. Pour le moment, BOPE ne vérifie pas encore ce numéro par SMS : utilise uniquement un numéro que tu contrôles. La vérification sera ajoutée plus tard.</small>
@@ -4777,7 +4777,7 @@ function applyDRoute(route){
    </form>
    <form id="bcPhoneLoginForm" style="display:none">
     <label class="bc-field"><span>Numéro de téléphone</span><input id="bcLoginPhone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+243XXXXXXXXX"></label>
-    <label class="bc-field"><span>Nom d'utilisateur</span><input id="bcLoginUsername" autocomplete="username" required placeholder="Ton nom d'utilisateur"></label>
+    <label class="bc-field"><span>Nom d'utilisateur</span><input id="bcLoginUsername" autocomplete="username" maxlength="50" required placeholder="Ton nom ou nom + postnom"></label>
     <label class="bc-field"><span>Mot de passe</span><input id="bcPhoneLoginPassword" type="password" autocomplete="current-password" required placeholder="Ton mot de passe"></label>
     <button class="bc-primary" type="submit" id="bcPhoneLoginButton">Me connecter</button>
     <button class="bc-secondary" type="button" onclick="bcShowPhoneLogin(false)">Connexion avec e-mail</button>
@@ -5477,7 +5477,7 @@ function applyDRoute(route){
    <div class="bc-edit-card">
     <h3>✏️ Modifier mon profil</h3>
     <label class="bc-field"><span>Nom affiché</span><input id="bcEditName" maxlength="70" placeholder="Ton nom complet"></label>
-    <label class="bc-field"><span>Nom d'utilisateur</span><input id="bcEditUsername" maxlength="24" placeholder="ex. alive_bope"></label>
+    <label class="bc-field"><span>Nom d'utilisateur</span><input id="bcEditUsername" maxlength="50" placeholder="ex. alive_bope"></label>
     <label class="bc-field"><span>À propos de moi</span><textarea id="bcEditBio" maxlength="250" placeholder="Présente-toi en quelques mots..."></textarea></label>
     <div class="bc-upload-row">
      <label class="bc-upload-label">📷 Photo de profil<input id="bcAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
@@ -7852,7 +7852,7 @@ window.bcNavigate=function(tab){
     const {data,error}=await bcClient.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
     if(error)throw error;
     if(data.user){
-     const {error:profileError}=await bcClient.from('profiles').update({username:username.toLowerCase(),display_name:fullName,account_type:'personal'}).eq('id',data.user.id);
+     const {error:profileError}=await bcClient.from('profiles').update({username:username.normalize('NFC').trim().replace(/\\s+/g,' ').toLowerCase(),display_name:fullName,account_type:'personal'}).eq('id',data.user.id);
      if(profileError)throw profileError;
      await bcRememberSession(data.session);await bcShowAccount(data.user);
      bcMessage('Ton compte BOPE a été créé avec succès !');if(window.bjpPendingAuthResume)await window.bjpResumeAfterAuth();
@@ -7967,10 +7967,10 @@ window.bcNavigate=function(tab){
  window.bcSaveProfile=async function(){
   if(!bcCurrentUser||!bcClient)return;
   const display_name=byId('bcEditName').value.trim();
-  const username=byId('bcEditUsername').value.trim().toLowerCase();
+  const username=byId('bcEditUsername').value.normalize('NFC').trim().replace(/\\s+/g,' ').toLowerCase();
   const bio=byId('bcEditBio').value.trim();
   if(!display_name){byId('bcAccountMessage').textContent='Entre ton nom affiché.';return;}
-  if(!/^[a-z0-9_]{3,24}$/.test(username)){byId('bcAccountMessage').textContent='Le nom d’utilisateur doit contenir 3 à 24 caractères : lettres, chiffres ou _.';return;}
+  if(!((/^\\p{L}+(?: \\p{L}+)?$/u.test(username)&&username.length>=2&&username.length<=50)||/^[a-z0-9_]{3,24}$/.test(username))){byId('bcAccountMessage').textContent='Indique uniquement ton nom, ou ton nom et ton postnom séparés par un espace.';return;}
   const avatarFile=byId('bcAvatarFile').files[0],coverFile=byId('bcCoverFile').files[0];
   for(const file of [avatarFile,coverFile]){if(file&&(file.size>5*1024*1024||!/^image\/(jpeg|png|webp)$/.test(file.type))){byId('bcAccountMessage').textContent='Chaque image doit être JPG, PNG ou WebP et faire 5 Mo maximum.';return;}}
   bcBusy('bcSaveProfileButton',true,'Enregistrement...');
