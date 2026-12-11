@@ -7852,7 +7852,7 @@ window.bcNavigate=function(tab){
     const {data,error}=await bcClient.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
     if(error)throw error;
     if(data.user){
-     const {error:profileError}=await bcClient.from('profiles').update({username:username.normalize('NFC').trim().replace(/\\s+/g,' ').toLowerCase(),display_name:fullName,account_type:'personal'}).eq('id',data.user.id);
+     const {error:profileError}=await bcClient.from('profiles').update({username:username.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase(),display_name:fullName,account_type:'personal'}).eq('id',data.user.id);
      if(profileError)throw profileError;
      await bcRememberSession(data.session);await bcShowAccount(data.user);
      bcMessage('Ton compte BOPE a été créé avec succès !');if(window.bjpPendingAuthResume)await window.bjpResumeAfterAuth();
@@ -7967,10 +7967,10 @@ window.bcNavigate=function(tab){
  window.bcSaveProfile=async function(){
   if(!bcCurrentUser||!bcClient)return;
   const display_name=byId('bcEditName').value.trim();
-  const username=byId('bcEditUsername').value.normalize('NFC').trim().replace(/\\s+/g,' ').toLowerCase();
+  const username=byId('bcEditUsername').value.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
   const bio=byId('bcEditBio').value.trim();
   if(!display_name){byId('bcAccountMessage').textContent='Entre ton nom affiché.';return;}
-  if(!((/^\\p{L}+(?: \\p{L}+)?$/u.test(username)&&username.length>=2&&username.length<=50)||/^[a-z0-9_]{3,24}$/.test(username))){byId('bcAccountMessage').textContent='Indique uniquement ton nom, ou ton nom et ton postnom séparés par un espace.';return;}
+  if(!((/^\p{L}+(?: \p{L}+)?$/u.test(username)&&username.length>=2&&username.length<=50)||/^[a-z0-9_]{3,24}$/.test(username))){byId('bcAccountMessage').textContent='Indique uniquement ton nom, ou ton nom et ton postnom séparés par un espace.';return;}
   const avatarFile=byId('bcAvatarFile').files[0],coverFile=byId('bcCoverFile').files[0];
   for(const file of [avatarFile,coverFile]){if(file&&(file.size>5*1024*1024||!/^image\/(jpeg|png|webp)$/.test(file.type))){byId('bcAccountMessage').textContent='Chaque image doit être JPG, PNG ou WebP et faire 5 Mo maximum.';return;}}
   bcBusy('bcSaveProfileButton',true,'Enregistrement...');
