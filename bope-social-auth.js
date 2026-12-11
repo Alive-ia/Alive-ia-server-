@@ -25,10 +25,12 @@ function normalizePhone(value) {
   return phone;
 }
 
-function normalizeUsername(value) {
-  const username = String(value || '').trim().toLowerCase();
-  if (!/^[a-z0-9_]{3,24}$/.test(username)) {
-    throw new Error("Nom d'utilisateur invalide : 3 à 24 caractères, lettres sans accent, chiffres ou tiret bas.");
+function normalizeUsername(value, allowLegacy = false) {
+  const username = String(value || '').normalize('NFC').trim().replace(/\\s+/g, ' ').toLowerCase();
+  const isRealName = /^\\p{L}+(?: \\p{L}+)?$/u.test(username) && username.length >= 2 && username.length <= 50;
+  const isLegacyUsername = allowLegacy && /^[a-z0-9_]{3,24}$/.test(username);
+  if (!isRealName && !isLegacyUsername) {
+    throw new Error("Nom d'utilisateur invalide : indique uniquement ton nom, ou ton nom et ton postnom séparés par un espace (2 à 50 lettres).");
   }
   return username;
 }
@@ -161,7 +163,7 @@ function registerBopeSocialAuthRoutes(app) {
     try {
       const cfg = config();
       const phone = normalizePhone(req.body?.phone);
-      const username = normalizeUsername(req.body?.username);
+      const username = normalizeUsername(req.body?.username, true);
       const password = String(req.body?.password || '');
       if (password.length < 1 || password.length > 128) {
         return res.status(400).json({ ok: false, message: 'Identifiants incorrects.' });
