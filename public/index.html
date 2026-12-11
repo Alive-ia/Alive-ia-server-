@@ -7802,7 +7802,7 @@ window.bcNavigate=function(tab){
  window.closeBopeCreators=function(){const page=byId('bopeCreatorsPage');if(page.classList.contains('bjp-auth-modal'))window.bjpPendingAuthResume=false;page.classList.remove('active','bjp-auth-modal');document.body.style.overflow='';};
  function bcShowResetForm(){
   byId('bcAuthCard').style.display='block';byId('bcAccountCard').classList.remove('show');
-  byId('bcSignupForm').style.display='none';byId('bcLoginForm').style.display='none';byId('bcResetPasswordForm').style.display='block';
+  byId('bcSignupForm').style.display='none';byId('bcLoginForm').style.display='none';byId('bcPhoneLoginForm').style.display='none';byId('bcResetPasswordForm').style.display='block';
   byId('bcSignupTab').style.display='none';byId('bcLoginTab').style.display='none';
   bcMessage('Lien de récupération reconnu. Choisis ton nouveau mot de passe.');
  }
