@@ -4815,6 +4815,12 @@ function applyDRoute(route){
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><button type="button" onclick="bcCloseGlobalSearch()" aria-label="Retour" style="border:0;border-radius:50%;width:38px;height:38px;background:#e4e6eb;font-size:20px">‹</button><form id="bcGlobalSearchForm" style="display:flex;gap:8px;flex:1;min-width:0"><input id="bcGlobalSearchInput" type="search" maxlength="80" placeholder="Rechercher sur BOPE..." autocomplete="off" style="flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:22px;padding:11px 14px;font-size:14px"><button type="submit" style="border:0;border-radius:20px;padding:0 14px;background:#1877f2;color:#fff;font-weight:700">⌕</button></form></div>
 <div id="bcGlobalSearchTabs" style="display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px"><button type="button" data-search-kind="all" onclick="bcSetGlobalSearchKind('all')" style="border:0;border-radius:18px;padding:8px 12px;background:#1877f2;color:#fff;white-space:nowrap">Tout</button><button type="button" data-search-kind="people" onclick="bcSetGlobalSearchKind('people')" style="border:0;border-radius:18px;padding:8px 12px;background:#eef2f6;color:#344054;white-space:nowrap">👥 Personnes</button><button type="button" data-search-kind="posts" onclick="bcSetGlobalSearchKind('posts')" style="border:0;border-radius:18px;padding:8px 12px;background:#eef2f6;color:#344054;white-space:nowrap">📝 Publications</button><button type="button" data-search-kind="videos" onclick="bcSetGlobalSearchKind('videos')" style="border:0;border-radius:18px;padding:8px 12px;background:#eef2f6;color:#344054;white-space:nowrap">🎬 Vidéos</button><button type="button" data-search-kind="stories" onclick="bcSetGlobalSearchKind('stories')" style="border:0;border-radius:18px;padding:8px 12px;background:#eef2f6;color:#344054;white-space:nowrap">📖 Stories</button><button type="button" data-search-kind="groups" onclick="bcSetGlobalSearchKind('groups')" style="border:0;border-radius:18px;padding:8px 12px;background:#eef2f6;color:#344054;white-space:nowrap">👥 Groupes</button></div>
 <div id="bcGlobalSearchResults" aria-live="polite" style="min-height:100px"><p style="color:#667085;font-size:13px">Entre un mot ou un nom pour rechercher dans BOPE.</p></div></section>
+<section id="bcFriendOnboardingPanel" style="display:none;margin:12px 0 18px;padding:18px 14px;border:1px solid #dbe6f5;border-radius:16px;background:#f7faff;text-align:left">
+ <div style="text-align:center;margin-bottom:16px"><div style="font-size:34px">🤝</div><h2 style="margin:6px 0;color:#1e3260;font-size:21px">Bienvenue sur BOPE SOCIAL !</h2><p style="margin:0;color:#667085;font-size:13px;line-height:1.5">Découvre les personnes déjà présentes sur BOPE et ajoute celles que tu connais. Tu peux en choisir autant que tu veux, ou passer cette étape.</p></div>
+ <div id="bcOnboardingSuggestions" aria-live="polite"><p style="color:#667085;font-size:13px;text-align:center">Chargement des utilisateurs BOPE…</p></div>
+ <div style="display:flex;gap:8px;margin-top:16px"><button type="button" onclick="bcFinishFriendOnboarding()" style="flex:1;border:0;border-radius:22px;padding:12px;background:#1877f2;color:#fff;font-weight:800">Continuer vers le fil</button></div>
+ <p id="bcFriendOnboardingMessage" role="status" aria-live="polite" style="margin:10px 2px 0;color:#667085;font-size:12px;text-align:center">Tu peux aussi continuer sans ajouter personne.</p>
+</section>
 <section class="bc-feed show" id="bcFeedSection" aria-label="Fil d’actualité BOPE">
     <div class="bc-compose-card">
      <div class="bc-compose-top">
@@ -5377,6 +5383,11 @@ function applyDRoute(route){
     <div id="bcFriendsList" aria-live="polite" style="margin-bottom:20px">
      <div style="padding:14px;border-radius:12px;background:#f2f4f7;color:#667085;font-size:13px;text-align:center">Chargement de ta liste d’amis…</div>
     </div>
+    <div style="margin:4px 0 18px;padding:13px;border:1px solid #dbe6f5;border-radius:14px;background:#f7faff">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><h3 style="margin:0;color:#1e3260;font-size:16px">✨ Suggestions d’amis</h3><button type="button" onclick="bcLoadFriendSuggestions('permanent',true)" style="border:0;border-radius:16px;padding:7px 10px;background:#e7f0ff;color:#1877f2;font-size:11px;font-weight:700">Actualiser</button></div>
+ <p style="margin:0 0 8px;color:#667085;font-size:12px">Découvre d’autres membres de la communauté BOPE.</p>
+ <div id="bcPermanentSuggestions" aria-live="polite"><p style="color:#667085;font-size:13px">Chargement des suggestions…</p></div>
+</div>
     <h3 style="margin:0 0 6px;color:#1e3260">🔎 Trouver des amis</h3>
     <p style="margin:0 0 12px;color:#667085;font-size:13px">Recherche une personne par son nom ou son nom d’utilisateur BOPE.</p>
     <form id="bcPeopleSearchForm" style="display:flex;gap:8px;margin-bottom:14px">
@@ -5751,6 +5762,7 @@ function applyDRoute(route){
     byId('bcCoverPreview').style.backgroundImage=data.cover_url?'url("'+data.cover_url.replace(/"/g,'%22')+'")':'';
    }
   }
+  if((user.user_metadata||{}).bope_friend_onboarding==='pending')window.bcShowFriendOnboarding();
  }
  window.bcOpenComposer=function(type){
   if(type==='story'){window.bcOpenStoryComposer();return;}
@@ -6836,6 +6848,74 @@ async function bcCallAlertAdmin(payload){
   }catch(err){message.style.color='#b42318';message.textContent='Impossible de créer le groupe : '+(err.message||'Réessaie.');}
   finally{button.disabled=false;button.textContent='Créer le groupe';}
  };
+let bcFriendSuggestionOffsets={onboarding:0,permanent:0};
+const bcFriendSuggestionIgnored=new Set();
+const bcFriendSuggestionExhausted={onboarding:false,permanent:false};
+window.bcShowFriendOnboarding=function(){
+ const panel=byId('bcFriendOnboardingPanel');if(!panel)return;
+ window.bcNavigate('home');byId('bcFeedSection').classList.remove('show');
+ panel.style.display='block';
+ window.bcLoadFriendSuggestions('onboarding',true);
+};
+window.bcFinishFriendOnboarding=async function(){
+ const message=byId('bcFriendOnboardingMessage');message.textContent='Enregistrement…';
+ const {error}=await bcClient.auth.updateUser({data:{bope_friend_onboarding:'done'}});
+ if(error){message.textContent='Impossible d’enregistrer cette étape. Réessaie.';return;}
+ const panel=byId('bcFriendOnboardingPanel');if(panel)panel.style.display='none';
+ window.bcNavigate('home');
+};
+window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
+ const box=byId(mode==='onboarding'?'bcOnboardingSuggestions':'bcPermanentSuggestions');
+ if(!box||!bcClient||!bcCurrentUser)return;
+ if(reset){bcFriendSuggestionOffsets[mode]=0;bcFriendSuggestionExhausted[mode]=false;box.replaceChildren();}
+ if(bcFriendSuggestionOffsets[mode]===0)box.textContent='Chargement…';
+ const start=bcFriendSuggestionOffsets[mode],size=30;
+ const {data:people,error}=await bcClient.from('profiles').select('id,display_name,username,avatar_url,bio').neq('id',bcCurrentUser.id).order('id',{ascending:true}).range(start,start+size-1);
+ if(error){box.textContent='Impossible de charger les suggestions : '+error.message;return;}
+ const rows=people||[];bcFriendSuggestionOffsets[mode]=start+rows.length;
+ if(rows.length<size)bcFriendSuggestionExhausted[mode]=true;
+ const [{data:requests,error:requestError},{data:friendships,error:friendError}]=await Promise.all([
+  bcClient.from('bope_friend_requests').select('sender_id,recipient_id,status').or('sender_id.eq.'+bcCurrentUser.id+',recipient_id.eq.'+bcCurrentUser.id).in('status',['pending','accepted']),
+  bcClient.from('bope_friendships').select('user_one,user_two').or('user_one.eq.'+bcCurrentUser.id+',user_two.eq.'+bcCurrentUser.id)
+ ]);
+ if(requestError||friendError){box.textContent='Impossible de vérifier les demandes et les amitiés.';return;}
+ const excluded=new Set();
+ (requests||[]).forEach(r=>excluded.add(r.sender_id===bcCurrentUser.id?r.recipient_id:r.sender_id));
+ (friendships||[]).forEach(r=>excluded.add(r.user_one===bcCurrentUser.id?r.user_two:r.user_one));
+ if(start===0)box.replaceChildren();
+ let shown=0;
+ rows.forEach(person=>{
+  if(excluded.has(person.id)||bcFriendSuggestionIgnored.has(person.id))return;
+  shown++;
+  const card=document.createElement('div');card.style.cssText='display:flex;align-items:center;gap:9px;padding:10px 2px;border-bottom:1px solid #e4e7ec';
+  const avatar=person.avatar_url?document.createElement('img'):document.createElement('div');
+  avatar.style.cssText='width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover;background:#e7efff;display:grid;place-items:center';
+  if(person.avatar_url){avatar.src=person.avatar_url;avatar.alt='Photo de profil';}else avatar.textContent='👤';
+  const info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
+  const name=document.createElement('strong');name.textContent=person.display_name||'Utilisateur BOPE';name.style.cssText='display:block;color:#1d2939;font-size:13px';
+  const username=document.createElement('small');username.textContent='@'+(person.username||'utilisateur');username.style.cssText='color:#667085;font-size:11px';
+  info.append(name,username);
+  const actions=document.createElement('div');actions.style.cssText='display:flex;flex-direction:column;gap:5px';
+  const add=document.createElement('button');add.type='button';add.textContent='Ajouter';add.style.cssText='border:0;border-radius:16px;padding:7px 10px;background:#1877f2;color:#fff;font-size:11px;font-weight:700';
+  add.addEventListener('click',async()=>{
+   add.disabled=true;add.textContent='Envoi…';
+   const {error:sendError}=await bcClient.from('bope_friend_requests').insert({sender_id:bcCurrentUser.id,recipient_id:person.id,status:'pending'});
+   if(sendError){add.disabled=false;add.textContent='Ajouter';const note=document.createElement('small');note.textContent='Envoi impossible. Réessaie.';note.style.color='#b42318';actions.appendChild(note);return;}
+   add.textContent='Demande envoyée';add.style.background='#e7f0ff';add.style.color='#1877f2';
+  });
+  const ignore=document.createElement('button');ignore.type='button';ignore.textContent='Ignorer';ignore.style.cssText='border:0;border-radius:16px;padding:6px 10px;background:#eef2f6;color:#475467;font-size:11px;font-weight:700';
+  ignore.addEventListener('click',()=>{bcFriendSuggestionIgnored.add(person.id);card.remove();});
+  actions.append(add,ignore);card.append(avatar,info,actions);box.appendChild(card);
+ });
+ const oldMore=box.querySelector('[data-bc-suggestion-more]');if(oldMore)oldMore.remove();
+ if(!bcFriendSuggestionExhausted[mode]){
+  const more=document.createElement('button');more.type='button';more.dataset.bcSuggestionMore='1';more.textContent='Afficher plus';more.style.cssText='width:100%;margin-top:10px;border:0;border-radius:18px;padding:10px;background:#e7f0ff;color:#1877f2;font-weight:700';
+  more.addEventListener('click',()=>window.bcLoadFriendSuggestions(mode,false));box.appendChild(more);
+ }
+ if(!shown&&start===0&&bcFriendSuggestionExhausted[mode]){
+  const empty=document.createElement('p');empty.textContent='Aucune nouvelle suggestion pour le moment.';empty.style.cssText='padding:10px;color:#667085;text-align:center;font-size:12px';box.appendChild(empty);
+ }
+};
  window.bcLoadFriends=async function(){
   const box=byId('bcFriendsList'),count=byId('bcFriendsCount');
   if(!bcClient||!bcCurrentUser){box.textContent='Connecte-toi pour voir tes amis.';return;}
@@ -7775,6 +7855,7 @@ window.bcNavigate=function(tab){
   byId('bcAdvisorPanel').style.display=tab==='advisor'?'block':'none';
   byId('bcImpactPanel').style.display=tab==='impact'?'block':'none';
   byId('bcFeedSection').classList.toggle('show',tab==='home');
+  const onboardingPanel=byId('bcFriendOnboardingPanel');if(onboardingPanel)onboardingPanel.style.display='none';
   byId('bcNotificationsPanel').style.display=tab==='notifications'?'block':'none';
   byId('bcMessagesPanel').style.display=tab==='messages'?'block':'none';
   byId('bcFriendsPanel').style.display=tab==='friends'?'block':'none';
@@ -7786,7 +7867,7 @@ window.bcNavigate=function(tab){
   if(tab==='videos'){const reelsNav=document.querySelector('#bopeCreatorsPage .bc-main-nav');const reelsPanel=byId('bcReelsPanel');if(reelsNav&&reelsPanel)reelsPanel.style.top=Math.max(0,reelsNav.getBoundingClientRect().bottom)+'px';window.bcLoadReels();}
   if(tab==='notifications')window.bcLoadNotifications();
   if(tab==='messages')window.bcLoadConversations();
-  if(tab==='friends'){window.bcLoadFriends();byId('bcPeopleSearchInput').focus();}
+  if(tab==='friends'){window.bcLoadFriends();window.bcLoadFriendSuggestions('permanent',true);byId('bcPeopleSearchInput').focus();}
   if(tab==='groups')window.bcLoadGroups();
   if(tab==='performance')bcLoadPerformance();
   if(tab==='advisor')bcLoadAdvisor();
@@ -7854,7 +7935,8 @@ window.bcNavigate=function(tab){
     if(data.user){
      const {error:profileError}=await bcClient.from('profiles').update({username:username.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase(),display_name:fullName,account_type:'personal'}).eq('id',data.user.id);
      if(profileError)throw profileError;
-     await bcRememberSession(data.session);await bcShowAccount(data.user);
+     const {data:onboardingData,error:onboardingError}=await bcClient.auth.updateUser({data:{bope_friend_onboarding:'pending'}});if(onboardingError)throw onboardingError;
+     await bcRememberSession(data.session);await bcShowAccount(onboardingData.user||data.user);
      bcMessage('Ton compte BOPE a été créé avec succès !');if(window.bjpPendingAuthResume)await window.bjpResumeAfterAuth();
     }
    }else{
