@@ -5641,7 +5641,17 @@ function applyDRoute(route){
    const result=await bcClient.auth.setSession({access_token:target.access_token,refresh_token:target.refresh_token});
    if(result.error)throw result.error;
    if(result.data.session){await bcRememberSession(result.data.session);bcCloseAccountSwitcher();await bcShowAccount(result.data.user);}
-  }catch(err){const items=bcReadSavedAccounts().filter(x=>x.id!==id);bcWriteSavedAccounts(items);bcRenderSavedAccounts();alert('Cette session a expiré. Connecte-toi de nouveau à ce compte.');}
+  }catch(err){
+   // Une erreur de jeton ou de réseau ne signifie pas que le compte doit être supprimé.
+   // On conserve l'entrée locale pour permettre une nouvelle tentative ou une reconnexion.
+   console.warn('BOPE: changement de compte impossible, entrée conservée.',err);
+   bcRenderSavedAccounts();
+   const detail=String(err&&err.message||'').toLowerCase();
+   const message=detail.includes('network')||detail.includes('fetch')
+    ?'Connexion Internet indisponible. Ton compte reste mémorisé : réessaie quand le réseau sera rétabli.'
+    :'La session enregistrée n’est plus valide. Ton compte reste dans la liste : reconnecte-toi avec tes identifiants pour renouveler sa session.';
+   alert(message);
+  }
  };
  window.bcRemoveSavedAccount=function(id){
   if(!confirm('Retirer ce compte de la liste sur cet appareil ? Le compte BOPE ne sera pas supprimé.'))return;
