@@ -11,6 +11,10 @@ app.disable('x-powered-by');
 app.use(cors());
 app.use(express.json({ limit: '9mb' }));
 
+// BOPE SOCIAL : authentification téléphone + nom d'utilisateur.
+const { registerBopeSocialAuthRoutes } = require('./bope-social-auth');
+registerBopeSocialAuthRoutes(app);
+
 // === COMPTEUR PERMANENT ===
 const STATS_FILE = path.join(__dirname, 'visits.json');
 let visitStats;
