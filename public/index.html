@@ -5383,10 +5383,10 @@ function applyDRoute(route){
     <div id="bcFriendsList" aria-live="polite" style="margin-bottom:20px">
      <div style="padding:14px;border-radius:12px;background:#f2f4f7;color:#667085;font-size:13px;text-align:center">Chargement de ta liste d’amis…</div>
     </div>
-    <div style="margin:4px 0 18px;padding:13px;border:1px solid #dbe6f5;border-radius:14px;background:#f7faff">
- <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><h3 style="margin:0;color:#1e3260;font-size:16px">✨ Suggestions d’amis</h3><button type="button" onclick="bcLoadFriendSuggestions('permanent',true)" style="border:0;border-radius:16px;padding:7px 10px;background:#e7f0ff;color:#1877f2;font-size:11px;font-weight:700">Actualiser</button></div>
- <p style="margin:0 0 8px;color:#667085;font-size:12px">Découvre d’autres membres de la communauté BOPE.</p>
- <div id="bcPermanentSuggestions" aria-live="polite"><p style="color:#667085;font-size:13px">Chargement des suggestions…</p></div>
+    <div style="margin:4px 0 18px;padding:13px;border:1px solid #263e5e;border-radius:14px;background:#0b1b33;color:#f4f7fb">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><h3 style="margin:0;color:#fff;font-size:16px">✨ Suggestions d’amis</h3><button type="button" onclick="bcLoadFriendSuggestions('permanent',true)" style="border:0;border-radius:16px;padding:7px 10px;background:#1877f2;color:#fff;font-size:11px;font-weight:700">Actualiser</button></div>
+ <p style="margin:0 0 8px;color:#d1dbea;font-size:12px">Découvre d’autres membres de la communauté BOPE.</p>
+ <div id="bcPermanentSuggestions" aria-live="polite"><p style="color:#d1dbea;font-size:13px">Chargement des suggestions…</p></div>
 </div>
     <h3 style="margin:0 0 6px;color:#1e3260">🔎 Trouver des amis</h3>
     <p style="margin:0 0 12px;color:#667085;font-size:13px">Recherche une personne par son nom ou son nom d’utilisateur BOPE.</p>
@@ -6897,13 +6897,13 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
  rows.forEach(person=>{
   if(excluded.has(person.id)||bcFriendSuggestionIgnored.has(person.id))return;
   shown++;
-  const card=document.createElement('div');card.style.cssText='display:flex;align-items:center;gap:9px;padding:10px 2px;border-bottom:1px solid #e4e7ec';
+  const card=document.createElement('div');card.style.cssText='display:flex;align-items:center;gap:9px;padding:10px 9px;margin:7px 0;border:1px solid #263e5e;border-radius:12px;background:#132b49;color:#f4f7fb';
   const avatar=person.avatar_url?document.createElement('img'):document.createElement('div');
   avatar.style.cssText='width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover;background:#e7efff;display:grid;place-items:center';
   if(person.avatar_url){avatar.src=person.avatar_url;avatar.alt='Photo de profil';}else avatar.textContent='👤';
   const info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
-  const name=document.createElement('strong');name.textContent=person.display_name||'Utilisateur BOPE';name.style.cssText='display:block;color:#1d2939;font-size:13px';
-  const username=document.createElement('small');username.textContent='@'+(person.username||'utilisateur');username.style.cssText='color:#667085;font-size:11px';
+  const name=document.createElement('strong');name.textContent=person.display_name||'Utilisateur BOPE';name.style.cssText='display:block;color:#fff;font-size:13px';
+  const username=document.createElement('small');username.textContent='@'+(person.username||'utilisateur');username.style.cssText='color:#c3d1e3;font-size:11px';
   info.append(name,username);
   const actions=document.createElement('div');actions.style.cssText='display:flex;flex-direction:column;gap:5px';
   const add=document.createElement('button');add.type='button';add.textContent='Ajouter';add.style.cssText='border:0;border-radius:16px;padding:7px 10px;background:#1877f2;color:#fff;font-size:11px;font-weight:700';
@@ -6913,17 +6913,17 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    if(sendError){add.disabled=false;add.textContent='Ajouter';const note=document.createElement('small');note.textContent='Envoi impossible. Réessaie.';note.style.color='#b42318';actions.appendChild(note);return;}
    add.textContent='Demande envoyée';add.style.background='#e7f0ff';add.style.color='#1877f2';
   });
-  const ignore=document.createElement('button');ignore.type='button';ignore.textContent='Ignorer';ignore.style.cssText='border:0;border-radius:16px;padding:6px 10px;background:#eef2f6;color:#475467;font-size:11px;font-weight:700';
+  const ignore=document.createElement('button');ignore.type='button';ignore.textContent='Ignorer';ignore.style.cssText='border:1px solid #49617e;border-radius:16px;padding:6px 10px;background:#203a59;color:#e5edf7;font-size:11px;font-weight:700';
   ignore.addEventListener('click',()=>{bcFriendSuggestionIgnored.add(person.id);card.remove();});
   actions.append(add,ignore);card.append(avatar,info,actions);box.appendChild(card);
  });
  const oldMore=box.querySelector('[data-bc-suggestion-more]');if(oldMore)oldMore.remove();
  if(!bcFriendSuggestionExhausted[mode]){
-  const more=document.createElement('button');more.type='button';more.dataset.bcSuggestionMore='1';more.textContent='Afficher plus';more.style.cssText='width:100%;margin-top:10px;border:0;border-radius:18px;padding:10px;background:#e7f0ff;color:#1877f2;font-weight:700';
+  const more=document.createElement('button');more.type='button';more.dataset.bcSuggestionMore='1';more.textContent='Afficher plus';more.style.cssText='width:100%;margin-top:10px;border:0;border-radius:18px;padding:10px;background:#1877f2;color:#fff;font-weight:700';
   more.addEventListener('click',()=>window.bcLoadFriendSuggestions(mode,false));box.appendChild(more);
  }
  if(!shown&&start===0&&bcFriendSuggestionExhausted[mode]){
-  const empty=document.createElement('p');empty.textContent='Aucune nouvelle suggestion pour le moment.';empty.style.cssText='padding:10px;color:#667085;text-align:center;font-size:12px';box.appendChild(empty);
+  const empty=document.createElement('p');empty.textContent='Aucune nouvelle suggestion pour le moment.';empty.style.cssText='padding:10px;color:#d1dbea;text-align:center;font-size:12px';box.appendChild(empty);
  }
 };
  window.bcLoadFriends=async function(){
