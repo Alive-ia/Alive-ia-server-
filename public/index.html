@@ -533,17 +533,18 @@
 .bc-feed-actions .bc-reel-like-count{color:#65676b;text-shadow:none;font-size:11px}
 .bc-feed-actions .bc-reel-action.is-liked{color:#FF1E2D}
 .bc-feed-actions .bc-reel-action.is-liked svg{fill:#FF1E2D;stroke:#FF1E2D;animation:bcReelLikeBounce .28s ease}
-.bc-feed-comments-panel{display:none;position:relative;flex-direction:column;height:360px;max-height:65vh;margin-top:8px;background:#fff;color:#1c1e21;border-radius:16px;box-shadow:0 4px 18px #0003;overflow:hidden}
+.bc-feed-comments-panel{display:none;position:relative;flex-direction:column;height:360px;max-height:65vh;margin-top:8px;background:#101827;color:#fff;border:1px solid #29415f;border-radius:16px;box-shadow:0 4px 18px #0005;overflow:hidden}
 .bc-feed-comments-panel.is-open{display:flex}
-.bc-feed-comments-panel .bc-reel-comments-head{background:#fff;color:#1c1e21;border-bottom:1px solid #e4e6eb}
-.bc-feed-comments-panel .bc-reel-comments-close{color:#1c1e21}
-.bc-feed-comments-panel .bc-reel-comment-row{background:#fff !important;border-radius:12px;padding:10px;margin:5px 0 10px}
-.bc-feed-comments-panel .bc-reel-comment-body strong{color:#111;font-size:14px}
-.bc-feed-comments-panel .bc-reel-comment-body p{color:#111 !important;font-size:15px;line-height:1.5}
-.bc-feed-comments-panel .bc-reel-comment-time{color:#606770;font-size:11px}
-.bc-feed-comments-panel .bc-reel-comments-empty{color:#606770}
+.bc-feed-comments-panel .bc-reel-comments-head{background:#101827;color:#fff;border-bottom:1px solid #29415f}
+.bc-feed-comments-panel .bc-reel-comments-close{color:#fff}
+.bc-feed-comments-panel .bc-reel-comment-row{background:#203653 !important;color:#fff;border:1px solid #345071;border-radius:12px;padding:10px;margin:5px 0 10px}
+.bc-feed-comments-panel .bc-reel-comment-body strong{color:#fff;font-size:14px}
+.bc-feed-comments-panel .bc-reel-comment-body p{color:#fff !important;font-size:15px;line-height:1.5}
+.bc-feed-comments-panel .bc-reel-comment-time{color:#b8c8dc;font-size:11px}
+.bc-feed-comments-panel .bc-reel-comments-empty{color:#c7d5e8}
 .bc-feed-comments-panel .bc-reel-comments-list{min-height:0}
 .bc-feed-comments-panel .bc-reel-comments-form{padding-bottom:10px}
+.bc-feed-comments-panel .bc-comment-reply-button{margin-top:6px;border:1px solid #52739a;border-radius:14px;padding:5px 10px;background:#172b45;color:#dceaff;font-size:12px;font-weight:700}
 .bc-feed-share-panel{display:none;position:relative;margin-top:8px;padding:14px;background:#171717;color:#fff;border:1px solid #ffffff22;border-radius:16px;box-shadow:0 5px 24px #0003;max-height:65vh;overflow:auto}
 .bc-feed-share-panel.is-open{display:block}
 .bc-feed-share-panel .bc-reel-share-option{cursor:pointer}
@@ -6040,20 +6041,24 @@ function applyDRoute(route){
    const commentsInput=document.createElement('textarea');commentsInput.className='bc-reel-comments-input';commentsInput.rows=1;commentsInput.maxLength=2000;commentsInput.placeholder=focusOptions&&focusOptions.replyName?'Répondre à '+focusOptions.replyName+'…':'Écris un commentaire…';commentsInput.setAttribute('aria-label',commentsInput.placeholder);
    const commentsSend=document.createElement('button');commentsSend.type='submit';commentsSend.className='bc-reel-comments-send';commentsSend.textContent='Envoyer';
    commentsForm.append(commentsInput,commentsSend);commentsPanel.append(commentsHead,commentsList,commentsForm);
+   let replyingToComment=null;
    const renderComments=()=>{
     commentsList.replaceChildren();
     if(!postComments.length){const empty=document.createElement('div');empty.className='bc-reel-comments-empty';empty.textContent='Aucun commentaire pour le moment. Sois le premier à commenter !';commentsList.appendChild(empty);return;}
     [...postComments].reverse().forEach(row=>{
      const profile=(commentProfiles||{})[row.author_id]||{};
      const line=document.createElement('div');line.className='bc-reel-comment-row';line.dataset.commentId=row.id||'';
-     if(focusOptions&&focusOptions.commentId===row.id){line.style.cssText='outline:2px solid #F28C28;background:#fff3df;border-radius:12px;padding:8px;margin:5px 0';}
+     if(focusOptions&&focusOptions.commentId===row.id){line.style.cssText='outline:2px solid #F28C28;background:#203653;border-radius:12px;padding:8px;margin:5px 0';}
      if(profile.avatar_url){const avatar=document.createElement('img');avatar.className='bc-reel-comment-avatar';avatar.src=profile.avatar_url;avatar.alt='';line.appendChild(avatar);}
      else{const avatar=document.createElement('div');avatar.className='bc-reel-comment-avatar bc-reel-comment-avatar-fallback';avatar.textContent='👤';line.appendChild(avatar);}
      const body=document.createElement('div');body.className='bc-reel-comment-body';
      const authorName=document.createElement('strong');authorName.textContent=profile.display_name||'Utilisateur BOPE';
      const content=document.createElement('p');content.textContent=row.content||'';
      const date=document.createElement('small');date.className='bc-reel-comment-time';date.textContent=bcSafeDate(row.created_at);
-     body.append(authorName,content,date);line.appendChild(body);commentsList.appendChild(line);
+     body.append(authorName,content,date);
+     const replyButton=document.createElement('button');replyButton.type='button';replyButton.className='bc-comment-reply-button';replyButton.textContent='Répondre';
+     replyButton.addEventListener('click',()=>{replyingToComment=row;commentsInput.placeholder='Répondre à '+(profile.display_name||'cet utilisateur')+'…';commentsInput.setAttribute('aria-label',commentsInput.placeholder);commentsInput.focus();});
+     body.appendChild(replyButton);line.appendChild(body);commentsList.appendChild(line);
     });
    };
    const updateCommentCount=()=>{comment.querySelector('span').textContent=String(postComments.length);commentsTitle.textContent='Commentaires · '+postComments.length;};
@@ -6067,9 +6072,10 @@ function applyDRoute(route){
     event.preventDefault();if(!bcCurrentUser){alert('Connecte-toi pour commenter.');return;}
     const clean=commentsInput.value.trim();if(!clean)return;if(clean.length>2000){alert('Le commentaire ne peut pas dépasser 2 000 caractères.');return;}
     commentsSend.disabled=true;commentsSend.textContent='Envoi…';
-    const {data:insertedComment,error:commentError}=await bcClient.from('bope_post_comments').insert({post_id:post.id,author_id:bcCurrentUser.id,content:clean}).select('id,post_id,author_id,content,created_at').single();
+    const insertPayload={post_id:post.id,author_id:bcCurrentUser.id,content:clean};if(replyingToComment)insertPayload.parent_comment_id=replyingToComment.id;
+    const {data:insertedComment,error:commentError}=await bcClient.from('bope_post_comments').insert(insertPayload).select('id,post_id,author_id,content,created_at,parent_comment_id').single();
     if(commentError)alert('Commentaire impossible : '+commentError.message);
-    else{postComments.push(insertedComment);if(!commentProfiles[bcCurrentUser.id]){const own=bcCurrentUser.user_metadata||{};commentProfiles[bcCurrentUser.id]={display_name:own.display_name||own.full_name||bcCurrentUser.email||'Moi',avatar_url:own.avatar_url||null};}commentsInput.value='';renderComments();updateCommentCount();commentsList.scrollTop=0;}
+    else{postComments.push(insertedComment);if(!commentProfiles[bcCurrentUser.id]){const own=bcCurrentUser.user_metadata||{};commentProfiles[bcCurrentUser.id]={display_name:own.display_name||own.full_name||bcCurrentUser.email||'Moi',avatar_url:own.avatar_url||null};}commentsInput.value='';replyingToComment=null;commentsInput.placeholder='Écris un commentaire…';commentsInput.setAttribute('aria-label',commentsInput.placeholder);renderComments();updateCommentCount();commentsList.scrollTop=0;}
     commentsSend.disabled=false;commentsSend.textContent='Envoyer';
    });
    const share=document.createElement('button');share.type='button';share.className='bc-reel-action';
@@ -6241,7 +6247,7 @@ function applyDRoute(route){
   if(postError||!post){content.textContent=postError?'Publication indisponible : '+postError.message:'Cette publication n’est plus disponible.';return;}
   const [reactionResult,commentResult,shareResult]=await Promise.all([
    bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').eq('post_id',post.id),
-   bcClient.from('bope_post_comments').select('id,post_id,author_id,content,created_at,updated_at').eq('post_id',post.id).order('created_at',{ascending:true}),
+   bcClient.from('bope_post_comments').select('id,post_id,author_id,content,created_at,updated_at,parent_comment_id').eq('post_id',post.id).order('created_at',{ascending:true}),
    bcClient.from('bope_post_shares').select('id,post_id,user_id,comment,created_at').eq('post_id',post.id)
   ]);
   const reactions=reactionResult.data||[],comments=commentResult.data||[],shares=shareResult.data||[];
@@ -6250,7 +6256,8 @@ function applyDRoute(route){
   if(authorIds.length){const {data:profiles}=await bcClient.from('profiles').select('id,display_name,avatar_url').in('id',authorIds);(profiles||[]).forEach(profile=>commentProfiles[profile.id]=profile);}
   const commentNotice=String(notification.notification_type||'').toLowerCase().includes('comment');
   let matchedComment=null;
-  if(commentNotice&&notification.actor_id){
+  if(commentNotice&&notification.comment_id){matchedComment=comments.find(row=>row.id===notification.comment_id)||null;}
+  if(commentNotice&&!matchedComment&&notification.actor_id){
    const targetTime=Date.parse(notification.created_at||'')||Date.now();
    matchedComment=comments.filter(row=>row.author_id===notification.actor_id).sort((a,b)=>Math.abs(Date.parse(a.created_at||0)-targetTime)-Math.abs(Date.parse(b.created_at||0)-targetTime))[0]||null;
   }
@@ -6739,15 +6746,13 @@ async function bcCallAlertAdmin(payload){
  };
  window.bcLoadNotifications=async function(){
   if(!bcClient||!bcCurrentUser)return;
-  const {data,error}=await bcClient.from('bope_notifications').select('id,actor_id,post_id,notification_type,message,is_read,created_at,story_id,story_reply_id').eq('recipient_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(40);
+  const {data,error}=await bcClient.from('bope_notifications').select('id,actor_id,post_id,comment_id,notification_type,message,is_read,created_at,story_id,story_reply_id').eq('recipient_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(40);
   if(error){const box=byId('bcNotificationsList');if(box)box.textContent='Impossible de charger les notifications : '+error.message;return;}
   const items=data||[],unread=items.filter(n=>!n.is_read).length,badge=byId('bcNotificationBadge');
   if(badge){badge.textContent=unread>9?'9+':String(unread);badge.style.display=unread?'grid':'none';}
   const box=byId('bcNotificationsList');if(!box)return;box.replaceChildren();
   const makeSection=(title,id)=>{const section=document.createElement('section');section.className='bc-notification-group';section.id=id;const heading=document.createElement('div');heading.className='bc-notification-section-title';heading.textContent=title;const list=document.createElement('div');list.className='bc-notification-group-list';section.append(heading,list);box.appendChild(section);return list;};
-  const requestsList=makeSection('Demandes d’amitié','bcNotificationRequestsSection');
-  const recentList=makeSection('Nouvelles','bcNotificationRecentSection');
-  const olderList=makeSection('Plus anciennes','bcNotificationOlderSection');
+  const allNotificationsList=makeSection('Notifications','bcNotificationAllSection');
   if(!items.length){box.replaceChildren();const empty=document.createElement('div');empty.className='bc-notification-empty';empty.textContent='Tu n’as pas encore de notification. Les demandes d’amitié, réactions, commentaires, partages et interactions avec les Stories apparaîtront ici.';box.appendChild(empty);return;}
   const actorIds=[...new Set(items.map(n=>n.actor_id))];
   const {data:profiles}=await bcClient.from('profiles').select('id,display_name,avatar_url').in('id',actorIds);
@@ -6758,10 +6763,10 @@ async function bcCallAlertAdmin(payload){
   items.forEach(n=>{
    const profile=profileMap[n.actor_id]||{},row=document.createElement('div');row.className='bc-notification-item'+(n.is_read?'':' unread');
    const avatar=profile.avatar_url?document.createElement('img'):document.createElement('div');avatar.className='bc-notification-avatar';
-   if(profile.avatar_url){avatar.src=profile.avatar_url;avatar.alt='';avatar.style.objectFit='cover';}else avatar.textContent=n.notification_type==='reaction'?'❤️':n.notification_type==='friend_request'?'👥':n.notification_type==='share'?'🔁':(n.notification_type==='story_reply'||n.notification_type==='story_reaction')?'📖':'💬';
+   if(profile.avatar_url){avatar.src=profile.avatar_url;avatar.alt='';avatar.style.objectFit='cover';}else avatar.textContent=n.notification_type==='reaction'?'❤️':n.notification_type==='friend_request'?'👥':n.notification_type==='comment_reply'?'↩️':n.notification_type==='share'?'🔁':(n.notification_type==='story_reply'||n.notification_type==='story_reaction')?'📖':'💬';
    const copy=document.createElement('div');copy.className='bc-notification-copy';
    const strong=document.createElement('strong');strong.textContent=profile.display_name||'Un utilisateur BOPE';
-   const defaultMessage=n.notification_type==='reaction'?'a réagi à ta publication.':n.notification_type==='friend_request'?'t’a envoyé une demande d’amitié.':n.notification_type==='share'?'a repartagé ta publication.':n.notification_type==='story_reply'?'a répondu à ta Story.':n.notification_type==='story_reaction'?'a réagi à ta Story.':'a commenté ta publication.';
+   const defaultMessage=n.notification_type==='reaction'?'a réagi à ta publication.':n.notification_type==='friend_request'?'t’a envoyé une demande d’amitié.':n.notification_type==='comment_reply'?'a répondu à ton commentaire.':n.notification_type==='share'?'a repartagé ta publication.':n.notification_type==='story_reply'?'a répondu à ta Story.':n.notification_type==='story_reaction'?'a réagi à ta Story.':'a commenté ta publication.';
    const msg=document.createElement('span');msg.textContent=' '+(n.message||defaultMessage);
    const date=document.createElement('small');date.textContent=bcSafeDate(n.created_at);copy.append(strong,msg,date);row.append(avatar,copy);
    const request=n.notification_type==='friend_request'?requestMap[n.actor_id]:null;
@@ -6801,11 +6806,8 @@ async function bcCallAlertAdmin(payload){
    row.addEventListener('click',openNotification);
    row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openNotification();}});
    if(n.notification_type==='friend_request'){
-    const card=document.createElement('div');card.className='bc-notification-request';card.appendChild(row);requestsList.appendChild(card);
-   }else{
-    const age=Date.now()-new Date(n.created_at).getTime();
-    (age<=24*60*60*1000?recentList:olderList).appendChild(row);
-   }
+    const card=document.createElement('div');card.className='bc-notification-request';card.appendChild(row);allNotificationsList.appendChild(card);
+   }else{allNotificationsList.appendChild(row);}
   });
   window.bcFilterNotifications(window.bcActiveNotificationFilter||'all');
  };
