@@ -897,7 +897,30 @@ body{background:#0A1628}
 @media(max-width:360px){.bope-hub-btn.debate .hub-icon{width:60px;height:60px;flex-basis:60px}}
 </style>
 
-</head><body>
+<style id="bope-sticker-library-css">
+#bopeStickerPicker{display:none;position:fixed;inset:0;z-index:99999;background:#050914dd;align-items:flex-end;justify-content:center;padding:12px}
+#bopeStickerPicker.show{display:flex}
+#bopeStickerPicker .bsp-sheet{width:min(100%,560px);max-height:min(78vh,680px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #344b75;border-radius:22px 22px 16px 16px;background:linear-gradient(155deg,#101d39,#101225 65%,#190f28);box-shadow:0 18px 60px #000b;color:#f7f8ff}
+#bopeStickerPicker .bsp-head{display:flex;align-items:center;justify-content:space-between;padding:15px 16px 10px}
+#bopeStickerPicker .bsp-head strong{font-size:17px;letter-spacing:.2px}
+#bopeStickerPicker .bsp-head small{display:block;color:#a9b7d5;font-size:11px;margin-top:3px}
+#bopeStickerPicker .bsp-close{width:34px;height:34px;border:1px solid #40547b;border-radius:50%;background:#1b2948;color:#fff;font-size:20px}
+#bopeStickerPicker .bsp-search{margin:0 14px 10px;padding:11px 13px;border:1px solid #40547b;border-radius:13px;background:#0b1428;color:#fff;font-size:15px;outline:none}
+#bopeStickerPicker .bsp-search::placeholder{color:#9aa9c7}
+#bopeStickerPicker .bsp-cats{display:flex;gap:7px;overflow-x:auto;padding:0 14px 11px;scrollbar-width:none}
+#bopeStickerPicker .bsp-cats::-webkit-scrollbar{display:none}
+#bopeStickerPicker .bsp-cat{flex:0 0 auto;padding:8px 11px;border:1px solid #34466a;border-radius:18px;background:#182440;color:#dbe5ff;font-size:11px;font-weight:700;white-space:nowrap}
+#bopeStickerPicker .bsp-cat.active{background:#284d91;border-color:#78a9ff;color:#fff}
+#bopeStickerPicker .bsp-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;overflow:auto;padding:3px 14px 16px;overscroll-behavior:contain}
+#bopeStickerPicker .bsp-item{position:relative;min-height:67px;border:1px solid #2d3d5e;border-radius:14px;background:#17233d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#bopeStickerPicker .bsp-item:active{transform:scale(.96);background:#263e69}
+#bopeStickerPicker .bsp-emoji{font-size:29px;line-height:1.15}
+#bopeStickerPicker .bsp-label{max-width:100%;padding:0 3px;color:#b9c7e3;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bopeStickerPicker .bsp-fav{position:absolute;right:3px;top:2px;border:0;background:transparent;color:#ffd76a;font-size:13px;padding:2px}
+#bopeStickerPicker .bsp-empty{grid-column:1/-1;padding:24px 10px;text-align:center;color:#a9b7d5;font-size:13px}
+#bopeStickerPicker .bsp-foot{padding:9px 14px 12px;border-top:1px solid #293a5c;color:#8fa3c9;font-size:10px;text-align:center}
+@media(min-width:600px){#bopeStickerPicker{align-items:center}#bopeStickerPicker .bsp-sheet{border-radius:22px}}
+</style></head><body>
 
   <div class="topbar">
     <div class="top-left"><button class="icon-btn" onclick="toggleMenu()" aria-label="Ouvrir le menu">☰</button><span class="brand-mini">🇨🇩 BOPE IA</span></div>
@@ -7454,7 +7477,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
  };
  const chatForm=byId('bcChatForm'),chatInput=byId('bcChatInput'),sendButton=byId('bcSendButton');
  const emojiPanel=byId('bcEmojiPanel');
- byId('bcEmojiButton').addEventListener('click',()=>emojiPanel.classList.toggle('show'));
+ byId('bcEmojiButton').addEventListener('click',()=>{if(window.openBopeStickerPicker)window.openBopeStickerPicker();else emojiPanel.classList.toggle('show');});
  emojiPanel.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{const start=chatInput.selectionStart??chatInput.value.length,end=chatInput.selectionEnd??chatInput.value.length;chatInput.value=chatInput.value.slice(0,start)+button.textContent+chatInput.value.slice(end);chatInput.focus();chatInput.setSelectionRange(start+button.textContent.length,start+button.textContent.length);emojiPanel.classList.remove('show');bcUpdateComposerMode();}));
  const bcMediaChoiceMenu=byId('bcMediaChoiceMenu'),bcMediaChoiceTitle=byId('bcMediaChoiceTitle'),bcMediaChoiceOptions=byId('bcMediaChoiceOptions');
  function bcCloseMediaChoiceMenu(){bcMediaChoiceMenu.classList.remove('show');}
@@ -9755,7 +9778,42 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
  document.addEventListener('DOMContentLoaded',founderCheck);
 })();
 </script>
-</body><style id="bope-sports-competition-design">
+<div id="bopeStickerPicker" aria-hidden="true">
+ <section class="bsp-sheet" role="dialog" aria-modal="true" aria-label="Bibliothèque de stickers BOPE">
+  <header class="bsp-head"><div><strong>🇨🇩 BOPE STICKERS</strong><small>Choisis une expression pour ta conversation</small></div><button type="button" class="bsp-close" id="bspClose" aria-label="Fermer">×</button></header>
+  <input id="bspSearch" class="bsp-search" type="search" placeholder="Rechercher : amour, rire, merci…" autocomplete="off">
+  <nav class="bsp-cats" id="bspCategories" aria-label="Catégories"></nav>
+  <div class="bsp-grid" id="bspGrid"></div>
+  <footer class="bsp-foot">Tes favoris sont enregistrés sur cet appareil. Collections illustrées et animées : prochaine extension.</footer>
+ </section>
+</div>
+<script id="bope-sticker-library-js">
+(function(){
+ const root=document.getElementById('bopeStickerPicker');if(!root)return;
+ const input=document.getElementById('bcChatInput'),search=document.getElementById('bspSearch'),grid=document.getElementById('bspGrid'),cats=document.getElementById('bspCategories');
+ const data=[
+ ['😂','Rire','Humour'],['🤣','Mort de rire','Humour'],['😹','Fou rire','Humour'],['🤪','Délire','Humour'],['😜','Taquin','Humour'],['🙃','Ironie','Humour'],['🤭','Oups','Humour'],['😎','Stylé','Humour'],
+ ['❤️','Amour','Amour'],['🥰','Tendresse','Amour'],['😍','Adoration','Amour'],['😘','Bisou','Amour'],['💋','Baiser','Amour'],['💕','Deux cœurs','Amour'],['💞','Amour partagé','Amour'],['💘','Cupidon','Amour'],['💔','Cœur brisé','Amour'],
+ ['😀','Joie','Émotions'],['😊','Sourire','Émotions'],['🥹','Ému','Émotions'],['😭','Pleurs','Émotions'],['😢','Tristesse','Émotions'],['😡','Colère','Émotions'],['😱','Surprise','Émotions'],['🤔','Réflexion','Émotions'],['😴','Sommeil','Émotions'],['🥳','Heureux','Émotions'],
+ ['👍','Pouce levé','Réactions'],['👎','Pouce baissé','Réactions'],['👏','Bravo','Réactions'],['🙌','Victoire','Réactions'],['🤝','Accord','Réactions'],['💪','Force','Réactions'],['🔥','Excellent','Réactions'],['💯','Cent pour cent','Réactions'],['🙏','Merci','Réactions'],['❤️‍🔥','Passion','Réactions'],
+ ['🎂','Gâteau','Fêtes'],['🎉','Fête','Fêtes'],['🎊','Confettis','Fêtes'],['🎁','Cadeau','Fêtes'],['🥂','Célébration','Fêtes'],['🎄','Noël','Fêtes'],['🎓','Diplôme','Fêtes'],['💍','Mariage','Fêtes'],
+ ['🇨🇩','RDC','Congo'],['🦁','Léopard','Congo'],['🥁','Tambour','Congo'],['🎶','Musique','Congo'],['⚽','Football','Congo'],['🌍','Afrique','Congo'],['✊🏿','Solidarité','Congo'],['🫶🏿','Unité','Congo'],
+ ['🙏','Prière','Spiritualité'],['🕊️','Paix','Spiritualité'],['✨','Bénédiction','Spiritualité'],['❤️','Amour','Spiritualité'],['🌅','Espoir','Spiritualité'],
+ ['👋','Salut','Quotidien'],['🤗','Câlin','Quotidien'],['☕','Café','Quotidien'],['🍽️','Repas','Quotidien'],['🚶','En route','Quotidien'],['🏠','Maison','Quotidien'],['💼','Travail','Quotidien'],['📚','Études','Quotidien'],['🐱','Chat','Animaux'],['🐶','Chien','Animaux'],['🦋','Papillon','Animaux'],['🐼','Panda','Animaux']
+ ];
+ const categories=['Tout','Favoris','Humour','Amour','Émotions','Réactions','Fêtes','Congo','Spiritualité','Quotidien','Animaux'];
+ let active='Tout',favorites=new Set();try{favorites=new Set(JSON.parse(localStorage.getItem('bopeStickerFavorites')||'[]'));}catch(e){}
+ function save(){try{localStorage.setItem('bopeStickerFavorites',JSON.stringify([...favorites]));}catch(e){}}
+ function renderCats(){cats.replaceChildren();categories.forEach(name=>{const b=document.createElement('button');b.type='button';b.className='bsp-cat'+(active===name?' active':'');b.textContent=name==='Favoris'?'⭐ Favoris':name;b.addEventListener('click',()=>{active=name;renderCats();renderGrid();});cats.appendChild(b);});}
+ function renderGrid(){const q=(search.value||'').trim().toLocaleLowerCase();grid.replaceChildren();const rows=data.filter(x=>(active==='Tout'||(active==='Favoris'?favorites.has(x[0]+'|'+x[1]):x[2]===active))&&(!q||(x[1]+' '+x[2]+' '+x[0]).toLocaleLowerCase().includes(q)));
+  if(!rows.length){const e=document.createElement('div');e.className='bsp-empty';e.textContent=active==='Favoris'?'Aucun favori pour le moment. Appuie sur ☆ sur un sticker.':'Aucun sticker trouvé.';grid.appendChild(e);return;}
+  rows.forEach(item=>{const key=item[0]+'|'+item[1],b=document.createElement('button');b.type='button';b.className='bsp-item';b.setAttribute('aria-label',item[1]);const em=document.createElement('span');em.className='bsp-emoji';em.textContent=item[0];const label=document.createElement('span');label.className='bsp-label';label.textContent=item[1];const fav=document.createElement('span');fav.className='bsp-fav';fav.textContent=favorites.has(key)?'★':'☆';fav.setAttribute('role','button');fav.setAttribute('aria-label','Ajouter aux favoris');fav.addEventListener('click',ev=>{ev.stopPropagation();favorites.has(key)?favorites.delete(key):favorites.add(key);save();renderGrid();});b.append(em,label,fav);b.addEventListener('click',()=>{if(!input){root.classList.remove('show');return;}const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+item[0]+input.value.slice(end);input.focus();const pos=start+item[0].length;input.setSelectionRange(pos,pos);input.dispatchEvent(new Event('input',{bubbles:true}));close();});grid.appendChild(b);});
+ }
+ function open(){root.classList.add('show');root.setAttribute('aria-hidden','false');search.value='';active='Tout';renderCats();renderGrid();setTimeout(()=>search.focus(),50);}
+ function close(){root.classList.remove('show');root.setAttribute('aria-hidden','true');}
+ window.openBopeStickerPicker=open;document.getElementById('bspClose').addEventListener('click',close);root.addEventListener('click',e=>{if(e.target===root)close();});search.addEventListener('input',renderGrid);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('show'))close();});
+})();
+</script></body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
 #bopeSportsPage .bs-wrap{background:radial-gradient(ellipse at 50% -12%,#145b32 0%,#0a2e1a 48%,#061d11 100%);padding-top:12px}
 #bopeSportsPage .bs-header{position:sticky;top:0;z-index:10;margin:0 -14px 13px;padding:10px 14px;background:rgba(7,35,19,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,200,83,.22)}
