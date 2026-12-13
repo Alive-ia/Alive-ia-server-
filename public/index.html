@@ -6125,11 +6125,17 @@ function applyDRoute(route){
     feedbackBar.append(makeFeedbackButton('Je ne suis pas intéressé','not_interested'),makeFeedbackButton('Voir moins de cet auteur','less_from_author'));
     card.appendChild(feedbackBar);
    }
+   if(focusOptions&&focusOptions.notificationPage&&focusOptions.openComments){
+    // Dans la vue ouverte depuis une notification, les commentaires doivent suivre la publication dans le flux, pas flotter comme un tiroir Reel.
+    commentsPanel.style.cssText+=';position:relative;left:auto;right:auto;bottom:auto;z-index:1;width:100%;height:min(55vh,460px);max-height:460px;transform:none;transition:none;pointer-events:auto;border-radius:14px;margin-top:12px;box-shadow:none;';
+    commentsPanel.classList.add('is-open');
+   }
    card.append(commentsPanel,sharePanel);list.appendChild(card);
    if(focusOptions&&focusOptions.openComments){
-    if(bcCurrentUser){renderComments();commentsPanel.classList.add('is-open');}
-    if(focusOptions.commentId){const targetComment=commentsList.querySelector('[data-comment-id="'+focusOptions.commentId+'"]');if(targetComment){targetComment.scrollIntoView({behavior:'smooth',block:'center'});targetComment.style.boxShadow='0 0 0 2px #F28C28';}}
-    if(focusOptions.replyName){commentsInput.focus();}
+    if(bcCurrentUser)renderComments();
+    if(focusOptions.notificationPage)commentsPanel.classList.add('is-open');
+    if(focusOptions.commentId){const targetComment=commentsList.querySelector('[data-comment-id="'+focusOptions.commentId+'"]');if(targetComment){targetComment.style.boxShadow='0 0 0 2px #F28C28';if(focusOptions.notificationPage){requestAnimationFrame(()=>commentsList.scrollTo({top:Math.max(0,targetComment.offsetTop-commentsList.offsetTop-12),behavior:'smooth'}));}else{targetComment.scrollIntoView({behavior:'smooth',block:'center'});}}}
+    if(focusOptions.replyName){if(focusOptions.notificationPage)commentsInput.focus({preventScroll:true});else commentsInput.focus();}
    }
    // Mesure le temps de lecture réel lorsque la carte reste visible (60% minimum).
    if('IntersectionObserver' in window&&bcClient&&bcCurrentUser&&post.author_id!==bcCurrentUser.id){
@@ -6245,7 +6251,7 @@ function applyDRoute(route){
   content.replaceChildren();
   if(commentResult.error){const warning=document.createElement('p');warning.textContent='Les commentaires ne sont pas disponibles pour le moment.';warning.style.cssText='color:#ffd3a3;font-size:12px';content.appendChild(warning);}
   bcRenderPosts([post],reactions,comments,commentProfiles,{[post.id]:shares.length},content,{
-   openComments:commentNotice,commentId:matchedComment?.id||null,replyName:commentNotice?replyName:null
+   openComments:commentNotice,commentId:matchedComment?.id||null,replyName:commentNotice?replyName:null,notificationPage:true
   });
   page.scrollTop=0;
  };
