@@ -5377,17 +5377,13 @@ function applyDRoute(route){
     <div id="bcNotificationsList"><p style="color:#667085;font-size:13px">Chargement des notifications…</p></div>
    </section>
    <section id="bcFriendsPanel" class="bc-tab-panel" style="display:none;text-align:left">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
-     <h3 style="margin:0;color:#1e3260">👥 Mes amis</h3>
-     <span id="bcFriendsCount" style="border-radius:16px;padding:5px 10px;background:#e7f0ff;color:#1877f2;font-size:12px;font-weight:700">0 ami</span>
+    <div style="margin-bottom:14px">
+     <button type="button" onclick="bcNavigate('myfriends')" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;border:1px solid #263e5e;border-radius:13px;background:#10243d;color:#fff;text-align:left;font-size:15px;font-weight:800">
+      <span>👥 Mes amis</span><span aria-hidden="true" style="color:#8ebcff;font-size:20px">›</span>
+     </button>
     </div>
     <h4 style="margin:14px 0 10px;color:#fff;font-size:15px">📩 Demandes d’amitié reçues</h4>
     <div id="bcFriendRequestsList" aria-live="polite" style="margin-bottom:14px"><p style="color:#d1dbea;font-size:13px">Chargement des demandes…</p></div>
-    <div aria-hidden="true" style="height:2px;background:#16a34a;border-radius:2px;margin:14px 0"></div>
-    <h4 style="margin:0 0 10px;color:#fff;font-size:15px">👥 Mes amis</h4>
-    <div id="bcFriendsList" aria-live="polite" style="margin-bottom:20px">
-     <div style="padding:14px;border-radius:12px;background:#f2f4f7;color:#667085;font-size:13px;text-align:center">Chargement de ta liste d’amis…</div>
-    </div>
     <div style="margin:4px 0 18px;padding:0;border:0;border-radius:0;background:transparent;color:inherit">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><h3 style="margin:0;color:#fff;font-size:16px">✨ Suggestions d’amis</h3><button type="button" onclick="bcLoadFriendSuggestions('permanent',true)" style="border:0;border-radius:16px;padding:7px 10px;background:#1877f2;color:#fff;font-size:11px;font-weight:700">Actualiser</button></div>
  <p style="margin:0 0 8px;color:#d1dbea;font-size:12px">Découvre d’autres membres de la communauté BOPE.</p>
@@ -5400,6 +5396,16 @@ function applyDRoute(route){
      <button type="submit" style="border:0;border-radius:20px;padding:0 17px;background:#1877f2;color:#fff;font-weight:700">Rechercher</button>
     </form>
     <div id="bcPeopleResults" aria-live="polite"><p style="color:#667085;font-size:13px">Entre un nom pour découvrir des utilisateurs BOPE.</p></div>
+   </section>
+   <section id="bcMyFriendsPanel" class="bc-tab-panel" style="display:none;text-align:left">
+    <button type="button" onclick="bcNavigate('friends')" style="border:0;border-radius:18px;padding:8px 13px;background:#172b45;color:#fff;font-weight:700;margin-bottom:14px">← Retour aux demandes</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+     <h3 style="margin:0;color:#fff">👥 Mes amis</h3>
+     <span id="bcFriendsCount" style="border-radius:16px;padding:5px 10px;background:#17385c;color:#a9ceff;font-size:12px;font-weight:700">0 ami</span>
+    </div>
+    <div id="bcFriendsList" aria-live="polite" style="margin-bottom:20px">
+     <div style="padding:14px;border-radius:12px;background:#172b45;color:#d1dbea;font-size:13px;text-align:center">Chargement de ta liste d’amis…</div>
+    </div>
    </section>
    <section id="bcGroupsPanel" class="bc-tab-panel" style="display:none;text-align:left">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px">
@@ -7031,6 +7037,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
  window.bcOpenPublicProfile=async function(profileId){
   if(!bcClient||!profileId)return;
   byId('bcFriendsPanel').style.display='none';
+  byId('bcMyFriendsPanel').style.display='none';
   byId('bcTabPanel').style.display='none';
   byId('bcPublicProfilePanel').style.display='block';
   byId('bcPublicPosts').textContent='Chargement des publications…';
@@ -7906,6 +7913,7 @@ window.bcNavigate=function(tab){
   const tabs={
    home:{icon:'🏠',title:'Accueil BOPE',text:'Ton fil d’actualité prendra place ici : publications, photos, vidéos et recommandations intelligentes.'},
    friends:{icon:'👥',title:'Amis et communautés',text:'Recherche des utilisateurs BOPE et envoie-leur une demande d’amitié.'},
+   myfriends:{icon:'👥',title:'Mes amis BOPE',text:'Retrouve les personnes avec qui tu es ami sur BOPE.'},
    videos:{icon:'▶️',title:'BOPE REELS',text:'Découvre les vidéos de la communauté BOPE.'},
    notifications:{icon:'🔔',title:'Notifications',text:'Tu retrouveras ici les nouvelles réactions, commentaires, invitations et activités de ton compte.'},
    messages:{icon:'💬',title:'Messagerie BOPE',text:'Les conversations privées et de groupe seront réunies ici. Nous construirons la messagerie après la navigation.'},
@@ -7930,15 +7938,17 @@ window.bcNavigate=function(tab){
   byId('bcNotificationsPanel').style.display=tab==='notifications'?'block':'none';
   byId('bcMessagesPanel').style.display=tab==='messages'?'block':'none';
   byId('bcFriendsPanel').style.display=tab==='friends'?'block':'none';
+  byId('bcMyFriendsPanel').style.display=tab==='myfriends'?'block':'none';
   byId('bcGroupsPanel').style.display=tab==='groups'?'block':'none';
   byId('bcGroupDetailsPanel').style.display='none';
   byId('bcPublicProfilePanel').style.display='none';
-  byId('bcTabPanel').style.display=(tab==='menu'||tab==='home'||tab==='notifications'||tab==='friends'||tab==='groups'||tab==='messages'||tab==='videos')?'none':'block';
+  byId('bcTabPanel').style.display=(tab==='menu'||tab==='home'||tab==='notifications'||tab==='friends'||tab==='myfriends'||tab==='groups'||tab==='messages'||tab==='videos')?'none':'block';
   byId('bcReelsPanel').style.display=tab==='videos'?'block':'none';
   if(tab==='videos'){const reelsNav=document.querySelector('#bopeCreatorsPage .bc-main-nav');const reelsPanel=byId('bcReelsPanel');if(reelsNav&&reelsPanel)reelsPanel.style.top=Math.max(0,reelsNav.getBoundingClientRect().bottom)+'px';window.bcLoadReels();}
   if(tab==='notifications')window.bcLoadNotifications();
   if(tab==='messages')window.bcLoadConversations();
   if(tab==='friends'){window.bcLoadFriends();window.bcLoadFriendSuggestions('permanent',true);byId('bcPeopleSearchInput').focus();}
+  if(tab==='myfriends')window.bcLoadFriends();
   if(tab==='groups')window.bcLoadGroups();
   if(tab==='performance')bcLoadPerformance();
   if(tab==='advisor')bcLoadAdvisor();
