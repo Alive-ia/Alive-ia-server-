@@ -5377,6 +5377,13 @@ function applyDRoute(route){
     <div id="bcNotificationsList"><p style="color:#667085;font-size:13px">Chargement des notifications…</p></div>
    </section>
    <section id="bcFriendsPanel" class="bc-tab-panel" style="display:none;text-align:left">
+    <h3 style="margin:0 0 6px;color:#1e3260">🔎 Trouver des amis</h3>
+    <p style="margin:0 0 12px;color:#667085;font-size:13px">Recherche une personne par son nom ou son nom d’utilisateur BOPE.</p>
+    <form id="bcPeopleSearchForm" style="display:flex;gap:8px;margin-bottom:14px">
+     <input id="bcPeopleSearchInput" type="search" maxlength="40" placeholder="Nom ou @utilisateur" autocomplete="off" style="flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:20px;padding:11px 14px;font-size:14px">
+     <button type="submit" style="border:0;border-radius:20px;padding:0 17px;background:#1877f2;color:#fff;font-weight:700">Rechercher</button>
+    </form>
+    <div id="bcPeopleResults" aria-live="polite"><p style="color:#667085;font-size:13px">Entre un nom pour découvrir des utilisateurs BOPE.</p></div>
     <div style="margin-bottom:14px">
      <button type="button" onclick="bcNavigate('myfriends')" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;border:1px solid #263e5e;border-radius:13px;background:#10243d;color:#fff;text-align:left;font-size:15px;font-weight:800">
       <span>👥 Mes amis</span><span aria-hidden="true" style="color:#8ebcff;font-size:20px">›</span>
@@ -5389,13 +5396,6 @@ function applyDRoute(route){
  <p style="margin:0 0 8px;color:#d1dbea;font-size:12px">Découvre d’autres membres de la communauté BOPE.</p>
  <div id="bcPermanentSuggestions" aria-live="polite"><p style="color:#d1dbea;font-size:13px">Chargement des suggestions…</p></div>
 </div>
-    <h3 style="margin:0 0 6px;color:#1e3260">🔎 Trouver des amis</h3>
-    <p style="margin:0 0 12px;color:#667085;font-size:13px">Recherche une personne par son nom ou son nom d’utilisateur BOPE.</p>
-    <form id="bcPeopleSearchForm" style="display:flex;gap:8px;margin-bottom:14px">
-     <input id="bcPeopleSearchInput" type="search" maxlength="40" placeholder="Nom ou @utilisateur" autocomplete="off" style="flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:20px;padding:11px 14px;font-size:14px">
-     <button type="submit" style="border:0;border-radius:20px;padding:0 17px;background:#1877f2;color:#fff;font-weight:700">Rechercher</button>
-    </form>
-    <div id="bcPeopleResults" aria-live="polite"><p style="color:#667085;font-size:13px">Entre un nom pour découvrir des utilisateurs BOPE.</p></div>
    </section>
    <section id="bcMyFriendsPanel" class="bc-tab-panel" style="display:none;text-align:left">
     <button type="button" onclick="bcNavigate('friends')" style="border:0;border-radius:18px;padding:8px 13px;background:#172b45;color:#fff;font-weight:700;margin-bottom:14px">← Retour aux demandes</button>
