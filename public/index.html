@@ -6685,18 +6685,32 @@ async function bcCallAlertAdmin(payload){
      const {error:updateError}=await bcClient.from('bope_friend_requests').update({status:'accepted'}).eq('id',request.id).eq('recipient_id',bcCurrentUser.id).eq('status','pending');
      if(updateError){accept.disabled=false;reject.disabled=false;accept.textContent='Accepter';byId('bcAccountMessage').textContent='Impossible d’accepter : '+updateError.message;return;}
      await bcClient.from('bope_notifications').update({is_read:true}).eq('id',n.id).eq('recipient_id',bcCurrentUser.id);
-     await window.bcLoadNotifications();
+     await window.bcLoadFriends();await window.bcLoadNotifications();
     });
     reject.addEventListener('click',async e=>{
      e.stopPropagation();accept.disabled=true;reject.disabled=true;reject.textContent='Refus…';
      const {error:updateError}=await bcClient.from('bope_friend_requests').update({status:'rejected'}).eq('id',request.id).eq('recipient_id',bcCurrentUser.id).eq('status','pending');
      if(updateError){accept.disabled=false;reject.disabled=false;reject.textContent='Refuser';byId('bcAccountMessage').textContent='Impossible de refuser : '+updateError.message;return;}
      await bcClient.from('bope_notifications').update({is_read:true}).eq('id',n.id).eq('recipient_id',bcCurrentUser.id);
-     await window.bcLoadNotifications();
+     await window.bcLoadFriends();await window.bcLoadNotifications();
     });
     actions.append(accept,reject);copy.appendChild(actions);
    }
-   row.addEventListener('click',async()=>{if(!n.is_read)await bcClient.from('bope_notifications').update({is_read:true}).eq('id',n.id).eq('recipient_id',bcCurrentUser.id);if(n.post_id)window.location.href='/publication/'+n.post_id;else window.bcLoadNotifications();});
+   row.setAttribute('role','button');row.tabIndex=0;
+   const openNotification=async()=>{
+    if(!n.is_read){const {error:readError}=await bcClient.from('bope_notifications').update({is_read:true}).eq('id',n.id).eq('recipient_id',bcCurrentUser.id);if(!readError)n.is_read=true;}
+    if(n.notification_type==='friend_request'){
+     window.bcNavigate('friends');await window.bcLoadFriends();
+     const target=request?document.querySelector('[data-friend-request-id="'+request.id+'"]'):null;
+     if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.style.background='rgba(22,163,74,.16)';setTimeout(()=>{target.style.background='';},2200);}
+     await window.bcLoadNotifications();return;
+    }
+    if(n.post_id){window.location.href='/publication/'+n.post_id;return;}
+    if((n.notification_type==='story_reply'||n.notification_type==='story_reaction')&&profile.id){window.bcOpenPublicProfile(profile.id);return;}
+    await window.bcLoadNotifications();
+   };
+   row.addEventListener('click',openNotification);
+   row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openNotification();}});
    box.appendChild(row);
   });
  };
@@ -6949,7 +6963,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
      const requestMap={};(requestProfiles||[]).forEach(p=>requestMap[p.id]=p);
      pending.forEach(request=>{
       const person=requestMap[request.sender_id]||{};
-      const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.12)';
+      const row=document.createElement('div');row.dataset.friendRequestId=request.id;row.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.12)';
       const avatar=person.avatar_url?document.createElement('img'):document.createElement('div');
       avatar.style.cssText='width:48px;height:48px;flex:0 0 48px;border-radius:50%;object-fit:cover;background:#292342;display:grid;place-items:center';
       if(person.avatar_url){avatar.src=person.avatar_url;avatar.alt='Photo de profil';}else avatar.textContent='👤';
