@@ -202,6 +202,98 @@ app.get('/api/supabase-config', (req, res) => {
 });
 
 
+
+ 
+// BOPE SOCIAL — bibliothèque de stickers illustrés.
+// L'UID est vérifié côté serveur après validation du jeton Supabase.
+const BOPE_STICKER_ADMIN_UID = '09624cf3-8cb8-4e15-801d-174cf87938a6';
+const BOPE_STICKER_CATEGORIES = ['Congo','Humour','Amour','Emotions','Salutations','Spiritualite','Fetes','Amitie'];
+function bopeStickerStorageConfig() {
+  const url = String(process.env.SUPABASE_URL || '').replace(/\\/+$/, '');
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  const publishable = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '';
+  if (!url || !key || !publishable) throw new Error('Stockage des stickers non configuré.');
+  return { url, key, publishable };
+}
+async function bopeStickerAuthenticatedUser(req) {
+  const match = String(req.get('authorization') || '').match(/^Bearer\\s+(.+)$/i);
+  if (!match) return null;
+  const cfg = bopeStickerStorageConfig();
+  const response = await fetch(cfg.url + '/auth/v1/user', {
+    headers: { apikey: cfg.publishable, Authorization: 'Bearer ' + match[1] }
+  });
+  if (!response.ok) return null;
+  const user = await response.json();
+  return user && user.id ? user : null;
+}
+app.get('/api/bope-stickers', async (req, res) => {
+  try {
+    const cfg = bopeStickerStorageConfig();
+    const results = await Promise.all(BOPE_STICKER_CATEGORIES.map(async category => {
+      const response = await fetch(cfg.url + '/storage/v1/object/list/bope-stickers', {
+        method: 'POST',
+        headers: { apikey: cfg.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prefix: 'illustrated/' + category, limit: 200, offset: 0, sortBy: { column: 'name', order: 'asc' } })
+      });
+      if (!response.ok) throw new Error('Lecture du catalogue impossible.');
+      const files = await response.json();
+      return (Array.isArray(files) ? files : []).filter(file => file && file.name && /\\.(png|jpe?g|webp|gif)$/i.test(file.name))
+        .map(file => {
+          const path = 'illustrated/' + category + '/' + file.name;
+          return { name: file.name.replace(/\\.(png|jpe?g|webp|gif)$/i, '').replace(/[-_]+/g, ' '), category, path,
+            url: cfg.url + '/storage/v1/object/public/bope-stickers/' + path.split('/').map(encodeURIComponent).join('/') };
+        });
+    }));
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json({ stickers: results.flat() });
+  } catch (error) {
+    console.error('BOPE STICKERS LIST:', error.message);
+    res.status(503).json({ error: 'La bibliothèque illustrée est momentanément indisponible.' });
+  }
+});
+app.post('/api/bope-stickers/upload', async (req, res) => {
+  try {
+    const user = await bopeStickerAuthenticatedUser(req);
+    if (!user) return res.status(401).json({ error: 'Session BOPE SOCIAL invalide. Reconnecte-toi.' });
+    if (user.id !== BOPE_STICKER_ADMIN_UID) return res.status(403).json({ error: 'Seul le compte administrateur ALIVE BOPE peut publier des stickers.' });
+    const name = String(req.body && req.body.name || '').trim();
+    const category = String(req.body && req.body.category || '');
+    const mime = String(req.body && req.body.mimeType || '');
+    const encoded = String(req.body && req.body.fileBase64 || '');
+    if (name.length < 2 || name.length > 70 || !BOPE_STICKER_CATEGORIES.includes(category)) return res.status(400).json({ error: 'Nom ou catégorie invalide.' });
+    if (!['image/png','image/jpeg','image/webp','image/gif'].includes(mime)) return res.status(400).json({ error: 'Format accepté : PNG, JPEG, WebP ou GIF.' });
+    if (!encoded || encoded.length > 2900000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) return res.status(400).json({ error: 'Fichier vide ou trop volumineux (maximum 2 Mo).' });
+    const bytes = Buffer.from(encoded, 'base64');
+    if (!bytes.length || bytes.length > 2097152) return res.status(413).json({ error: 'Chaque sticker doit faire 2 Mo maximum.' });
+    const signatures = {
+      'image/png': bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),
+      'image/jpeg': bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255,
+      'image/webp': bytes.length > 12 && bytes.toString('ascii',0,4) === 'RIFF' && bytes.toString('ascii',8,12) === 'WEBP',
+      'image/gif': bytes.toString('ascii',0,3) === 'GIF'
+    };
+    if (!signatures[mime]) return res.status(400).json({ error: 'Le contenu du fichier ne correspond pas à son format.' });
+    const slug = name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+    if (!slug) return res.status(400).json({ error: 'Nom de fichier invalide.' });
+    const ext = mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : mime === 'image/gif' ? 'gif' : 'png';
+    const filePath = 'illustrated/' + category + '/' + slug + '.' + ext;
+    const cfg = bopeStickerStorageConfig();
+    const upload = await fetch(cfg.url + '/storage/v1/object/bope-stickers/' + filePath.split('/').map(encodeURIComponent).join('/'), {
+      method: 'POST',
+      headers: { apikey: cfg.key, 'Content-Type': mime, 'x-upsert': 'false', 'Cache-Control': 'public, max-age=31536000' },
+      body: bytes
+    });
+    if (!upload.ok) {
+      const detail = await upload.text();
+      console.error('BOPE STICKER UPLOAD:', upload.status, detail.slice(0,300));
+      return res.status(upload.status === 409 ? 409 : 502).json({ error: upload.status === 409 ? 'Ce sticker existe déjà. Change son nom.' : 'Échec du stockage du sticker.' });
+    }
+    res.status(201).json({ ok: true, name, category, path: filePath,
+      url: cfg.url + '/storage/v1/object/public/bope-stickers/' + filePath.split('/').map(encodeURIComponent).join('/') });
+  } catch (error) {
+    console.error('BOPE STICKER UPLOAD:', error.message);
+    res.status(503).json({ error: 'Publication impossible pour le moment.' });
+  }
+});
  // === BOPE SPORTS : PROXY SPORTScore AVEC CACHE ===
  const bopeSportsCache = new Map();
  const BOPE_SPORTS_CACHE_MS = 60 * 1000;
