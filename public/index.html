@@ -6702,26 +6702,6 @@ async function bcCallAlertAdmin(payload){
    const defaultMessage=n.notification_type==='reaction'?'a réagi à ta publication.':n.notification_type==='friend_request'?'t’a envoyé une demande d’amitié.':n.notification_type==='share'?'a repartagé ta publication.':n.notification_type==='story_reply'?'a répondu à ta Story.':n.notification_type==='story_reaction'?'a réagi à ta Story.':'a commenté ta publication.';
    const msg=document.createElement('span');msg.textContent=' '+(n.message||defaultMessage);
    const date=document.createElement('small');date.textContent=bcSafeDate(n.created_at);copy.append(strong,msg,date);row.append(avatar,copy);
-   if(n.notification_type==='story_reply'||n.notification_type==='story_reaction'){
-    const reply=document.createElement('button');reply.type='button';reply.textContent='Répondre en privé';reply.style.cssText='display:block;margin:9px 0 2px 48px;border:0;border-radius:18px;padding:8px 14px;background:#c62828;color:#fff;font-weight:700';
-    reply.addEventListener('click',async e=>{
-     e.stopPropagation();
-     if(!profile.id){byId('bcAccountMessage').textContent='Profil de cet utilisateur introuvable.';return;}
-     await bcClient.from('bope_notifications').update({is_read:true}).eq('id',n.id).eq('recipient_id',bcCurrentUser.id);
-     let storyContext=null;
-     if(n.notification_type==='story_reply'&&n.story_reply_id){
-      const {data:replyData}=await bcClient.from('bope_story_replies').select('id,story_id,sender_id,content,created_at').eq('id',n.story_reply_id).maybeSingle();
-      if(replyData){
-       let storyData=null;
-       if(replyData.story_id){const result=await bcClient.from('bope_stories').select('media_url,media_type,caption').eq('id',replyData.story_id).maybeSingle();storyData=result.data;}
-       storyContext={reply:replyData,story:storyData};
-      }
-     }
-     window.bcNavigate('messages');
-     await window.bcOpenConversation(profile,storyContext);
-    });
-    copy.appendChild(reply);
-   }
    const request=n.notification_type==='friend_request'?requestMap[n.actor_id]:null;
    if(request){
     const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:9px 0 2px 48px';
