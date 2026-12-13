@@ -209,14 +209,14 @@ app.get('/api/supabase-config', (req, res) => {
 const BOPE_STICKER_ADMIN_UID = '09624cf3-8cb8-4e15-801d-174cf87938a6';
 const BOPE_STICKER_CATEGORIES = ['Congo','Humour','Amour','Emotions','Salutations','Spiritualite','Fetes','Amitie'];
 function bopeStickerStorageConfig() {
-  const url = String(process.env.SUPABASE_URL || '').replace(/\\/+$/, '');
+  const url = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
   const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
   const publishable = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '';
   if (!url || !key || !publishable) throw new Error('Stockage des stickers non configuré.');
   return { url, key, publishable };
 }
 async function bopeStickerAuthenticatedUser(req) {
-  const match = String(req.get('authorization') || '').match(/^Bearer\\s+(.+)$/i);
+  const match = String(req.get('authorization') || '').match(/^Bearer\s+(.+)$/i);
   if (!match) return null;
   const cfg = bopeStickerStorageConfig();
   const response = await fetch(cfg.url + '/auth/v1/user', {
@@ -237,10 +237,10 @@ app.get('/api/bope-stickers', async (req, res) => {
       });
       if (!response.ok) throw new Error('Lecture du catalogue impossible.');
       const files = await response.json();
-      return (Array.isArray(files) ? files : []).filter(file => file && file.name && /\\.(png|jpe?g|webp|gif)$/i.test(file.name))
+      return (Array.isArray(files) ? files : []).filter(file => file && file.name && /\.(png|jpe?g|webp|gif)$/i.test(file.name))
         .map(file => {
           const path = 'illustrated/' + category + '/' + file.name;
-          return { name: file.name.replace(/\\.(png|jpe?g|webp|gif)$/i, '').replace(/[-_]+/g, ' '), category, path,
+          return { name: file.name.replace(/\.(png|jpe?g|webp|gif)$/i, '').replace(/[-_]+/g, ' '), category, path,
             url: cfg.url + '/storage/v1/object/public/bope-stickers/' + path.split('/').map(encodeURIComponent).join('/') };
         });
     }));
@@ -272,7 +272,7 @@ app.post('/api/bope-stickers/upload', async (req, res) => {
       'image/gif': bytes.toString('ascii',0,3) === 'GIF'
     };
     if (!signatures[mime]) return res.status(400).json({ error: 'Le contenu du fichier ne correspond pas à son format.' });
-    const slug = name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+    const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
     if (!slug) return res.status(400).json({ error: 'Nom de fichier invalide.' });
     const ext = mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : mime === 'image/gif' ? 'gif' : 'png';
     const filePath = 'illustrated/' + category + '/' + slug + '.' + ext;
