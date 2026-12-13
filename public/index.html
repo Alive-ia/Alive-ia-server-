@@ -5960,9 +5960,9 @@ function applyDRoute(route){
   status.classList.add('show');status.textContent='100%';status.setAttribute('aria-label','Téléchargement terminé');
   return blob;
  }
- function bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts){
-  const list=byId('bcPostsList');list.replaceChildren();
-  byId('bcPostsEmpty').style.display=posts.length?'none':'block';
+ function bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts,targetList,focusOptions){
+  const list=targetList||byId('bcPostsList');list.replaceChildren();
+  if(!targetList)byId('bcPostsEmpty').style.display=posts.length?'none':'block';
   posts.forEach(post=>{
    const card=document.createElement('article');card.className='bc-post-card';card.dataset.postId=post.id;card.style.position='relative';
    const head=document.createElement('div');head.className='bc-post-author';
@@ -6030,7 +6030,7 @@ function applyDRoute(route){
    commentsHead.append(commentsTitle,commentsClose);
    const commentsList=document.createElement('div');commentsList.className='bc-reel-comments-list';
    const commentsForm=document.createElement('form');commentsForm.className='bc-reel-comments-form';
-   const commentsInput=document.createElement('textarea');commentsInput.className='bc-reel-comments-input';commentsInput.rows=1;commentsInput.maxLength=2000;commentsInput.placeholder='Écris un commentaire…';commentsInput.setAttribute('aria-label','Écris un commentaire');
+   const commentsInput=document.createElement('textarea');commentsInput.className='bc-reel-comments-input';commentsInput.rows=1;commentsInput.maxLength=2000;commentsInput.placeholder=focusOptions&&focusOptions.replyName?'Répondre à '+focusOptions.replyName+'…':'Écris un commentaire…';commentsInput.setAttribute('aria-label',commentsInput.placeholder);
    const commentsSend=document.createElement('button');commentsSend.type='submit';commentsSend.className='bc-reel-comments-send';commentsSend.textContent='Envoyer';
    commentsForm.append(commentsInput,commentsSend);commentsPanel.append(commentsHead,commentsList,commentsForm);
    const renderComments=()=>{
@@ -6038,7 +6038,8 @@ function applyDRoute(route){
     if(!postComments.length){const empty=document.createElement('div');empty.className='bc-reel-comments-empty';empty.textContent='Aucun commentaire pour le moment. Sois le premier à commenter !';commentsList.appendChild(empty);return;}
     [...postComments].reverse().forEach(row=>{
      const profile=(commentProfiles||{})[row.author_id]||{};
-     const line=document.createElement('div');line.className='bc-reel-comment-row';
+     const line=document.createElement('div');line.className='bc-reel-comment-row';line.dataset.commentId=row.id||'';
+     if(focusOptions&&focusOptions.commentId===row.id){line.style.cssText='outline:2px solid #F28C28;background:#fff3df;border-radius:12px;padding:8px;margin:5px 0';}
      if(profile.avatar_url){const avatar=document.createElement('img');avatar.className='bc-reel-comment-avatar';avatar.src=profile.avatar_url;avatar.alt='';line.appendChild(avatar);}
      else{const avatar=document.createElement('div');avatar.className='bc-reel-comment-avatar bc-reel-comment-avatar-fallback';avatar.textContent='👤';line.appendChild(avatar);}
      const body=document.createElement('div');body.className='bc-reel-comment-body';
@@ -6125,6 +6126,11 @@ function applyDRoute(route){
     card.appendChild(feedbackBar);
    }
    card.append(commentsPanel,sharePanel);list.appendChild(card);
+   if(focusOptions&&focusOptions.openComments){
+    if(bcCurrentUser){renderComments();commentsPanel.classList.add('is-open');}
+    if(focusOptions.commentId){const targetComment=commentsList.querySelector('[data-comment-id="'+focusOptions.commentId+'"]');if(targetComment){targetComment.scrollIntoView({behavior:'smooth',block:'center'});targetComment.style.boxShadow='0 0 0 2px #F28C28';}}
+    if(focusOptions.replyName){commentsInput.focus();}
+   }
    // Mesure le temps de lecture réel lorsque la carte reste visible (60% minimum).
    if('IntersectionObserver' in window&&bcClient&&bcCurrentUser&&post.author_id!==bcCurrentUser.id){
     window.bcRecordedPostViews=window.bcRecordedPostViews||new Set();
@@ -6199,6 +6205,49 @@ function applyDRoute(route){
   if(forYou){forYou.style.background=next==='personalized'?'#3a5fd0':'#202020';forYou.style.color=next==='personalized'?'#fff':'#ddd';forYou.style.borderColor=next==='personalized'?'#3a5fd0':'#444';}
   if(newest){newest.style.background=next==='recent'?'#3a5fd0':'#202020';newest.style.color=next==='recent'?'#fff':'#ddd';newest.style.borderColor=next==='recent'?'#3a5fd0':'#444';}
   window.bcLoadPosts(true);
+ };
+
+ window.bcOpenNotificationPost=async function(notification,actorProfile){
+  if(!bcClient||!bcCurrentUser||!notification||!notification.post_id)return;
+  const page=document.getElementById('bcNotificationPostFocus')||(()=>{
+   const panel=document.createElement('section');panel.id='bcNotificationPostFocus';
+   panel.style.cssText='display:none;position:fixed;inset:0;z-index:100000;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#101827;padding:env(safe-area-inset-top) 12px calc(18px + env(safe-area-inset-bottom));';
+   const bar=document.createElement('div');bar.style.cssText='position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:9px 0 12px;background:#101827;';
+   const feed=document.createElement('button');feed.type='button';feed.textContent='← Fil d’actualité';feed.style.cssText='flex:1;min-height:42px;border:0;border-radius:22px;padding:9px 12px;background:#F28C28;color:#fff;font-weight:800;font-size:13px;box-shadow:0 3px 10px #0005;';
+   const notices=document.createElement('button');notices.type='button';notices.textContent='🔔 Notifications';notices.style.cssText='flex:1;min-height:42px;border:1px solid #7892b7;border-radius:22px;padding:9px 12px;background:#203653;color:#fff;font-weight:800;font-size:13px;';
+   const title=document.createElement('div');title.textContent='Publication';title.style.cssText='color:#dce8fa;font-size:13px;font-weight:800;margin:2px 2px 10px;';
+   const content=document.createElement('div');content.id='bcNotificationPostFocusContent';
+   feed.addEventListener('click',()=>{panel.style.display='none';window.bcNavigate('home');});
+   notices.addEventListener('click',()=>{panel.style.display='none';window.bcNavigate('notifications');});
+   bar.append(feed,notices);panel.append(bar,title,content);document.body.appendChild(panel);return panel;
+  })();
+  const content=page.querySelector('#bcNotificationPostFocusContent');content.replaceChildren();
+  const loading=document.createElement('p');loading.textContent='Chargement de la publication…';loading.style.cssText='color:#dce8fa;text-align:center;padding:24px 8px';content.appendChild(loading);
+  page.style.display='block';page.scrollTop=0;
+  const {data:post,error:postError}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,created_at,profiles(display_name,username,avatar_url)').eq('id',notification.post_id).maybeSingle();
+  if(postError||!post){content.textContent=postError?'Publication indisponible : '+postError.message:'Cette publication n’est plus disponible.';return;}
+  const [reactionResult,commentResult,shareResult]=await Promise.all([
+   bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').eq('post_id',post.id),
+   bcClient.from('bope_post_comments').select('id,post_id,author_id,content,created_at,updated_at').eq('post_id',post.id).order('created_at',{ascending:true}),
+   bcClient.from('bope_post_shares').select('id,post_id,user_id,comment,created_at').eq('post_id',post.id)
+  ]);
+  const reactions=reactionResult.data||[],comments=commentResult.data||[],shares=shareResult.data||[];
+  const authorIds=[...new Set(comments.map(row=>row.author_id).concat(notification.actor_id||[]).filter(Boolean))];
+  let commentProfiles={};
+  if(authorIds.length){const {data:profiles}=await bcClient.from('profiles').select('id,display_name,avatar_url').in('id',authorIds);(profiles||[]).forEach(profile=>commentProfiles[profile.id]=profile);}
+  const commentNotice=String(notification.notification_type||'').toLowerCase().includes('comment');
+  let matchedComment=null;
+  if(commentNotice&&notification.actor_id){
+   const targetTime=Date.parse(notification.created_at||'')||Date.now();
+   matchedComment=comments.filter(row=>row.author_id===notification.actor_id).sort((a,b)=>Math.abs(Date.parse(a.created_at||0)-targetTime)-Math.abs(Date.parse(b.created_at||0)-targetTime))[0]||null;
+  }
+  const replyName=(actorProfile&&actorProfile.display_name)||commentProfiles[notification.actor_id]?.display_name||'cet utilisateur';
+  content.replaceChildren();
+  if(commentResult.error){const warning=document.createElement('p');warning.textContent='Les commentaires ne sont pas disponibles pour le moment.';warning.style.cssText='color:#ffd3a3;font-size:12px';content.appendChild(warning);}
+  bcRenderPosts([post],reactions,comments,commentProfiles,{[post.id]:shares.length},content,{
+   openComments:commentNotice,commentId:matchedComment?.id||null,replyName:commentNotice?replyName:null
+  });
+  page.scrollTop=0;
  };
  window.bcLoadPosts=async function(markSeen=false){
   if(!bcClient)return;
@@ -6732,7 +6781,7 @@ async function bcCallAlertAdmin(payload){
      if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.style.background='rgba(22,163,74,.16)';setTimeout(()=>{target.style.background='';},2200);}
      await window.bcLoadNotifications();return;
     }
-    if(n.post_id){window.location.href='/publication/'+n.post_id;return;}
+    if(n.post_id){await window.bcOpenNotificationPost(n,profile);await window.bcLoadNotifications();return;}
     if((n.notification_type==='story_reply'||n.notification_type==='story_reaction')&&profile.id){window.bcOpenPublicProfile(profile.id);return;}
     await window.bcLoadNotifications();
    };
