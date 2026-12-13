@@ -849,6 +849,7 @@
 .bj-skill-remove-media{background:#0f172a!important;color:#fff!important}
 .bj-skill-card-media img,.bj-skill-card-media video{border:1px solid #dbe3ed!important}
 
+#bopeStickerPicker .bsp-illustration{display:block;width:76px;height:76px;object-fit:contain;grid-column:1/-1;margin:auto;}
 </style><style id="bope-voice-wave-refresh">
 #bcMessagesPanel #bcChatMessages .bc-voice-waveform{height:30px!important;gap:2px!important;justify-content:space-between!important}
 #bcMessagesPanel #bcChatMessages .bc-voice-waveform i{flex:1 1 4px!important;min-width:3px!important;max-width:5px!important;border-radius:2px!important;opacity:1!important}
@@ -7353,6 +7354,25 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
  window.bcSetReplyTarget=function(msg){bcReplyTarget=msg;const panel=byId('bcReplyComposerContext'),label=byId('bcReplyComposerText'),input=byId('bcChatInput');label.textContent='↩️ Réponse à : '+(msg.content||'').slice(0,100);panel.style.display='block';input.placeholder='Écris ta réponse…';input.focus();};
  window.bcClearReplyTarget=function(){bcReplyTarget=null;const panel=byId('bcReplyComposerContext');if(panel)panel.style.display='none';const input=byId('bcChatInput');input.placeholder='Écris un message…';};
  byId('bcCancelReply').addEventListener('click',window.bcClearReplyTarget);
+
+ window.bcSendStickerImage=async function(stickerUrl,stickerName){
+  const chat=bcActiveChat,user=bcCurrentUser,client=bcClient;
+  if(!chat||!user||!client)throw new Error('Ouvre une conversation et connecte-toi à BOPE SOCIAL.');
+  const response=await fetch(stickerUrl);if(!response.ok)throw new Error('Sticker indisponible.');
+  const blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('Fichier sticker invalide.');
+  const ext=blob.type==='image/jpeg'?'jpg':blob.type==='image/webp'?'webp':blob.type==='image/gif'?'gif':'png';
+  const file=new File([blob],(stickerName||'Sticker BOPE')+'.'+ext,{type:blob.type});
+  if(file.size>2097152)throw new Error('Ce sticker dépasse 2 Mo.');
+  const path=user.id+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'_'+Math.random().toString(36).slice(2))+'.'+ext;
+  const uploaded=await client.storage.from('bope-chat-media').upload(path,file,{contentType:file.type,upsert:false});
+  if(uploaded.error)throw uploaded.error;
+  const payload={sender_id:user.id,recipient_id:chat.id,content:stickerName||'Sticker BOPE',media_path:path,media_type:file.type};
+  if(bcReplyTarget&&bcReplyTarget.id)payload.reply_to_message_id=bcReplyTarget.id;
+  const inserted=await client.from('bope_messages').insert(payload);
+  if(inserted.error){await client.storage.from('bope-chat-media').remove([path]);throw inserted.error;}
+  if(bcReplyTarget)window.bcClearReplyTarget();
+  await window.bcLoadChatMessages(true);
+ };
  window.bcLoadChatMessages=async function(forceBottom=false){
   if(!bcActiveChat||!bcClient||!bcCurrentUser)return;
   const chatSnapshot=bcActiveChat,userSnapshot=bcCurrentUser,clientSnapshot=bcClient;
@@ -9781,6 +9801,17 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 <div id="bopeStickerPicker" aria-hidden="true">
  <section class="bsp-sheet" role="dialog" aria-modal="true" aria-label="Bibliothèque de stickers BOPE">
   <header class="bsp-head"><div><strong>🇨🇩 BOPE STICKERS</strong><small>Expressions, drapeaux et émotions du monde entier</small></div><button type="button" class="bsp-close" id="bspClose" aria-label="Fermer">×</button></header>
+
+  <div id="bspAdminPanel" style="display:none;margin:0 12px 10px;padding:12px;border:1px solid #31527a;border-radius:12px;background:#10233b;color:#fff">
+   <strong style="display:block;font-size:13px;margin-bottom:8px">＋ Ajouter un sticker illustré</strong>
+   <input id="bspAdminName" type="text" maxlength="70" placeholder="Nom du sticker" style="box-sizing:border-box;width:100%;margin-bottom:7px;padding:10px;border:1px solid #42658c;border-radius:8px;background:#0b1b30;color:#fff">
+   <select id="bspAdminCategory" style="box-sizing:border-box;width:100%;margin-bottom:7px;padding:10px;border:1px solid #42658c;border-radius:8px;background:#0b1b30;color:#fff">
+    <option value="Congo">Congo</option><option value="Humour">Humour</option><option value="Amour">Amour</option><option value="Emotions">Émotions</option><option value="Salutations">Salutations</option><option value="Spiritualite">Spiritualité</option><option value="Fetes">Fêtes</option><option value="Amitie">Amitié</option>
+   </select>
+   <input id="bspAdminFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" style="width:100%;margin-bottom:8px;color:#dbeafe">
+   <button id="bspAdminPublish" type="button" style="width:100%;padding:10px;border:0;border-radius:8px;background:#e65b32;color:#fff;font-weight:800">Publier le sticker</button>
+   <small id="bspAdminStatus" style="display:block;margin-top:7px;color:#b9d5f4">PNG transparent recommandé · 2 Mo maximum.</small>
+  </div>
   <input id="bspSearch" class="bsp-search" type="search" placeholder="Rechercher un sticker..." autocomplete="off">
   <nav class="bsp-cats" id="bspCategories" aria-label="Catégories"></nav>
   <div class="bsp-grid" id="bspGrid"></div>
@@ -9806,15 +9837,23 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
  const flagData=flagCodes.map((code,i)=>[String.fromCodePoint(...[...code].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)),flagNames[i],'Drapeaux']);
  const congoData=[['🇨🇩','Drapeau RDC','Congo'],['Naza bien','Naza bien','Congo'],['Eloko','Eloko','Congo'],['Yaka','Yaka','Congo'],['Pona yo','Pona yo','Congo'],['Mokolo','Mokolo','Congo'],['Mbote','Mbote','Congo'],['Bolingo','Bolingo','Congo']];
  const allData=data.concat(congoData,flagData);
- const categories=['Tout','Favoris','Congo','Humour','Amour','Émotions','Drapeaux','Fêtes','Réactions','Spiritualité','Quotidien','Animaux'];
+ const categories=['Tout','Favoris','Illustrés','Congo','Humour','Amour','Émotions','Drapeaux','Fêtes','Réactions','Spiritualité','Quotidien','Animaux'];
+ let illustrated=[];
+ const adminUid='09624cf3-8cb8-4e15-801d-174cf87938a6';
+ const adminPanel=document.getElementById('bspAdminPanel');
+ const socialContext=()=>typeof window.bjGetSocialContext==='function'?window.bjGetSocialContext():{client:null,user:null};
+ async function loadIllustrated(){try{const response=await fetch('/api/bope-stickers',{cache:'no-store'});if(!response.ok)throw new Error('Catalogue indisponible');const payload=await response.json();illustrated=Array.isArray(payload.stickers)?payload.stickers:[];}catch(error){console.warn('BOPE stickers illustrés:',error.message);}}
+ function showAdminPanel(){const ctx=socialContext();adminPanel.style.display=ctx.user&&ctx.user.id===adminUid?'block':'none';}
+ const publishButton=document.getElementById('bspAdminPublish');
+ publishButton.addEventListener('click',async()=>{const ctx=socialContext(),name=document.getElementById('bspAdminName').value.trim(),category=document.getElementById('bspAdminCategory').value,file=document.getElementById('bspAdminFile').files[0],status=document.getElementById('bspAdminStatus');if(!ctx.user||ctx.user.id!==adminUid){status.textContent='Accès réservé à ALIVE BOPE.';return;}if(!name||!file){status.textContent='Indique le nom et choisis une image.';return;}if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>2097152){status.textContent='PNG, JPEG, WebP ou GIF · 2 Mo maximum.';return;}publishButton.disabled=true;status.textContent='Publication en cours…';try{const session=await ctx.client.auth.getSession();if(session.error)throw session.error;if(!session.data?.session?.access_token)throw new Error('Reconnecte-toi à BOPE SOCIAL.');const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('Lecture du fichier impossible.'));reader.readAsDataURL(file);});const response=await fetch('/api/bope-stickers/upload',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.data.session.access_token},body:JSON.stringify({name,category,mimeType:file.type,fileBase64:base64})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Publication impossible.');document.getElementById('bspAdminName').value='';document.getElementById('bspAdminFile').value='';status.textContent='✓ Sticker publié dans la bibliothèque.';await loadIllustrated();active='Illustrés';renderCats();renderGrid();}catch(error){status.textContent=error.message||'Erreur de publication.';}finally{publishButton.disabled=false;}});
  let active='Tout',favorites=new Set();try{favorites=new Set(JSON.parse(localStorage.getItem('bopeStickerFavorites')||'[]'));}catch(e){}
  function save(){try{localStorage.setItem('bopeStickerFavorites',JSON.stringify([...favorites]));}catch(e){}}
  function renderCats(){cats.replaceChildren();categories.forEach(name=>{const b=document.createElement('button');b.type='button';b.className='bsp-cat'+(active===name?' active':'');b.textContent=name==='Favoris'?'⭐ Favoris':name;b.addEventListener('click',()=>{active=name;renderCats();renderGrid();});cats.appendChild(b);});}
- function renderGrid(){const q=(search.value||'').trim().toLocaleLowerCase();grid.replaceChildren();const rows=allData.filter(x=>(active==='Tout'||(active==='Favoris'?favorites.has(x[0]+'|'+x[1]):x[2]===active))&&(!q||(x[1]+' '+x[2]+' '+x[0]).toLocaleLowerCase().includes(q)));
+ function renderGrid(){const q=(search.value||'').trim().toLocaleLowerCase();grid.replaceChildren();const illustratedRows=illustrated.map(x=>[x.url,x.name,'Illustrés',x.path]);const source=active==='Illustrés'?illustratedRows:active==='Tout'?allData.concat(illustratedRows):active==='Favoris'?allData.concat(illustratedRows):allData;const rows=source.filter(x=>(active==='Tout'||(active==='Favoris'?favorites.has(x[3]?'img|'+x[3]:x[0]+'|'+x[1]):active==='Illustrés'?x[2]==='Illustrés':x[2]===active))&&(!q||(x[1]+' '+x[2]+' '+x[0]).toLocaleLowerCase().includes(q)));
   if(!rows.length){const e=document.createElement('div');e.className='bsp-empty';e.textContent=active==='Favoris'?'Aucun favori pour le moment. Appuie sur ♡ sur un sticker.':'Aucun sticker trouvé.';grid.appendChild(e);return;}
-  rows.forEach(item=>{const key=item[0]+'|'+item[1],b=document.createElement('button');b.type='button';b.className='bsp-item';b.setAttribute('aria-label',item[1]);const em=document.createElement('span');em.className='bsp-emoji'+(item[0].length>4?' bsp-text':'');em.textContent=item[0];const label=document.createElement('span');label.className='bsp-label';label.textContent=item[1];const fav=document.createElement('span');fav.className='bsp-fav';fav.textContent=favorites.has(key)?'❤️':'♡';fav.setAttribute('role','button');fav.setAttribute('aria-label',favorites.has(key)?'Retirer des favoris':'Ajouter aux favoris');fav.setAttribute('title',favorites.has(key)?'Retirer des favoris':'Ajouter aux favoris');fav.addEventListener('click',ev=>{ev.stopPropagation();favorites.has(key)?favorites.delete(key):favorites.add(key);save();renderGrid();});b.append(em,label,fav);b.addEventListener('click',()=>{if(!input){root.classList.remove('show');return;}const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+item[0]+input.value.slice(end);input.focus();const pos=start+item[0].length;input.setSelectionRange(pos,pos);input.dispatchEvent(new Event('input',{bubbles:true}));close();});grid.appendChild(b);});
+  rows.forEach(item=>{const image=!!item[3],key=image?'img|'+item[3]:item[0]+'|'+item[1],b=document.createElement('button');b.type='button';b.className='bsp-item';b.setAttribute('aria-label',item[1]);let em;if(image){em=document.createElement('img');em.className='bsp-illustration';em.src=item[0];em.alt=item[1];em.loading='lazy';}else{em=document.createElement('span');em.className='bsp-emoji'+(item[0].length>4?' bsp-text':'');em.textContent=item[0];}const label=document.createElement('span');label.className='bsp-label';label.textContent=item[1];const fav=document.createElement('span');fav.className='bsp-fav';fav.textContent=favorites.has(key)?'❤️':'♡';fav.setAttribute('role','button');fav.setAttribute('aria-label',favorites.has(key)?'Retirer des favoris':'Ajouter aux favoris');fav.setAttribute('title',favorites.has(key)?'Retirer des favoris':'Ajouter aux favoris');fav.addEventListener('click',ev=>{ev.stopPropagation();favorites.has(key)?favorites.delete(key):favorites.add(key);save();renderGrid();});b.append(em,label,fav);b.addEventListener('click',async()=>{if(image){try{const ctx=socialContext();if(!ctx.user)throw new Error('Connecte-toi pour envoyer un sticker illustré.');if(typeof window.bcSendStickerImage!=='function')throw new Error('Messagerie BOPE indisponible.');await window.bcSendStickerImage(item[0],item[1]);close();}catch(error){alert(error.message||'Envoi du sticker impossible.');}return;}if(!input){root.classList.remove('show');return;}const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+item[0]+input.value.slice(end);input.focus();const pos=start+item[0].length;input.setSelectionRange(pos,pos);input.dispatchEvent(new Event('input',{bubbles:true}));close();});grid.appendChild(b);});
  }
- function open(){root.classList.add('show');root.setAttribute('aria-hidden','false');search.value='';active='Tout';renderCats();renderGrid();setTimeout(()=>search.focus(),50);}
+ function open(){root.classList.add('show');root.setAttribute('aria-hidden','false');search.value='';active='Tout';showAdminPanel();loadIllustrated().then(renderGrid);renderCats();renderGrid();setTimeout(()=>search.focus(),50);}
  function close(){root.classList.remove('show');root.setAttribute('aria-hidden','true');}
  window.openBopeStickerPicker=open;document.getElementById('bspClose').addEventListener('click',close);root.addEventListener('click',e=>{if(e.target===root)close();});search.addEventListener('input',renderGrid);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('show'))close();});
 })();
