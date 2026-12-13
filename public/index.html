@@ -343,6 +343,25 @@
 .bc-notification-copy strong{color:#fff}
 .bc-notification-copy small{display:block;color:#c5bfd8;font-size:13px;margin-top:5px}
 .bc-notification-empty{padding:22px 8px;text-align:center;color:#667085;font-size:13px}
+.bc-notifications-screen{margin:0 -8px;padding:14px 10px 22px;background:#101d33;color:#f7f9fc;min-height:70vh}
+.bc-notifications-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 3px 16px}
+.bc-notifications-heading h3{margin:0;color:#fff;font-size:23px;font-weight:800}
+.bc-notifications-heading button{border:0;background:transparent;color:#f06b79;font-size:13px;font-weight:800;padding:8px 3px}
+.bc-notification-filters{display:flex;gap:9px;padding:0 3px 14px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:8px}
+.bc-notification-filters button{border:0;border-radius:22px;padding:10px 19px;background:#243651;color:#e5eaf3;font-size:14px;font-weight:800}
+.bc-notification-filters button.active{background:#2458a6;color:#fff}
+.bc-notification-section-title{display:flex;align-items:center;justify-content:space-between;margin:13px 3px 6px;color:#fff;font-size:16px;font-weight:800}
+.bc-notification-section-title small{color:#9fb5d4;font-size:12px;font-weight:700}
+.bc-notification-request{background:#172b45;border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:12px 10px;margin:8px 0 13px}
+.bc-notification-request .bc-notification-item{border:0;padding:4px 2px 10px;background:transparent}
+.bc-notification-item{border-bottom:1px solid rgba(255,255,255,.08);border-radius:0;padding:13px 9px}
+.bc-notification-item.unread{background:rgba(48,104,180,.22)}
+.bc-notification-item.unread .bc-notification-copy small{color:#a9c9f5}
+.bc-notification-copy{color:#e9eef7}
+.bc-notification-copy strong{color:#fff}
+.bc-notification-copy small{color:#9eacc0}
+.bc-notification-empty{padding:25px 12px;text-align:center;color:#aebbd0;font-size:13px}
+
 /* BOPE CRÉATEURS : accueil léger inspiré de Facebook Lite */
 .bc-shell{max-width:520px;padding:10px 8px 28px}
 .bc-top{margin:0 4px 12px}
@@ -5369,12 +5388,18 @@ function applyDRoute(route){
      <input id="bcAttachFileInput" type="file" accept="image/*,video/*,.pdf,.doc,.docx" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0"><input id="bcCameraFileInput" type="file" accept="image/*" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0">
     </div>
    </section>
-   <section id="bcNotificationsPanel" class="bc-tab-panel" style="display:none;text-align:left">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
-     <h3 style="margin:0;color:#1e3260">🔔 Tes notifications</h3>
-     <button type="button" onclick="bcMarkAllNotificationsRead()" style="border:0;border-radius:16px;padding:7px 10px;background:#e7f0ff;color:#1877f2;font-size:11px;font-weight:700">Tout marquer comme lu</button>
+   <section id="bcNotificationsPanel" class="bc-tab-panel bc-notifications-screen" style="display:none;text-align:left">
+    <div class="bc-notifications-heading">
+     <h3>Notifications</h3>
+     <button type="button" onclick="bcMarkAllNotificationsRead()">Tout marquer lu</button>
     </div>
-    <div id="bcNotificationsList"><p style="color:#667085;font-size:13px">Chargement des notifications…</p></div>
+    <div class="bc-notification-filters" role="tablist" aria-label="Filtrer les notifications">
+     <button type="button" class="active" data-notification-filter="all" onclick="bcFilterNotifications('all')">Toutes</button>
+     <button type="button" data-notification-filter="unread" onclick="bcFilterNotifications('unread')">Non lues</button>
+    </div>
+    <div id="bcNotificationsList" aria-live="polite">
+     <p class="bc-notification-empty">Chargement des notifications…</p>
+    </div>
    </section>
    <section id="bcFriendsPanel" class="bc-tab-panel" style="display:none;text-align:left">
     <h3 style="margin:0 0 6px;color:#1e3260">🔎 Trouver des amis</h3>
@@ -6638,6 +6663,18 @@ async function bcCallAlertAdmin(payload){
   modal.classList.add('show');modal.setAttribute('aria-hidden','false');
  };
  let bcNotificationTimer=null;
+ window.bcActiveNotificationFilter='all';
+ window.bcFilterNotifications=function(filter){
+  window.bcActiveNotificationFilter=filter==='unread'?'unread':'all';
+  document.querySelectorAll('[data-notification-filter]').forEach(button=>button.classList.toggle('active',button.dataset.notificationFilter===window.bcActiveNotificationFilter));
+  const panel=byId('bcNotificationsList');if(!panel)return;
+  panel.querySelectorAll('.bc-notification-item').forEach(row=>{row.style.display=window.bcActiveNotificationFilter==='unread'&&!row.classList.contains('unread')?'none':'';});
+  panel.querySelectorAll('.bc-notification-group').forEach(section=>{
+   const rows=[...section.querySelectorAll('.bc-notification-item')];
+   const visible=rows.filter(row=>row.style.display!=='none');
+   section.style.display=visible.length?'':'none';
+  });
+ };
  window.bcLoadNotifications=async function(){
   if(!bcClient||!bcCurrentUser)return;
   const {data,error}=await bcClient.from('bope_notifications').select('id,actor_id,post_id,notification_type,message,is_read,created_at,story_id,story_reply_id').eq('recipient_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(40);
@@ -6645,7 +6682,11 @@ async function bcCallAlertAdmin(payload){
   const items=data||[],unread=items.filter(n=>!n.is_read).length,badge=byId('bcNotificationBadge');
   if(badge){badge.textContent=unread>9?'9+':String(unread);badge.style.display=unread?'grid':'none';}
   const box=byId('bcNotificationsList');if(!box)return;box.replaceChildren();
-  if(!items.length){const empty=document.createElement('div');empty.className='bc-notification-empty';empty.textContent='Tu n’as pas encore de notification. Les demandes d’amitié, réactions, commentaires, partages et interactions avec les Stories apparaîtront ici.';box.appendChild(empty);return;}
+  const makeSection=(title,id)=>{const section=document.createElement('section');section.className='bc-notification-group';section.id=id;const heading=document.createElement('div');heading.className='bc-notification-section-title';heading.textContent=title;const list=document.createElement('div');list.className='bc-notification-group-list';section.append(heading,list);box.appendChild(section);return list;};
+  const requestsList=makeSection('Demandes d’amitié','bcNotificationRequestsSection');
+  const recentList=makeSection('Nouvelles','bcNotificationRecentSection');
+  const olderList=makeSection('Plus anciennes','bcNotificationOlderSection');
+  if(!items.length){box.replaceChildren();const empty=document.createElement('div');empty.className='bc-notification-empty';empty.textContent='Tu n’as pas encore de notification. Les demandes d’amitié, réactions, commentaires, partages et interactions avec les Stories apparaîtront ici.';box.appendChild(empty);return;}
   const actorIds=[...new Set(items.map(n=>n.actor_id))];
   const {data:profiles}=await bcClient.from('profiles').select('id,display_name,avatar_url').in('id',actorIds);
   const profileMap={};(profiles||[]).forEach(p=>profileMap[p.id]=p);
@@ -6717,8 +6758,14 @@ async function bcCallAlertAdmin(payload){
    };
    row.addEventListener('click',openNotification);
    row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openNotification();}});
-   box.appendChild(row);
+   if(n.notification_type==='friend_request'){
+    const card=document.createElement('div');card.className='bc-notification-request';card.appendChild(row);requestsList.appendChild(card);
+   }else{
+    const age=Date.now()-new Date(n.created_at).getTime();
+    (age<=24*60*60*1000?recentList:olderList).appendChild(row);
+   }
   });
+  window.bcFilterNotifications(window.bcActiveNotificationFilter||'all');
  };
  byId('bcPeopleSearchForm').addEventListener('submit',async e=>{
   e.preventDefault();
