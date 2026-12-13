@@ -336,11 +336,12 @@
 /* En conversation privée, masquer la navigation principale BOPE */
 #bopeCreatorsPage.bc-conversation-open .bc-main-nav{display:none!important}
 
-.bc-notification-item{display:flex;gap:10px;align-items:flex-start;padding:11px 9px;border-bottom:1px solid #edf0f4;border-radius:9px;cursor:pointer}
-.bc-notification-item.unread{background:#edf5ff}
-.bc-notification-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;background:#e5edff;font-size:18px}
-.bc-notification-copy{min-width:0;flex:1;color:#344054;font-size:13px;line-height:1.4}
-.bc-notification-copy small{display:block;color:#8992a2;font-size:11px;margin-top:4px}
+.bc-notification-item{display:flex;gap:12px;align-items:flex-start;padding:14px 9px;border-bottom:1px solid rgba(255,255,255,.12);border-radius:9px;cursor:pointer;color:#f5f3ff}
+.bc-notification-item.unread{background:rgba(255,255,255,.06)}
+.bc-notification-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;background:#292342;font-size:20px;object-fit:cover}
+.bc-notification-copy{min-width:0;flex:1;color:#f5f3ff;font-size:15px;line-height:1.45}
+.bc-notification-copy strong{color:#fff}
+.bc-notification-copy small{display:block;color:#c5bfd8;font-size:13px;margin-top:5px}
 .bc-notification-empty{padding:22px 8px;text-align:center;color:#667085;font-size:13px}
 /* BOPE CRÉATEURS : accueil léger inspiré de Facebook Lite */
 .bc-shell{max-width:520px;padding:10px 8px 28px}
@@ -5380,6 +5381,10 @@ function applyDRoute(route){
      <h3 style="margin:0;color:#1e3260">👥 Mes amis</h3>
      <span id="bcFriendsCount" style="border-radius:16px;padding:5px 10px;background:#e7f0ff;color:#1877f2;font-size:12px;font-weight:700">0 ami</span>
     </div>
+    <h4 style="margin:14px 0 10px;color:#fff;font-size:15px">📩 Demandes d’amitié reçues</h4>
+    <div id="bcFriendRequestsList" aria-live="polite" style="margin-bottom:14px"><p style="color:#d1dbea;font-size:13px">Chargement des demandes…</p></div>
+    <div aria-hidden="true" style="height:2px;background:#16a34a;border-radius:2px;margin:14px 0"></div>
+    <h4 style="margin:0 0 10px;color:#fff;font-size:15px">👥 Mes amis</h4>
     <div id="bcFriendsList" aria-live="polite" style="margin-bottom:20px">
      <div style="padding:14px;border-radius:12px;background:#f2f4f7;color:#667085;font-size:13px;text-align:center">Chargement de ta liste d’amis…</div>
     </div>
@@ -6927,9 +6932,51 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
  }
 };
  window.bcLoadFriends=async function(){
-  const box=byId('bcFriendsList'),count=byId('bcFriendsCount');
-  if(!bcClient||!bcCurrentUser){box.textContent='Connecte-toi pour voir tes amis.';return;}
+  const box=byId('bcFriendsList'),count=byId('bcFriendsCount'),requestsBox=byId('bcFriendRequestsList');
+  if(!bcClient||!bcCurrentUser){box.textContent='Connecte-toi pour voir tes amis.';if(requestsBox)requestsBox.textContent='Connecte-toi pour voir tes demandes.';return;}
+  if(requestsBox)requestsBox.textContent='Chargement…';
   box.textContent='Chargement…';
+  const {data:requests,error:requestsError}=await bcClient.from('bope_friend_requests').select('id,sender_id,created_at').eq('recipient_id',bcCurrentUser.id).eq('status','pending').order('created_at',{ascending:false});
+  if(requestsError){if(requestsBox)requestsBox.textContent='Impossible de charger les demandes : '+requestsError.message;}
+  else if(requestsBox){
+   requestsBox.replaceChildren();
+   const pending=requests||[];
+   if(!pending.length){const empty=document.createElement('p');empty.textContent='Aucune demande d’amitié pour le moment.';empty.style.cssText='margin:0;padding:8px 0;color:#d1dbea;font-size:13px';requestsBox.appendChild(empty);}
+   else{
+    const {data:requestProfiles,error:requestProfilesError}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',pending.map(r=>r.sender_id));
+    if(requestProfilesError){requestsBox.textContent='Impossible de charger les profils : '+requestProfilesError.message;}
+    else{
+     const requestMap={};(requestProfiles||[]).forEach(p=>requestMap[p.id]=p);
+     pending.forEach(request=>{
+      const person=requestMap[request.sender_id]||{};
+      const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.12)';
+      const avatar=person.avatar_url?document.createElement('img'):document.createElement('div');
+      avatar.style.cssText='width:48px;height:48px;flex:0 0 48px;border-radius:50%;object-fit:cover;background:#292342;display:grid;place-items:center';
+      if(person.avatar_url){avatar.src=person.avatar_url;avatar.alt='Photo de profil';}else avatar.textContent='👤';
+      const info=document.createElement('div');info.style.cssText='flex:1;min-width:0;color:#fff';
+      const name=document.createElement('strong');name.textContent=person.display_name||'Utilisateur BOPE';name.style.cssText='display:block;font-size:14px';
+      const date=document.createElement('small');date.textContent=bcSafeDate(request.created_at);date.style.cssText='display:block;margin-top:4px;color:#c5bfd8;font-size:11px';
+      info.append(name,date);
+      const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+      const accept=document.createElement('button');accept.type='button';accept.textContent='Accepter';accept.style.cssText='border:0;border-radius:18px;padding:8px 11px;background:#1877f2;color:#fff;font-size:12px;font-weight:700';
+      const reject=document.createElement('button');reject.type='button';reject.textContent='Refuser';reject.style.cssText='border:1px solid #777;border-radius:18px;padding:8px 11px;background:#252525;color:#fff;font-size:12px';
+      accept.addEventListener('click',async()=>{
+       accept.disabled=true;reject.disabled=true;accept.textContent='…';
+       const {error}=await bcClient.from('bope_friend_requests').update({status:'accepted'}).eq('id',request.id).eq('recipient_id',bcCurrentUser.id).eq('status','pending');
+       if(error){accept.disabled=false;reject.disabled=false;accept.textContent='Accepter';byId('bcAccountMessage').textContent='Impossible d’accepter : '+error.message;return;}
+       await window.bcLoadFriends();await window.bcLoadNotifications();
+      });
+      reject.addEventListener('click',async()=>{
+       accept.disabled=true;reject.disabled=true;reject.textContent='…';
+       const {error}=await bcClient.from('bope_friend_requests').update({status:'rejected'}).eq('id',request.id).eq('recipient_id',bcCurrentUser.id).eq('status','pending');
+       if(error){accept.disabled=false;reject.disabled=false;reject.textContent='Refuser';byId('bcAccountMessage').textContent='Impossible de refuser : '+error.message;return;}
+       await window.bcLoadFriends();await window.bcLoadNotifications();
+      });
+      actions.append(accept,reject);row.append(avatar,info,actions);requestsBox.appendChild(row);
+     });
+    }
+   }
+  }
   const {data:links,error}=await bcClient.from('bope_friendships').select('id,user_one,user_two').or('user_one.eq.'+bcCurrentUser.id+',user_two.eq.'+bcCurrentUser.id);
   if(error){box.textContent='Impossible de charger tes amis : '+error.message;return;}
   const rows=links||[],friendIds=rows.map(f=>f.user_one===bcCurrentUser.id?f.user_two:f.user_one);
