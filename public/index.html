@@ -6038,7 +6038,7 @@ function applyDRoute(route){
     if(!postComments.length){const empty=document.createElement('div');empty.className='bc-reel-comments-empty';empty.textContent='Aucun commentaire pour le moment. Sois le premier à commenter !';commentsList.appendChild(empty);return;}
     [...postComments].reverse().forEach(row=>{
      const profile=(commentProfiles||{})[row.author_id]||{};
-     const line=document.createElement('div');line.className='bc-reel-comment-row';line.dataset.commentId=row.id;
+     const line=document.createElement('div');line.className='bc-reel-comment-row';
      if(profile.avatar_url){const avatar=document.createElement('img');avatar.className='bc-reel-comment-avatar';avatar.src=profile.avatar_url;avatar.alt='';line.appendChild(avatar);}
      else{const avatar=document.createElement('div');avatar.className='bc-reel-comment-avatar bc-reel-comment-avatar-fallback';avatar.textContent='👤';line.appendChild(avatar);}
      const body=document.createElement('div');body.className='bc-reel-comment-body';
@@ -6125,23 +6125,6 @@ function applyDRoute(route){
     card.appendChild(feedbackBar);
    }
    card.append(commentsPanel,sharePanel);list.appendChild(card);
-   const pendingNotification=window.bcPendingNotificationPost;
-   if(pendingNotification&&pendingNotification.postId===post.id){
-    window.bcPendingNotificationPost=null;
-    requestAnimationFrame(()=>{
-     card.scrollIntoView({behavior:'smooth',block:'start'});
-     if(pendingNotification.commentId){
-      commentsPanel.classList.add('is-open');
-      commentsInput.placeholder='Répondre à '+(pendingNotification.actorName||'cet utilisateur')+'…';
-      commentsInput.setAttribute('aria-label',commentsInput.placeholder);
-      requestAnimationFrame(()=>{
-       const targetComment=commentsList.querySelector('[data-comment-id="'+pendingNotification.commentId+'"]');
-       if(targetComment){targetComment.scrollIntoView({behavior:'smooth',block:'center'});targetComment.style.background='rgba(37,99,235,.18)';targetComment.style.borderRadius='10px';setTimeout(()=>{targetComment.style.background='';},2500);}
-       commentsInput.focus({preventScroll:true});
-      });
-     }
-    });
-   }
    // Mesure le temps de lecture réel lorsque la carte reste visible (60% minimum).
    if('IntersectionObserver' in window&&bcClient&&bcCurrentUser&&post.author_id!==bcCurrentUser.id){
     window.bcRecordedPostViews=window.bcRecordedPostViews||new Set();
@@ -6742,27 +6725,14 @@ async function bcCallAlertAdmin(payload){
    }
    row.setAttribute('role','button');row.tabIndex=0;
    const openNotification=async()=>{
-    if(!n.is_read){const {error:readError}=await bcClient.from('bope_notifications').update({is_read:true}).eq('id',n.id).eq('recipient_id',bcCurrentUser.id);if(!readError){n.is_read=true;row.classList.remove('unread');const badge=byId('bcNotificationBadge');if(badge){const count=Math.max(0,(parseInt(badge.textContent,10)||0)-1);badge.textContent=count>9?'9+':String(count);badge.style.display=count?'grid':'none';}}}
+    if(!n.is_read){const {error:readError}=await bcClient.from('bope_notifications').update({is_read:true}).eq('id',n.id).eq('recipient_id',bcCurrentUser.id);if(!readError)n.is_read=true;}
     if(n.notification_type==='friend_request'){
      window.bcNavigate('friends');await window.bcLoadFriends();
      const target=request?document.querySelector('[data-friend-request-id="'+request.id+'"]'):null;
      if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.style.background='rgba(22,163,74,.16)';setTimeout(()=>{target.style.background='';},2200);}
      await window.bcLoadNotifications();return;
     }
-    if(n.post_id){
-     let commentId=null;
-     const isComment=n.notification_type==='comment'||/comment/i.test(n.message||'');
-     if(isComment){
-      const cutoff=new Date(new Date(n.created_at).getTime()+2*60*1000).toISOString();
-      const {data:matchingComment}=await bcClient.from('bope_post_comments').select('id,created_at').eq('post_id',n.post_id).eq('author_id',n.actor_id).lte('created_at',cutoff).order('created_at',{ascending:false}).limit(1).maybeSingle();
-      if(matchingComment)commentId=matchingComment.id;
-     }
-     window.bcPendingNotificationPost={postId:n.post_id,commentId,actorName:profile.display_name||'cet utilisateur'};
-     window.history.pushState({bopeNotificationPost:n.post_id},'', '/publication/'+encodeURIComponent(n.post_id));
-     window.bcNavigate('home');
-     await window.bcLoadPosts(false);
-     return;
-    }
+    if(n.post_id){window.location.href='/publication/'+n.post_id;return;}
     if((n.notification_type==='story_reply'||n.notification_type==='story_reaction')&&profile.id){window.bcOpenPublicProfile(profile.id);return;}
     await window.bcLoadNotifications();
    };
