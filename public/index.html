@@ -396,6 +396,7 @@
 .bc-post-composer textarea{width:100%;min-height:105px;resize:vertical;border:0;outline:0;font:15px/1.5 Arial,sans-serif;color:#1c1e21;padding:8px 2px}
 .bc-post-style-box{margin:4px 0 12px}.bc-post-style-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.bc-post-style-heading strong{font-size:12px;color:#343a40}.bc-post-style-heading small{font-size:10px;color:#777}.bc-post-style-palette{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 8px}.bc-style-choice{width:38px;height:38px;flex:0 0 38px;border:2px solid #e4e6eb;border-radius:50%;font-size:11px;font-weight:800;background:#f0f2f5;color:#333}.bc-style-choice.selected{border:3px solid #c62828;box-shadow:0 0 0 2px #c6282822}.bc-style-choice.style-red{background:#d32f2f;color:#fff}.bc-style-choice.style-blue{background:#1877f2;color:#fff}.bc-style-choice.style-green{background:#16834a;color:#fff}.bc-style-choice.style-black{background:#171717;color:#fff}.bc-style-choice.style-yellow{background:#ffdf55;color:#333}.bc-style-choice.style-purple{background:#7137a8;color:#fff}.bc-style-choice.style-orange{background:#ef7d24;color:#fff}.bc-style-choice.style-stars{background:linear-gradient(135deg,#263b86,#8b3f9e);color:#ffe66d}.bc-post-style-preview{display:none;min-height:54px;padding:13px;border-radius:12px;text-align:center;font-size:13px;font-weight:700;overflow-wrap:anywhere}.bc-post-style-preview.show{display:block}
 .bc-post-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #e4e6eb;padding-top:10px}
+.bc-post-sticker-btn{border:1px solid #344967!important;background:#14243d!important;color:#e7efff!important;border-radius:18px;padding:8px 12px;font-size:12px;font-weight:700}.bc-post-sticker-preview{display:none;align-items:center;gap:9px;margin:8px 0;padding:8px 10px;border:1px solid #344967;border-radius:12px;background:#101d33;color:#dce8fa;font-size:12px}.bc-post-sticker-preview.show{display:flex}.bc-post-sticker-preview img{width:52px;height:52px;object-fit:contain}.bc-post-sticker-preview button{margin-left:auto;border:0;border-radius:50%;width:28px;height:28px;background:#293b59;color:#fff}
 .bc-post-tools label,.bc-post-tools button{border:1px solid #dfe3e8;background:#f0f2f5;color:#3b5998;border-radius:18px;padding:8px 12px;font-size:12px;font-weight:700}
 .bc-post-tools input{max-width:100%;font-size:11px;color:#65676b}
 .bc-post-submit{margin-left:auto!important;background:#1877f2!important;color:#fff!important;border:0!important}
@@ -4905,8 +4906,10 @@ function applyDRoute(route){
       <button type="button" class="bc-style-choice selected" data-style="default" onclick="bcChoosePostStyle('default')" aria-label="Sans couleur">Aa</button><button type="button" class="bc-style-choice style-red" data-style="red" onclick="bcChoosePostStyle('red')" aria-label="Rouge">Aa</button><button type="button" class="bc-style-choice style-blue" data-style="blue" onclick="bcChoosePostStyle('blue')" aria-label="Bleu">Aa</button><button type="button" class="bc-style-choice style-green" data-style="green" onclick="bcChoosePostStyle('green')" aria-label="Vert">Aa</button><button type="button" class="bc-style-choice style-black" data-style="black" onclick="bcChoosePostStyle('black')" aria-label="Noir">Aa</button><button type="button" class="bc-style-choice style-yellow" data-style="yellow" onclick="bcChoosePostStyle('yellow')" aria-label="Jaune">Aa</button><button type="button" class="bc-style-choice style-purple" data-style="purple" onclick="bcChoosePostStyle('purple')" aria-label="Violet">Aa</button><button type="button" class="bc-style-choice style-orange" data-style="orange" onclick="bcChoosePostStyle('orange')" aria-label="Orange">Aa</button><button type="button" class="bc-style-choice style-stars" data-style="stars" onclick="bcChoosePostStyle('stars')" aria-label="Étoiles">⭐</button>
      </div><div class="bc-post-style-preview" id="bcPostStylePreview">Aperçu du style de ta publication</div></div>
      <div class="bc-media-preview" id="bcMediaPreview" aria-live="polite" style="display:none"><img id="bcMediaPreviewImage" alt="Aperçu de la photo sélectionnée"><video id="bcMediaPreviewVideo" controls playsinline style="display:none"></video><div class="bc-media-preview-info"><strong id="bcMediaPreviewName"></strong><small id="bcMediaPreviewSize"></small></div><button type="button" id="bcRemoveMedia" aria-label="Retirer le média">✕</button></div>
+     <div class="bc-post-sticker-preview" id="bcPostStickerPreview"><img id="bcPostStickerPreviewImage" alt="Sticker sélectionné"><span id="bcPostStickerPreviewName"></span><button type="button" id="bcPostStickerRemove" aria-label="Retirer le sticker">✕</button></div>
      <div class="bc-post-tools">
       <label>📎 Ajouter photo/vidéo<input id="bcPostFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label>
+      <button type="button" class="bc-post-sticker-btn" id="bcPostStickerButton">▧ Stickers</button>
       <button type="button" class="bc-post-cancel" onclick="bcCloseComposer()">Annuler</button>
       <button type="button" class="bc-post-submit" id="bcPostSubmit" onclick="bcPublishPost()">Publier</button>
      </div>
@@ -5858,9 +5861,13 @@ function applyDRoute(route){
   else if(type==='video')byId('bcPostFile').accept='video/mp4,video/webm';
   else byId('bcPostFile').accept='image/jpeg,image/png,image/webp,video/mp4,video/webm';
  };
+ let bcPendingPostSticker=null;
+ function bcClearPostSticker(){bcPendingPostSticker=null;const box=byId('bcPostStickerPreview');if(box){box.classList.remove('show');byId('bcPostStickerPreviewImage').removeAttribute('src');byId('bcPostStickerPreviewName').textContent='';}}
+ byId('bcPostStickerButton').addEventListener('click',()=>{if(typeof window.openBopeStickerPickerForComment!=='function'){byId('bcPostStatus').textContent='BOPE STICKERS est momentanément indisponible.';return;}window.openBopeStickerPickerForComment(item=>{if(item.type==='emoji'){const input=byId('bcPostText');input.value+=(input.value?' ':'')+item.emoji;input.focus();return;}bcPendingPostSticker={url:item.url,name:item.name};byId('bcPostStickerPreviewImage').src=item.url;byId('bcPostStickerPreviewName').textContent=item.name;byId('bcPostStickerPreview').classList.add('show');});});
+ byId('bcPostStickerRemove').addEventListener('click',bcClearPostSticker);
  window.bcCloseComposer=function(){
   byId('bcPostComposer').classList.remove('show');
-  byId('bcPostText').value='';byId('bcPostFile').value='';bcClearMediaPreview();window.bcChoosePostStyle('default');
+  byId('bcPostText').value='';byId('bcPostFile').value='';bcClearMediaPreview();bcClearPostSticker();window.bcChoosePostStyle('default');
   byId('bcPostStatus').textContent='Texte, photo ou vidéo • 50 Mo maximum pour un média.';
  };
  function bcClearMediaPreview(){
@@ -5995,6 +6002,8 @@ function applyDRoute(route){
   status.classList.add('show');status.textContent='100%';status.setAttribute('aria-label','Téléchargement terminé');
   return blob;
  }
+ const BC_POST_STICKER_PREFIX='[[BOPE_POST_STICKER_V1]]';
+ function bcReadPostSticker(raw){const value=String(raw||'');if(!value.startsWith(BC_POST_STICKER_PREFIX))return null;const end=value.indexOf('\\n',BC_POST_STICKER_PREFIX.length);const json=end<0?value.slice(BC_POST_STICKER_PREFIX.length):value.slice(BC_POST_STICKER_PREFIX.length,end);try{const sticker=JSON.parse(json),url=new URL(sticker.url);if(url.protocol!=='https:'||!url.hostname.endsWith('.supabase.co')||!url.pathname.includes('/storage/v1/object/public/bope-stickers/'))return null;return {url:url.href,name:String(sticker.name||'Sticker BOPE').slice(0,70),text:end<0?'':value.slice(end+1)};}catch(e){return null;}}
  const BC_STICKER_COMMENT_PREFIX='[[BOPE_STICKER_V1]]';
  function bcReadStickerComment(raw){
   const value=String(raw||'');if(!value.startsWith(BC_STICKER_COMMENT_PREFIX))return null;
@@ -6026,7 +6035,8 @@ function applyDRoute(route){
    meta.append(name,date);
    if(post._bopeFeed){const badge=document.createElement('small');badge.textContent=post._bopeFeed.type==='discovery'?' ✨ Découverte':' • Pour toi';badge.style.color=post._bopeFeed.type==='discovery'?'#d6b45a':'#8eb0ff';meta.appendChild(badge);if(Array.isArray(post._bopeFeed.reasons)&&post._bopeFeed.reasons.includes('auteur_peu_visible')){const emergence=document.createElement('small');emergence.textContent=' ✨ BOPE ÉMERGENCE';emergence.title='Cette publication bénéficie d’un coup de pouce de visibilité pour aider les créateurs moins exposés à être découverts.';emergence.style.cssText='display:inline-block;margin:5px 0 0;padding:3px 8px;border:1px solid #b78b36;border-radius:999px;background:linear-gradient(90deg,#35280c,#514018);color:#ffe08a;font-size:10px;font-weight:800;letter-spacing:.2px';meta.appendChild(emergence);}}
    head.appendChild(meta);card.appendChild(head);
-   if(post.content){const body=document.createElement('p');const style=bcPostStyleNames.includes(post.background_style)?post.background_style:'default';body.className='bc-post-text'+(style==='default'?'':' bc-post-bg-'+style);body.textContent=post.content;card.appendChild(body);}
+   const postSticker=bcReadPostSticker(post.content||'');const visiblePostText=postSticker?postSticker.text:(post.content||'');
+   if(visiblePostText){const body=document.createElement('p');const style=bcPostStyleNames.includes(post.background_style)?post.background_style:'default';body.className='bc-post-text'+(style==='default'?'':' bc-post-bg-'+style);body.textContent=visiblePostText;card.appendChild(body);}
    let media=null;
    if(post.media_url){
     if(post.media_type==='video'){
@@ -6043,7 +6053,7 @@ function applyDRoute(route){
      media.addEventListener('ended',()=>{frame.classList.add('is-paused');play.textContent='▶';});
      media.addEventListener('click',toggleVideo);play.addEventListener('click',toggleVideo);frame.classList.add('is-paused');frame.append(media,play,duration);card.appendChild(frame);
      if('IntersectionObserver' in window){const videoVisibilityObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.target===media&&(!entry.isIntersecting||entry.intersectionRatio<0.5))media.pause();});},{threshold:[0,0.5,1]});videoVisibilityObserver.observe(frame);}
-    }else{media=document.createElement('img');media.alt='Photo publiée sur BOPE';media.className='bc-post-media';media.loading='lazy';media.decoding='async';media.src=post.media_url;card.appendChild(media);}
+    }else{media=document.createElement('img');media.alt='Photo publiée sur BOPE';media.className='bc-post-media';media.loading='lazy';media.decoding='async';media.src=post.media_url;if(postSticker){const frame=document.createElement('div');frame.style.cssText='position:relative;width:calc(100% + 22px);margin:8px -11px 0;overflow:hidden;background:#111';media.style.cssText='display:block;width:100%;max-height:520px;margin:0;object-fit:contain';const overlay=document.createElement('img');overlay.src=postSticker.url;overlay.alt=postSticker.name;overlay.loading='lazy';overlay.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(28%,112px);height:auto;max-height:32%;object-fit:contain;filter:drop-shadow(0 2px 5px #0009);pointer-events:none';frame.append(media,overlay);card.appendChild(frame);}else card.appendChild(media);}
    }
    const postReactions=(reactions||[]).filter(row=>row.post_id===post.id);
    let likeCount=postReactions.filter(row=>row.reaction_type==='👍').length;
@@ -6661,15 +6671,16 @@ async function bcCallAlertAdmin(payload){
  };
  window.bcPublishPost=async function(){
   if(!bcClient||!bcCurrentUser){byId('bcPostStatus').textContent='Connecte-toi pour publier.';return;}
-  const content=byId('bcPostText').value.trim(),file=byId('bcPostFile').files[0];
-  if(!content&&!file){byId('bcPostStatus').textContent='Écris un message ou ajoute une photo/vidéo.';return;}
+  const content=byId('bcPostText').value.trim(),file=byId('bcPostFile').files[0],sticker=bcPendingPostSticker;
+  if(!content&&!file&&!sticker){byId('bcPostStatus').textContent='Écris un message, ajoute une photo/vidéo ou choisis un sticker.';return;}
+  if(sticker&&file&&file.type.startsWith('video/')){byId('bcPostStatus').textContent='Pour placer un sticker sur une publication, choisis une photo. Tu peux aussi publier le sticker seul.';return;}
   if(file){
    const allowed=['image/jpeg','image/png','image/webp','video/mp4','video/webm'];
    if(!allowed.includes(file.type)||file.size>50*1024*1024){byId('bcPostStatus').textContent='Format non accepté ou fichier supérieur à 50 Mo.';return;}
   }
   const button=byId('bcPostSubmit');button.disabled=true;button.textContent='Publication...';
   try{
-   let media_url=null,media_type='none';
+   let media_url=sticker&&!file?sticker.url:null,media_type=sticker&&!file?'image':'none';
    if(file){
     byId('bcPostStatus').textContent='⏳ Envoi de ton média en cours… garde BOPE ouvert quelques instants.';
     media_type=file.type.startsWith('video/')?'video':'image';
@@ -6679,10 +6690,11 @@ async function bcCallAlertAdmin(payload){
     if(uploadError)throw new Error('Envoi du média impossible : '+uploadError.message);
     media_url=bcClient.storage.from('bope-posts').getPublicUrl(path).data.publicUrl;
    }
-   const {error}=await bcClient.from('bope_posts').insert({author_id:bcCurrentUser.id,content,media_url,media_type,background_style:bcSelectedPostStyle});
+   const storedContent=sticker&&file?BC_POST_STICKER_PREFIX+JSON.stringify(sticker)+(content?'\\n'+content:''):content;
+   const {error}=await bcClient.from('bope_posts').insert({author_id:bcCurrentUser.id,content:storedContent,media_url,media_type,background_style:bcSelectedPostStyle});
    if(error)throw error;
    byId('bcPostStatus').textContent='✓ Publication envoyée ! Actualisation du fil…';
-   byId('bcPostText').value='';byId('bcPostFile').value='';bcClearMediaPreview();window.bcChoosePostStyle('default');
+   byId('bcPostText').value='';byId('bcPostFile').value='';bcClearMediaPreview();bcClearPostSticker();window.bcChoosePostStyle('default');
    await bcLoadPosts();
    byId('bcPostComposer').classList.remove('show');
    byId('bcAccountMessage').textContent='Ta publication est maintenant visible dans le fil BOPE.';
