@@ -7415,7 +7415,8 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
     if(storyContext.story&&storyContext.story.caption){const caption=document.createElement('small');caption.textContent=storyContext.story.caption;caption.style.cssText='display:block;margin-top:4px;color:#78534b';contextBox.appendChild(caption);}
    }
   }
-  await window.bcLoadChatMessages(true);byId('bcChatInput').focus();
+  await window.bcLoadChatMessages(true);
+  // Ne pas ouvrir le clavier automatiquement à l'entrée dans une conversation.
   bcChatRefreshTimer=setInterval(()=>{if(document.visibilityState==='visible'&&bcActiveChat)window.bcLoadChatMessages();},5000);
  };
  window.bcOpenJobSkillContact=async function(userId){
@@ -7639,22 +7640,23 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
       waveform.addEventListener('keydown',event=>{if((event.key==='ArrowRight'||event.key==='ArrowLeft')&&realDuration>0){event.preventDefault();audio.currentTime=Math.max(0,Math.min(realDuration,audio.currentTime+(event.key==='ArrowRight'?5:-5)));}});
       (async()=>{
        try{
-        const response=await fetch(url);if(!response.ok)throw new Error('Téléchargement audio impossible');
-        const blob=await response.blob();const objectUrl=URL.createObjectURL(blob);audio.src=objectUrl;audio.load();play.disabled=false;
-        const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-        if(AudioContextClass){
-         const context=new AudioContextClass();
-         try{
-          const buffer=await blob.arrayBuffer();const decoded=await context.decodeAudioData(buffer.slice(0));
-          if(Number.isFinite(decoded.duration)&&decoded.duration>0)realDuration=decoded.duration;
-          const channel=decoded.getChannelData(0),bars=36,values=[];
-          for(let i=0;i<bars;i++){const start=Math.floor(i*channel.length/bars),end=Math.max(start+1,Math.floor((i+1)*channel.length/bars));let peak=0;for(let j=start;j<end;j+=Math.max(1,Math.floor((end-start)/120)))peak=Math.max(peak,Math.abs(channel[j]||0));values.push(Math.max(.12,Math.min(1,peak*2.8)));}
-          renderWave(values);
-         }catch(decodeError){console.warn('Analyse de la forme d’onde vocale impossible:',decodeError);renderWave(fallbackWave);}
-         finally{context.close().catch(()=>{});}
-        }else{renderWave(fallbackWave);}
-        drawProgress();
-       }catch(loadError){console.warn('Chargement vocal BOPE:',loadError);durationLabel.textContent=fmt(realDuration);play.disabled=true;play.textContent='!';}
+        // Préparer seulement l'URL du vocal. Le navigateur télécharge/stream le son
+        // au moment de la lecture, au lieu de télécharger tous les vocaux à l'ouverture.
+        audio.src=url;audio.load();play.disabled=false;
+        audio.addEventListener('error',()=>{
+         play.disabled=false;play.textContent='↻';
+         play.setAttribute('aria-label','Réessayer le message vocal');
+        });
+        audio.addEventListener('loadedmetadata',()=>{
+         if(Number.isFinite(audio.duration)&&audio.duration>0)realDuration=audio.duration;
+         drawProgress();
+        },{once:true});
+        renderWave(fallbackWave);drawProgress();
+       }catch(loadError){
+        console.warn('Préparation vocale BOPE:',loadError);
+        durationLabel.textContent=fmt(realDuration);play.disabled=false;play.textContent='↻';
+        play.setAttribute('aria-label','Réessayer le message vocal');
+       }
       })();
      }else if(String(msg.media_type).startsWith('video/')){
       const video=document.createElement('video');video.src=url;video.controls=true;video.playsInline=true;video.preload='none';video.style.cssText='display:block;width:100%;max-width:260px;max-height:300px;border-radius:9px';body.appendChild(video);
