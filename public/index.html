@@ -7531,7 +7531,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   bcRenderedChatSignature=renderSignature;
   box.replaceChildren();
   if(!visibleMessages.length){const empty=document.createElement('p');empty.textContent='Aucun message à afficher. Dis bonjour ! 👋';empty.style.cssText='text-align:center;color:#667085;font-size:13px;margin:30px 0';box.appendChild(empty);}
-  const messageMap=new Map(visibleMessages.map(item=>[item.id,item]));visibleMessages.forEach(msg=>{const line=document.createElement('div');line.className='bc-message-line';line.style.cssText='display:flex;margin:7px 0;'+(msg.sender_id===userId?'justify-content:flex-end':'justify-content:flex-start');if(msg.sender_id!==userId&&chatSnapshot.avatar_url&&!String(msg.media_type||'').startsWith('audio/')){const avatar=document.createElement('img');avatar.className='bc-message-avatar';avatar.src=chatSnapshot.avatar_url;avatar.alt='Photo de profil';avatar.loading='lazy';line.appendChild(avatar);}const bubble=document.createElement('div');bubble.className='bc-message-bubble';if(msg.reply_to_message_id&&messageMap.has(msg.reply_to_message_id)){const original=messageMap.get(msg.reply_to_message_id);const quote=document.createElement('div');quote.textContent='↪ '+(original.content||'Message d’origine');quote.style.cssText='font-size:11px;opacity:.82;border-left:3px solid currentColor;padding-left:7px;margin-bottom:6px';bubble.appendChild(quote);}const body=document.createElement('div');if(msg.is_deleted_for_everyone){body.textContent='🚫 Ce message a été retiré.';}else if(msg.media_path&&msg.media_type){body.style.cssText='display:block;max-width:260px;white-space:normal';
+  const messageMap=new Map(visibleMessages.map(item=>[item.id,item]));visibleMessages.forEach(msg=>{const line=document.createElement('div');line.className='bc-message-line';line.style.cssText='display:flex;margin:7px 0;'+(msg.sender_id===userId?'justify-content:flex-end':'justify-content:flex-start');if(msg.sender_id!==userId&&chatSnapshot.avatar_url&&!String(msg.media_type||'').startsWith('audio/')){const avatar=document.createElement('img');avatar.className='bc-message-avatar';avatar.src=chatSnapshot.avatar_url;avatar.alt='Photo de profil';avatar.loading='lazy';line.appendChild(avatar);}const bubble=document.createElement('div');bubble.className='bc-message-bubble';if(msg.reply_to_message_id&&messageMap.has(msg.reply_to_message_id)){const original=messageMap.get(msg.reply_to_message_id);const quote=document.createElement('div');quote.textContent='↪ '+(original.content||'Message d’origine');quote.style.cssText='font-size:11px;opacity:.95;border-left:4px solid #8ab4ff;background:rgba(138,180,255,.12);padding:5px 8px;margin-bottom:7px;border-radius:0 7px 7px 0';bubble.appendChild(quote);}const body=document.createElement('div');if(msg.is_deleted_for_everyone){body.textContent='🚫 Ce message a été retiré.';const removedAt=new Date(msg.created_at);const removedTime=document.createElement('small');removedTime.className='bc-message-removed-time';removedTime.textContent=Number.isNaN(removedAt.getTime())?'':removedAt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});body.appendChild(removedTime);}else if(msg.media_path&&msg.media_type){body.style.cssText='display:block;max-width:260px;white-space:normal';
     const loading=document.createElement('small');loading.textContent='Chargement du média…';body.appendChild(loading);
     (async()=>{
      const {data:signedData,error:signedError}=await clientSnapshot.storage.from('bope-chat-media').createSignedUrl(msg.media_path,3600);
@@ -7562,6 +7562,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
       const play=document.createElement('button');play.type='button';play.className='bc-voice-play';play.textContent='▶';play.setAttribute('aria-label','Lire le message vocal');
       const waveform=document.createElement('div');waveform.className='bc-voice-waveform';waveform.setAttribute('role','slider');waveform.setAttribute('aria-label','Progression du message vocal');waveform.setAttribute('aria-valuemin','0');waveform.setAttribute('aria-valuemax',String(durationFallback||1));waveform.tabIndex=0;
       const durationLabel=document.createElement('small');durationLabel.className='bc-voice-duration';durationLabel.textContent=durationFallback?Math.floor(durationFallback/60)+':'+String(Math.floor(durationFallback%60)).padStart(2,'0'):'0:00';
+      const voiceWidth=Math.max(112,Math.min(248,108+Math.max(0,durationFallback)*2.35));player.style.width=voiceWidth+'px';player.style.maxWidth='min(68vw,248px)';
       player.append(play,waveform,durationLabel);body.appendChild(player);
       if(msg.sender_id===userId)bubble.classList.add('bc-voice-sent');
       const footer=document.createElement('div');footer.className='bc-voice-footer';
@@ -10084,6 +10085,39 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 @media(max-width:380px){
  #bopeCreatorsPage #bcMessagesPanel #bcNewMessageButton{right:12px!important;min-height:44px!important;padding:10px 15px!important}
 }
+</style>
+
+<style id="bope-chat-night-fixes">
+/* Correctifs ciblés BOPE SOCIAL — uniquement pendant une conversation ouverte */
+#bcMessagesPanel.bc-chat-fullscreen #bcNewMessageButton{display:none!important}
+#bcMessagesPanel.bc-chat-fullscreen,#bcMessagesPanel.bc-chat-fullscreen #bcConversationView{background:#071426!important;color:#f4f7ff!important;border:0!important;box-shadow:none!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcConversationView{margin:0!important;border-radius:0!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages{background:#071426!important;color:#f4f7ff!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-bubble{background:#183451!important;border:1px solid #294967!important;color:#f4f7ff!important;box-shadow:0 2px 7px #0005!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-line[style*="justify-content:flex-end"] .bc-message-bubble{background:#174f91!important;border-color:#2875c8!important;color:#fff!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-receipt{color:#c6ddff!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-removed-time{display:block;margin-top:6px;text-align:right;font-size:10px;line-height:1;color:#c5d0df;opacity:.85}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-player{gap:7px!important;max-width:min(68vw,248px)!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-duration{margin-left:3px!important;white-space:nowrap!important;color:#e6efff!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-footer{margin-top:5px!important;padding-right:2px!important;gap:8px!important;color:#b9c9dc!important;font-size:9px!important;line-height:11px!important;opacity:.9!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-footer small{font-size:9px!important;color:#b9c9dc!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-bubble:has(.bc-voice-player){background:#183451!important;color:#f4f7ff!important;border-color:#294967!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-bubble.bc-voice-sent:has(.bc-voice-player){background:#174f91!important;color:#fff!important;border-color:#2875c8!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-play{background:#2869a8!important;color:#fff!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-waveform i{background:#8fb8e8!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatForm{background:#071426!important;border-top:1px solid #203b59!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatForm .bc-compose-pill{background:#142b43!important;border:1px solid #294967!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatInput{background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatInput::placeholder{color:#a9bbd0!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatForm .bc-compose-icon{color:#ffad45!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcVoiceButton{background:#174f91!important;color:#fff!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcSendButton{background:#f28c28!important;color:#101827!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcReplyComposerContext{background:#142b43!important;color:#eaf2ff!important;border-left:4px solid #8ab4ff!important}
+#bcMessagesPanel.bc-chat-fullscreen .bc-media-choice-menu,#bcMessagesPanel.bc-chat-fullscreen #bcEmojiPanel,#bcMessagesPanel.bc-chat-fullscreen #bcMessageActionMenu{background:#10243a!important;color:#f4f7ff!important;border-color:#294967!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcMessageActionMenu strong{color:#fff!important}
+#bcMessagesPanel.bc-chat-fullscreen .bc-message-action,#bcMessagesPanel.bc-chat-fullscreen #bcMessageSelectionBar button{background:#183451!important;color:#fff!important;border-color:#355779!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcMessageSelectionBar{background:#10243a!important;border-color:#294967!important}
+#bcMessagesPanel.bc-chat-fullscreen #bcEmojiPanel button{background:#183451!important;color:#fff!important}
 </style>
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
