@@ -4945,6 +4945,26 @@ function applyDRoute(route){
     <style>
      #bcMessagesPanel .bc-msg-title{margin:0 0 4px;color:#b91c1c;font-size:21px}
      #bcMessagesPanel .bc-msg-subtitle{margin:0 0 14px;color:#8a929e;font-size:12px}
+
+     #bcMessagesPanel .bc-msg-title{font-size:24px!important;color:#fff!important;background:#1760c5!important;padding:18px 16px 10px!important;margin:0!important}
+     #bcMessagesPanel #bcConversationTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#1760c5;padding:8px 14px 16px}
+     #bcMessagesPanel .bc-conversation-search{display:flex;align-items:center;gap:9px;flex:1 1 190px;min-width:0;height:48px;padding:0 15px;border-radius:28px;background:#fff;color:#667085}
+     #bcMessagesPanel .bc-conversation-search span{font-size:25px;line-height:1}
+     #bcMessagesPanel #bcConversationSearch{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#17212b;font-size:15px}
+     #bcMessagesPanel #bcConversationSearch::placeholder{color:#7b8490}
+     #bcMessagesPanel .bc-eco-badge{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:22px;background:#fff;color:#1556a8;font-size:12px;font-weight:800;white-space:nowrap}
+     #bcMessagesPanel #bcNewMessageButton{display:block;margin:14px 14px 12px auto;padding:13px 20px;border:0;border-radius:28px;background:#1760c5;color:#fff;font-size:15px;font-weight:800;box-shadow:0 3px 9px #123b7920}
+     #bcMessagesPanel #bcConversationList{background:#fff!important;border:0!important;border-radius:0!important;overflow:hidden}
+     #bcMessagesPanel .bc-conversation-row{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-bottom:1px solid #edf0f4;background:#fff;text-align:left;color:#17212b}
+     #bcMessagesPanel .bc-conversation-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;object-fit:cover;background:#24558a;color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800}
+     #bcMessagesPanel .bc-conversation-info{display:block;flex:1;min-width:0}
+     #bcMessagesPanel .bc-conversation-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#18212b;font-size:15px;font-weight:800}
+     #bcMessagesPanel .bc-conversation-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;color:#66717d;font-size:13px}
+     #bcMessagesPanel .bc-conversation-meta{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:0 0 auto;color:#7a8795;font-size:11px}
+     #bcMessagesPanel .bc-conversation-unread{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:50px;background:#1760c5;color:#fff;font-size:12px;font-weight:800}
+     #bcMessagesPanel .bc-conversation-row[hidden]{display:none!important}
+     #bcMessagesPanel .bc-conversation-empty{padding:22px 16px;text-align:center;color:#788391;font-size:13px}
+
      #bcMessagesPanel #bcConversationList{background:#fff;border:1px solid #eceef1;border-radius:14px;overflow:hidden}
      #bcMessagesPanel #bcConversationView{margin-top:14px;border:1px solid #f0d6d6;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 4px 16px rgba(120,20,20,.06)}
      #bcMessagesPanel .bc-chat-head{display:flex;align-items:center;gap:9px;padding:10px 9px;background:#fff;border-bottom:1px solid #f1d6d6;min-height:64px}
@@ -5368,8 +5388,12 @@ function applyDRoute(route){
 #bopeCreatorsPage .bc-story-more,#bopeCreatorsPage .bc-story-send{background:transparent!important;color:#c62828!important;border:1px solid #c62828!important;box-shadow:none!important;}
 #bopeCreatorsPage .bc-story-more:active,#bopeCreatorsPage .bc-story-send:active{background:rgba(198,40,40,.08)!important;}
 </style>
-    <h3 class="bc-msg-title">💬 BOPE Messages</h3>
-    <p class="bc-msg-subtitle">Tes discussions privées, simplement. 🇨🇩</p>
+    <h3 class="bc-msg-title">Discussions</h3>
+    <div id="bcConversationTools">
+     <label class="bc-conversation-search"><span aria-hidden="true">⌕</span><input id="bcConversationSearch" type="search" placeholder="Rechercher un ami" autocomplete="off" aria-label="Rechercher un ami"></label>
+     <span class="bc-eco-badge">Mode éco activé</span>
+    </div>
+    <button type="button" id="bcNewMessageButton">＋ Nouveau message</button>
     <div id="bcConversationList"><p style="color:#667085;font-size:13px;padding:12px">Chargement des discussions…</p></div>
     <div id="bcConversationView" style="display:none">
      <div class="bc-chat-head"><div class="bc-chat-return-stack"><button type="button" class="bc-chat-back" onclick="bcHandleConversationBack()" aria-label="Retour à BOPE JOBS">← Retour BOPE JOBS</button><button type="button" id="bcChatBackSocial" onclick="bcReturnToSocial()" aria-label="Retour à BOPE SOCIAL" style="display:none">← BOPE SOCIAL</button></div><img id="bcChatAvatar" src="" alt=""><div class="bc-chat-person"><strong id="bcChatName">Conversation</strong><small class="bc-chat-status">en ligne</small></div><div class="bc-chat-head-actions"><button type="button" id="bcVideoCallButton" aria-label="Appel vidéo" title="Appel vidéo">📹</button><button type="button" id="bcAudioCallButton" aria-label="Appel vocal" title="Appel vocal">📞</button><button type="button" id="bcChatMoreButton" class="bc-chat-more" aria-label="Plus d’options" title="Plus d’options">⋮</button></div></div>
@@ -7293,31 +7317,61 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
  let bcChatRefreshTimer=null;
  let bcChatReadTimer=null;
  window.bcLoadConversations=async function(){
-  const box=byId('bcConversationList');
+  const box=byId('bcConversationList'),search=byId('bcConversationSearch');
   if(!bcClient||!bcCurrentUser){box.textContent='Connecte-toi pour utiliser la messagerie.';return;}
-  box.textContent='Chargement des amis…';
+  box.textContent='Chargement des discussions…';
   const [friendResult,messageResult]=await Promise.all([
    bcClient.from('bope_friendships').select('user_one,user_two').or('user_one.eq.'+bcCurrentUser.id+',user_two.eq.'+bcCurrentUser.id),
-   bcClient.from('bope_messages').select('sender_id,recipient_id,created_at').or('sender_id.eq.'+bcCurrentUser.id+',recipient_id.eq.'+bcCurrentUser.id).order('created_at',{ascending:false}).limit(300)
+   bcClient.from('bope_messages').select('sender_id,recipient_id,content,created_at,is_read').or('sender_id.eq.'+bcCurrentUser.id+',recipient_id.eq.'+bcCurrentUser.id).order('created_at',{ascending:false}).limit(300)
   ]);
   if(friendResult.error){box.textContent='Erreur : '+friendResult.error.message;return;}
   if(messageResult.error){box.textContent='Impossible de charger les conversations : '+messageResult.error.message;return;}
   const friendIds=(friendResult.data||[]).map(f=>f.user_one===bcCurrentUser.id?f.user_two:f.user_one);
-  const messageIds=(messageResult.data||[]).map(m=>m.sender_id===bcCurrentUser.id?m.recipient_id:m.sender_id);
+  const messages=messageResult.data||[];
+  const messageIds=messages.map(m=>m.sender_id===bcCurrentUser.id?m.recipient_id:m.sender_id);
   const ids=[...new Set([...friendIds,...messageIds].filter(id=>id&&id!==bcCurrentUser.id))];
-  if(!ids.length){box.textContent='Tes conversations BOPE apparaîtront ici.';return;}
-  const {data:people,error:pe}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',ids).order('display_name');
+  if(!ids.length){box.innerHTML='<div class="bc-conversation-empty">Tes discussions BOPE apparaîtront ici.</div>';return;}
+  const {data:people,error:pe}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',ids);
   if(pe){box.textContent='Impossible de charger les contacts : '+pe.message;return;}
-  box.replaceChildren();
-  (people||[]).forEach(person=>{
-   const row=document.createElement('button');row.type='button';row.style.cssText='width:100%;display:flex;align-items:center;gap:10px;padding:11px 5px;border:0;border-bottom:1px solid #eaecf0;background:#fff;text-align:left';
-   const avatar=document.createElement('img');avatar.src=person.avatar_url||'';avatar.style.cssText='width:46px;height:46px;border-radius:50%;object-fit:cover;background:#e7efff';
-   const info=document.createElement('span');info.style.cssText='display:block;flex:1;min-width:0';
-   const name=document.createElement('strong');name.textContent=person.display_name||'Utilisateur BOPE';name.style.cssText='display:block;color:#1d2939;font-size:14px';
-   const handle=document.createElement('small');handle.textContent='@'+(person.username||'utilisateur');handle.style.color='#667085';info.append(name,handle);
-   const arrow=document.createElement('span');arrow.textContent='›';arrow.style.cssText='font-size:24px;color:#1877f2';
-   row.append(avatar,info,arrow);row.onclick=()=>window.bcOpenConversation(person);box.appendChild(row);
+  const latestByPerson=new Map(),unreadByPerson=new Map();
+  messages.forEach(m=>{
+   const other=m.sender_id===bcCurrentUser.id?m.recipient_id:m.sender_id;
+   if(!latestByPerson.has(other))latestByPerson.set(other,m);
+   if(m.recipient_id===bcCurrentUser.id&&m.is_read===false)unreadByPerson.set(other,(unreadByPerson.get(other)||0)+1);
   });
+  const peopleById=new Map((people||[]).map(p=>[p.id,p]));
+  const ordered=ids.map(id=>peopleById.get(id)).filter(Boolean).sort((a,b)=>{
+   const at=latestByPerson.get(a.id)?.created_at||'';
+   const bt=latestByPerson.get(b.id)?.created_at||'';
+   if(at!==bt)return bt.localeCompare(at);
+   return (a.display_name||'').localeCompare(b.display_name||'');
+  });
+  box.replaceChildren();
+  ordered.forEach(person=>{
+   const last=latestByPerson.get(person.id),unread=unreadByPerson.get(person.id)||0;
+   const row=document.createElement('button');row.type='button';row.className='bc-conversation-row';
+   row.dataset.search=(person.display_name||'Utilisateur BOPE')+' '+(person.username||'');
+   const avatar=document.createElement('span');avatar.className='bc-conversation-avatar';
+   if(person.avatar_url){const img=document.createElement('img');img.src=person.avatar_url;img.alt='';img.loading='lazy';img.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover';avatar.appendChild(img);}
+   else{avatar.textContent=(person.display_name||'BO').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();}
+   const info=document.createElement('span');info.className='bc-conversation-info';
+   const name=document.createElement('strong');name.className='bc-conversation-name';name.textContent=person.display_name||'Utilisateur BOPE';
+   const preview=document.createElement('small');preview.className='bc-conversation-preview';
+   let previewText=last?(last.content||'Message').replace(/\\s+/g,' ').trim():'Aucun message pour le moment';
+   if(last&&last.sender_id===bcCurrentUser.id)previewText='Vous : '+previewText;
+   if(previewText.length>78)previewText=previewText.slice(0,75)+'…';
+   preview.textContent=previewText;info.append(name,preview);
+   const meta=document.createElement('span');meta.className='bc-conversation-meta';
+   const time=document.createElement('span');
+   if(last&&last.created_at){const d=new Date(last.created_at),now=new Date();time.textContent=d.toDateString()===now.toDateString()?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'});}
+   else time.textContent='';
+   meta.appendChild(time);
+   if(unread){const badge=document.createElement('span');badge.className='bc-conversation-unread';badge.textContent=unread>99?'99+':String(unread);meta.appendChild(badge);}
+   row.append(avatar,info,meta);row.onclick=()=>window.bcOpenConversation(person);box.appendChild(row);
+  });
+  if(search&&!search.dataset.bound){search.dataset.bound='1';search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();let shown=0;box.querySelectorAll('.bc-conversation-row').forEach(row=>{const match=(row.dataset.search||'').toLocaleLowerCase().includes(q);row.hidden=!match;if(match)shown++;});let empty=box.querySelector('.bc-conversation-filter-empty');if(!shown){if(!empty){empty=document.createElement('div');empty.className='bc-conversation-empty bc-conversation-filter-empty';box.appendChild(empty);}empty.textContent='Aucun ami trouvé.';}else if(empty)empty.remove();});}
+  const newButton=byId('bcNewMessageButton');
+  if(newButton&&!newButton.dataset.bound){newButton.dataset.bound='1';newButton.addEventListener('click',()=>window.bcNavigate('friends'));}
  };
  window.bcOpenConversation=async function(person,storyContext){
   if(bcChatRefreshTimer){clearInterval(bcChatRefreshTimer);bcChatRefreshTimer=null;}
