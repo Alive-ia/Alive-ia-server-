@@ -10725,3 +10725,104 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
   #bcMessagesPanel.bc-chat-fullscreen #bcChatForm .bc-compose-icon{flex-basis:30px!important;width:30px!important;min-width:30px!important}
 }
 </style>
+
+
+<style id="bc-chat-night-final-override">
+/* BOPE SOCIAL — surcharge finale après bc-chat-screen-refresh.
+   Limité à la conversation ouverte : ne modifie pas la liste ni les autres pages. */
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen,
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcConversationView,
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages{
+  background:#071426!important;
+  background-color:#071426!important;
+  color:#f4f7ff!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcConversationView{
+  border:0!important;
+  box-shadow:none!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-bubble{
+  background:#183451!important;
+  background-color:#183451!important;
+  border-color:#294967!important;
+  color:#f4f7ff!important;
+  box-shadow:0 2px 7px #0005!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-line[style*="justify-content:flex-end"] .bc-message-bubble{
+  background:#174f91!important;
+  background-color:#174f91!important;
+  border-color:#2875c8!important;
+  color:#fff!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-receipt{
+  color:#c6ddff!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatForm{
+  background:#071426!important;
+  background-color:#071426!important;
+  border-top:1px solid #203b59!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatForm .bc-compose-pill{
+  background:#142b43!important;
+  background-color:#142b43!important;
+  border:1px solid #294967!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatInput{
+  background:transparent!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatInput::placeholder{
+  color:#a9bbd0!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatForm .bc-compose-icon{
+  color:#ffad45!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcVoiceButton{
+  background:#174f91!important;
+  color:#fff!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcSendButton{
+  background:#f28c28!important;
+  color:#101827!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcReplyComposerContext{
+  background:#142b43!important;
+  color:#eaf2ff!important;
+  border-left:4px solid #8ab4ff!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-removed-time{
+  display:block!important;
+  margin-top:6px!important;
+  text-align:right!important;
+  font-size:10px!important;
+  line-height:1!important;
+  color:#c5d0df!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-footer,
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-footer small{
+  color:#b9c9dc!important;
+  font-size:9px!important;
+  line-height:11px!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-play{
+  background:#2869a8!important;
+  color:#fff!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-waveform i{
+  background:#8fb8e8!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-bubble:has(.bc-voice-player){
+  background:#183451!important;
+  color:#f4f7ff!important;
+  border-color:#294967!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-bubble.bc-voice-sent:has(.bc-voice-player){
+  background:#174f91!important;
+  color:#fff!important;
+  border-color:#2875c8!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcNewMessageButton{
+  display:none!important;
+}
+</style>
