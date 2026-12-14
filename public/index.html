@@ -5393,10 +5393,12 @@ function applyDRoute(route){
 #bopeCreatorsPage .bc-story-more,#bopeCreatorsPage .bc-story-send{background:transparent!important;color:#c62828!important;border:1px solid #c62828!important;box-shadow:none!important;}
 #bopeCreatorsPage .bc-story-more:active,#bopeCreatorsPage .bc-story-send:active{background:rgba(198,40,40,.08)!important;}
 </style>
-    <h3 class="bc-msg-title">Discussions</h3>
+    <div id="bcConversationHeader">
+     <h3 class="bc-msg-title">Discussions</h3>
+     <span class="bc-eco-badge">Mode éco</span>
+    </div>
     <div id="bcConversationTools">
      <label class="bc-conversation-search"><span aria-hidden="true">⌕</span><input id="bcConversationSearch" type="search" placeholder="Rechercher un ami" autocomplete="off" aria-label="Rechercher un ami"></label>
-     <span class="bc-eco-badge">Mode éco activé</span>
     </div>
     <button type="button" id="bcNewMessageButton">＋ Nouveau message</button>
     <div id="bcConversationList"><p style="color:#667085;font-size:13px;padding:12px">Chargement des discussions…</p></div>
@@ -7322,22 +7324,44 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
  let bcChatRefreshTimer=null;
  let bcChatReadTimer=null;
  window.bcLoadConversations=async function(){
-  const box=byId('bcConversationList'),search=byId('bcConversationSearch');
+  const box=byId('bcConversationList'),search=byId('bcConversationSearch'),newButton=byId('bcNewMessageButton');
+  if(!box)return;
+  if(search&&!search.dataset.bound){
+   search.dataset.bound='1';
+   search.addEventListener('input',()=>{
+    const q=search.value.trim().toLocaleLowerCase();let shown=0;
+    box.querySelectorAll('.bc-conversation-row').forEach(row=>{
+     const match=(row.dataset.search||'').toLocaleLowerCase().includes(q);
+     row.hidden=!match;if(match)shown++;
+    });
+    let empty=box.querySelector('.bc-conversation-filter-empty');
+    if(!shown&&box.querySelector('.bc-conversation-row')){
+     if(!empty){empty=document.createElement('div');empty.className='bc-conversation-empty bc-conversation-filter-empty';box.appendChild(empty);}
+     empty.textContent='Aucun ami trouvé.';
+    }else if(empty)empty.remove();
+   });
+  }
+  if(newButton&&!newButton.dataset.bound){
+   newButton.dataset.bound='1';
+   newButton.addEventListener('click',()=>window.bcNavigate('friends'));
+  }
   if(!bcClient||!bcCurrentUser){box.textContent='Connecte-toi pour utiliser la messagerie.';return;}
   box.textContent='Chargement des discussions…';
   const [friendResult,messageResult]=await Promise.all([
    bcClient.from('bope_friendships').select('user_one,user_two').or('user_one.eq.'+bcCurrentUser.id+',user_two.eq.'+bcCurrentUser.id),
    bcClient.from('bope_messages').select('sender_id,recipient_id,content,created_at,is_read').or('sender_id.eq.'+bcCurrentUser.id+',recipient_id.eq.'+bcCurrentUser.id).order('created_at',{ascending:false}).limit(300)
   ]);
-  if(friendResult.error){box.textContent='Erreur : '+friendResult.error.message;return;}
-  if(messageResult.error){box.textContent='Impossible de charger les conversations : '+messageResult.error.message;return;}
-  const friendIds=(friendResult.data||[]).map(f=>f.user_one===bcCurrentUser.id?f.user_two:f.user_one);
+  if(messageResult.error){box.textContent='Impossible de charger les messages : '+messageResult.error.message;return;}
   const messages=messageResult.data||[];
+  const friendIds=friendResult.error?[]:(friendResult.data||[]).map(f=>f.user_one===bcCurrentUser.id?f.user_two:f.user_one);
   const messageIds=messages.map(m=>m.sender_id===bcCurrentUser.id?m.recipient_id:m.sender_id);
   const ids=[...new Set([...friendIds,...messageIds].filter(id=>id&&id!==bcCurrentUser.id))];
-  if(!ids.length){box.innerHTML='<div class="bc-conversation-empty">Tes discussions BOPE apparaîtront ici.</div>';return;}
+  if(!ids.length){
+   if(friendResult.error){box.textContent='Impossible de charger les amis : '+friendResult.error.message;return;}
+   box.innerHTML='<div class="bc-conversation-empty">Aucune discussion pour le moment</div>';return;
+  }
   const {data:people,error:pe}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',ids);
-  if(pe){box.textContent='Impossible de charger les contacts : '+pe.message;return;}
+  if(pe){box.textContent='Impossible de charger les profils : '+pe.message;return;}
   const latestByPerson=new Map(),unreadByPerson=new Map();
   messages.forEach(m=>{
    const other=m.sender_id===bcCurrentUser.id?m.recipient_id:m.sender_id;
@@ -7346,8 +7370,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   });
   const peopleById=new Map((people||[]).map(p=>[p.id,p]));
   const ordered=ids.map(id=>peopleById.get(id)).filter(Boolean).sort((a,b)=>{
-   const at=latestByPerson.get(a.id)?.created_at||'';
-   const bt=latestByPerson.get(b.id)?.created_at||'';
+   const at=latestByPerson.get(a.id)?.created_at||'',bt=latestByPerson.get(b.id)?.created_at||'';
    if(at!==bt)return bt.localeCompare(at);
    return (a.display_name||'').localeCompare(b.display_name||'');
   });
@@ -7355,6 +7378,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   ordered.forEach(person=>{
    const last=latestByPerson.get(person.id),unread=unreadByPerson.get(person.id)||0;
    const row=document.createElement('button');row.type='button';row.className='bc-conversation-row';
+   if(unread)row.classList.add('bc-conversation-unread-row');
    row.dataset.search=(person.display_name||'Utilisateur BOPE')+' '+(person.username||'');
    const avatar=document.createElement('span');avatar.className='bc-conversation-avatar';
    if(person.avatar_url){const img=document.createElement('img');img.src=person.avatar_url;img.alt='';img.loading='lazy';img.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover';avatar.appendChild(img);}
@@ -7369,14 +7393,11 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    const meta=document.createElement('span');meta.className='bc-conversation-meta';
    const time=document.createElement('span');
    if(last&&last.created_at){const d=new Date(last.created_at),now=new Date();time.textContent=d.toDateString()===now.toDateString()?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'});}
-   else time.textContent='';
    meta.appendChild(time);
    if(unread){const badge=document.createElement('span');badge.className='bc-conversation-unread';badge.textContent=unread>99?'99+':String(unread);meta.appendChild(badge);}
    row.append(avatar,info,meta);row.onclick=()=>window.bcOpenConversation(person);box.appendChild(row);
   });
-  if(search&&!search.dataset.bound){search.dataset.bound='1';search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();let shown=0;box.querySelectorAll('.bc-conversation-row').forEach(row=>{const match=(row.dataset.search||'').toLocaleLowerCase().includes(q);row.hidden=!match;if(match)shown++;});let empty=box.querySelector('.bc-conversation-filter-empty');if(!shown){if(!empty){empty=document.createElement('div');empty.className='bc-conversation-empty bc-conversation-filter-empty';box.appendChild(empty);}empty.textContent='Aucun ami trouvé.';}else if(empty)empty.remove();});}
-  const newButton=byId('bcNewMessageButton');
-  if(newButton&&!newButton.dataset.bound){newButton.dataset.bound='1';newButton.addEventListener('click',()=>window.bcNavigate('friends'));}
+  if(!ordered.length)box.innerHTML='<div class="bc-conversation-empty">Aucune discussion pour le moment</div>';
  };
  window.bcOpenConversation=async function(person,storyContext){
   if(bcChatRefreshTimer){clearInterval(bcChatRefreshTimer);bcChatRefreshTimer=null;}
@@ -9965,7 +9986,109 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
  function close(){root.classList.remove('show');root.setAttribute('aria-hidden','true');selectionHandler=null;}
  window.openBopeStickerPicker=open;window.openBopeStickerPickerForComment=callback=>open({onSelect:callback});document.getElementById('bspClose').addEventListener('click',close);root.addEventListener('click',e=>{if(e.target===root)close();});search.addEventListener('input',renderGrid);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('show'))close();});
 })();
-</script></body><style id="bope-sports-competition-design">
+</script>
+<style id="bc-conversation-list-maquette">
+/* BOPE SOCIAL — liste Discussions : styles isolés des thèmes globaux */
+#bopeCreatorsPage #bcMessagesPanel{
+ display:block;box-sizing:border-box;width:100%!important;max-width:none!important;
+ min-width:0!important;margin:0!important;padding:0!important;border:0!important;
+ border-radius:0!important;box-shadow:none!important;background:#fff!important;color:#17212b!important;
+ text-align:left!important;overflow:visible!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationHeader{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;width:100%!important;box-sizing:border-box!important;
+ padding:14px 16px 8px!important;margin:0!important;background:#1259c3!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-msg-title{
+ flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;
+ background:transparent!important;color:#fff!important;font-size:21px!important;font-weight:800!important;
+ line-height:1.25!important;border:0!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-eco-badge{
+ flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;
+ padding:7px 11px!important;margin:0!important;border-radius:18px!important;
+ background:rgba(255,255,255,.16)!important;color:#fff!important;font-size:12px!important;
+ font-weight:700!important;white-space:nowrap!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationTools{
+ display:flex!important;align-items:center!important;width:100%!important;box-sizing:border-box!important;
+ margin:0!important;padding:8px 14px 14px!important;background:#1259c3!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-conversation-search{
+ display:flex!important;align-items:center!important;gap:9px!important;flex:1 1 100%!important;
+ width:100%!important;min-width:0!important;height:46px!important;box-sizing:border-box!important;
+ margin:0!important;padding:0 15px!important;border:0!important;border-radius:25px!important;
+ background:#fff!important;color:#64748b!important;box-shadow:none!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-conversation-search span{color:#64748b!important;font-size:24px!important}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationSearch{
+ display:block!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;
+ height:42px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ outline:0!important;background:transparent!important;background-color:transparent!important;
+ color:#17212b!important;-webkit-text-fill-color:#17212b!important;
+ box-shadow:none!important;font-size:15px!important;appearance:none!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationSearch::placeholder{color:#7b8490!important;opacity:1!important}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList{
+ display:block!important;position:relative!important;width:100%!important;max-width:none!important;
+ min-height:0!important;box-sizing:border-box!important;margin:0!important;padding:0 0 104px!important;
+ border:0!important;border-radius:0!important;overflow:visible!important;background:#fff!important;
+ color:#17212b!important;box-shadow:none!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList .bc-conversation-row{
+ display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;
+ min-height:80px!important;box-sizing:border-box!important;margin:0!important;padding:10px 14px!important;
+ border:0!important;border-bottom:1px solid #edf0f4!important;border-radius:0!important;
+ background:#fff!important;color:#17212b!important;text-align:left!important;
+ box-shadow:none!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList .bc-conversation-row.bc-conversation-unread-row{
+ background:#e7f1ff!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-conversation-avatar{
+ display:grid!important;place-items:center!important;flex:0 0 56px!important;
+ width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;
+ overflow:hidden!important;border-radius:50%!important;background:#dbeafe!important;
+ color:#1259c3!important;font-size:17px!important;font-weight:800!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-conversation-info{display:block!important;flex:1 1 auto!important;min-width:0!important}
+#bopeCreatorsPage #bcMessagesPanel .bc-conversation-name{
+ display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ margin:0!important;color:#17212b!important;font-size:15px!important;font-weight:800!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-conversation-preview{
+ display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ margin-top:4px!important;color:#64748b!important;font-size:13px!important;font-weight:400!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-conversation-meta{
+ display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:flex-end!important;
+ gap:6px!important;color:#64748b!important;font-size:11px!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-conversation-unread{
+ display:grid!important;place-items:center!important;min-width:22px!important;height:22px!important;
+ padding:0 6px!important;border-radius:20px!important;background:#1259c3!important;
+ color:#fff!important;font-size:11px!important;font-weight:800!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-conversation-empty{
+ display:block!important;width:100%!important;box-sizing:border-box!important;padding:30px 16px!important;
+ margin:0!important;background:#fff!important;color:#788391!important;text-align:center!important;
+ font-size:14px!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcNewMessageButton{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ position:fixed!important;right:16px!important;
+ bottom:calc(76px + env(safe-area-inset-bottom, 0px))!important;z-index:900!important;
+ width:auto!important;min-height:48px!important;margin:0!important;padding:12px 18px!important;
+ border:0!important;border-radius:26px!important;background:#1259c3!important;color:#fff!important;
+ font-size:14px!important;font-weight:800!important;box-shadow:0 4px 14px rgba(18,89,195,.28)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList .bc-conversation-row[hidden]{display:none!important}
+@media(max-width:380px){
+ #bopeCreatorsPage #bcMessagesPanel #bcNewMessageButton{right:12px!important;min-height:44px!important;padding:10px 15px!important}
+}
+</style>
+</body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
 #bopeSportsPage .bs-wrap{background:radial-gradient(ellipse at 50% -12%,#145b32 0%,#0a2e1a 48%,#061d11 100%);padding-top:12px}
 #bopeSportsPage .bs-header{position:sticky;top:0;z-index:10;margin:0 -14px 13px;padding:10px 14px;background:rgba(7,35,19,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,200,83,.22)}
