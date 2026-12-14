@@ -7349,7 +7349,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   box.textContent='Chargement des discussions…';
   const [friendResult,messageResult]=await Promise.all([
    bcClient.from('bope_friendships').select('user_one,user_two').or('user_one.eq.'+bcCurrentUser.id+',user_two.eq.'+bcCurrentUser.id),
-   bcClient.from('bope_messages').select('sender_id,recipient_id,content,created_at,is_read').or('sender_id.eq.'+bcCurrentUser.id+',recipient_id.eq.'+bcCurrentUser.id).order('created_at',{ascending:false}).limit(300)
+   bcClient.from('bope_messages').select('sender_id,recipient_id,content,created_at').or('sender_id.eq.'+bcCurrentUser.id+',recipient_id.eq.'+bcCurrentUser.id).order('created_at',{ascending:false}).limit(300)
   ]);
   if(messageResult.error){box.textContent='Impossible de charger les messages : '+messageResult.error.message;return;}
   const messages=messageResult.data||[];
@@ -7362,11 +7362,10 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   }
   const {data:people,error:pe}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',ids);
   if(pe){box.textContent='Impossible de charger les profils : '+pe.message;return;}
-  const latestByPerson=new Map(),unreadByPerson=new Map();
+  const latestByPerson=new Map();
   messages.forEach(m=>{
    const other=m.sender_id===bcCurrentUser.id?m.recipient_id:m.sender_id;
    if(!latestByPerson.has(other))latestByPerson.set(other,m);
-   if(m.recipient_id===bcCurrentUser.id&&m.is_read===false)unreadByPerson.set(other,(unreadByPerson.get(other)||0)+1);
   });
   const peopleById=new Map((people||[]).map(p=>[p.id,p]));
   const ordered=ids.map(id=>peopleById.get(id)).filter(Boolean).sort((a,b)=>{
@@ -7376,9 +7375,8 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   });
   box.replaceChildren();
   ordered.forEach(person=>{
-   const last=latestByPerson.get(person.id),unread=unreadByPerson.get(person.id)||0;
+   const last=latestByPerson.get(person.id);
    const row=document.createElement('button');row.type='button';row.className='bc-conversation-row';
-   if(unread)row.classList.add('bc-conversation-unread-row');
    row.dataset.search=(person.display_name||'Utilisateur BOPE')+' '+(person.username||'');
    const avatar=document.createElement('span');avatar.className='bc-conversation-avatar';
    if(person.avatar_url){const img=document.createElement('img');img.src=person.avatar_url;img.alt='';img.loading='lazy';img.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover';avatar.appendChild(img);}
@@ -7394,7 +7392,6 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    const time=document.createElement('span');
    if(last&&last.created_at){const d=new Date(last.created_at),now=new Date();time.textContent=d.toDateString()===now.toDateString()?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'});}
    meta.appendChild(time);
-   if(unread){const badge=document.createElement('span');badge.className='bc-conversation-unread';badge.textContent=unread>99?'99+':String(unread);meta.appendChild(badge);}
    row.append(avatar,info,meta);row.onclick=()=>window.bcOpenConversation(person);box.appendChild(row);
   });
   if(!ordered.length)box.innerHTML='<div class="bc-conversation-empty">Aucune discussion pour le moment</div>';
