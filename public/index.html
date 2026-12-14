@@ -10176,6 +10176,41 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bcMessagesPanel.bc-chat-fullscreen #bcMessageSelectionBar{background:#10243a!important;border-color:#294967!important}
 #bcMessagesPanel.bc-chat-fullscreen #bcEmojiPanel button{background:#183451!important;color:#fff!important}
 </style>
+
+<style id="bc-social-chat-header-fix">
+/* En-tête BOPE SOCIAL : flèche, photo et nom uniquement. */
+#bcMessagesPanel.bc-chat-fullscreen .bc-chat-head{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  min-width:0!important;box-sizing:border-box!important;
+}
+#bcMessagesPanel.bc-chat-fullscreen .bc-chat-return-stack{
+  flex:0 0 40px!important;width:40px!important;min-width:40px!important;
+  max-width:40px!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;margin:0!important;padding:0!important;
+}
+#bcMessagesPanel.bc-chat-fullscreen .bc-chat-return-stack .bc-chat-back{
+  display:flex!important;flex:0 0 40px!important;width:40px!important;
+  min-width:40px!important;height:40px!important;min-height:40px!important;
+  align-items:center!important;justify-content:center!important;
+  padding:0!important;font-size:26px!important;line-height:1!important;
+}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatBackSocial,
+#bcMessagesPanel.bc-chat-fullscreen .bc-chat-status,
+#bcMessagesPanel.bc-chat-fullscreen .bc-chat-head-actions{
+  display:none!important;
+}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatAvatar{
+  flex:0 0 42px!important;width:42px!important;height:42px!important;
+}
+#bcMessagesPanel.bc-chat-fullscreen .bc-chat-person{
+  flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;
+}
+#bcMessagesPanel.bc-chat-fullscreen #bcChatName{
+  display:block!important;max-width:100%!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+</style>
+
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
 #bopeSportsPage .bs-wrap{background:radial-gradient(ellipse at 50% -12%,#145b32 0%,#0a2e1a 48%,#061d11 100%);padding-top:12px}
