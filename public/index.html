@@ -7562,7 +7562,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
       const play=document.createElement('button');play.type='button';play.className='bc-voice-play';play.textContent='▶';play.setAttribute('aria-label','Lire le message vocal');
       const waveform=document.createElement('div');waveform.className='bc-voice-waveform';waveform.setAttribute('role','slider');waveform.setAttribute('aria-label','Progression du message vocal');waveform.setAttribute('aria-valuemin','0');waveform.setAttribute('aria-valuemax',String(durationFallback||1));waveform.tabIndex=0;
       const durationLabel=document.createElement('small');durationLabel.className='bc-voice-duration';durationLabel.textContent=durationFallback?Math.floor(durationFallback/60)+':'+String(Math.floor(durationFallback%60)).padStart(2,'0'):'0:00';
-      const voiceWidth=Math.max(145,Math.min(240,132+Math.max(0,durationFallback)*3.85));player.style.width=voiceWidth+'px';player.style.maxWidth='min(65vw,240px)';
+      const voiceWidth=Math.max(145,Math.min(240,132+Math.max(0,durationFallback)*3.85));player.style.width=voiceWidth+'px';player.style.maxWidth='min(70vw,240px)';
       player.append(play,waveform,durationLabel);body.appendChild(player);
       if(msg.sender_id===userId)bubble.classList.add('bc-voice-sent');
       const footer=document.createElement('div');footer.className='bc-voice-footer';
@@ -10837,7 +10837,7 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 }
 #bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-message-bubble:has(.bc-voice-player){
   width:fit-content!important;
-  max-width:65vw!important;
+  max-width:70vw!important;
   min-width:0!important;
   padding:1px 7px!important;
   margin:0!important;
@@ -10854,7 +10854,7 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
   gap:6px!important;
   height:28px!important;
   min-height:28px!important;
-  max-width:65vw!important;
+  max-width:70vw!important;
   min-width:0!important;
   padding:0!important;
   margin:0!important;
