@@ -3140,7 +3140,35 @@ body{background:#0A1628}
     const user=s.session.user;let isBopeAdmin=false;try{const {data:adminFlag,error:adminError}=await client.rpc('bope_is_admin');if(!adminError)isBopeAdmin=adminFlag===true;}catch(adminCheckError){console.warn('BOPE admin check:',adminCheckError?.message||adminCheckError);}const o=document.createElement('div');bdCommunityOverlay=o;o.id='bdCommunityOverlay';
     const liveRoom=document.getElementById('bdRoomOverlay');if(liveRoom){bdCommunityRoom=liveRoom;bdCommunityRoomCss=liveRoom.style.cssText;liveRoom.style.cssText+=';height:42vh;inset:0 0 auto 0;overflow:hidden;padding-bottom:0';}
     o.style.cssText='position:fixed;inset:'+(liveRoom?'42vh':'0')+' 0 0;z-index:31000;overflow:auto;background:#071522;color:#f2f6fb;font-family:Arial;padding-bottom:env(safe-area-inset-bottom)';
-    o.innerHTML=`<style>${liveRoom?'#bdRoomOverlay .room-head{padding:6px 10px!important}#bdRoomOverlay .room-wrap{padding:4px!important}#bdRoomOverlay .room-wrap>*{display:none!important}#bdRoomOverlay #bdRoomState,#bdRoomOverlay .room-title,#bdRoomOverlay #bdRoomVideoStage{display:block!important}#bdRoomOverlay .room-title{font-size:13px!important;margin:2px 0!important}#bdRoomOverlay .room-state{font-size:10px!important;padding:3px 6px!important;margin:2px 0!important}#bdRoomOverlay #bdRoomVideoStage{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))!important;min-height:0!important;height:25vh!important;max-height:25vh!important;margin:3px 0!important;padding:4px!important;gap:4px!important}#bdRoomOverlay .video-tile{min-height:0!important;height:23vh!important;padding:3px!important}#bdRoomOverlay .video-tile video{min-height:0!important;height:100%!important}#bdRoomOverlay #bdRoomAudio:not([hidden]){position:fixed!important;top:4px!important;right:8px!important;z-index:32000!important;padding:7px!important}':''}#bdCommunityOverlay *{box-sizing:border-box}#bdCommunityOverlay header{position:sticky;top:0;padding:12px;background:#102747;display:flex;gap:10px}#bdCommunityOverlay button{padding:10px;border:0;border-radius:9px;font-weight:700}#bdCommunityOverlay .cm-wrap{max-width:760px;margin:auto;padding:13px}#bdCommunityOverlay .cm-card{margin:12px 0;padding:13px;border:1px solid #294867;border-radius:13px;background:#10233b}#bdCommunityOverlay textarea{width:100%;min-height:100px;padding:11px;background:#091a2d;color:white;border:1px solid #52749b;border-radius:9px}#bdCommunityOverlay .cm-muted{font-size:12px;color:#afc1d6}#bdCommunityOverlay .cm-media{display:block;max-width:100%;max-height:340px;margin-top:10px}#bdCommunityOverlay .cm-preview{margin:10px 0;padding:10px;border:1px dashed #52749b;border-radius:10px;background:#091a2d}#bdCommunityOverlay .cm-preview[hidden]{display:none}#bdCommunityOverlay .cm-preview img,#bdCommunityOverlay .cm-preview video{display:block;width:auto;max-width:100%;max-height:320px;margin:8px auto;border-radius:8px}#bdCommunityOverlay .cm-actions,#bdCommunityOverlay .cm-stickers{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}</style>
+    o.innerHTML=`<style>${liveRoom?'#bdRoomOverlay .room-head{padding:6px 10px!important}#bdRoomOverlay .room-wrap{padding:4px!important}#bdRoomOverlay .room-wrap>*{display:none!important}#bdRoomOverlay #bdRoomState,#bdRoomOverlay .room-title,#bdRoomOverlay #bdRoomVideoStage{display:block!important}#bdRoomOverlay .room-title{font-size:13px!important;margin:2px 0!important}#bdRoomOverlay .room-state{font-size:10px!important;padding:3px 6px!important;margin:2px 0!important}#bdRoomOverlay #bdRoomVideoStage{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))!important;min-height:0!important;height:25vh!important;max-height:25vh!important;margin:3px 0!important;padding:4px!important;gap:4px!important}#bdRoomOverlay .video-tile{min-height:0!important;height:23vh!important;padding:3px!important}#bdRoomOverlay .video-tile video{min-height:0!important;height:100%!important}#bdRoomOverlay #bdRoomAudio:not([hidden]){position:fixed!important;top:4px!important;right:8px!important;z-index:32000!important;padding:7px!important}':''}#bdCommunityOverlay *{box-sizing:border-box}#bdCommunityOverlay header{position:sticky;top:0;padding:12px;background:#102747;display:flex;gap:10px}#bdCommunityOverlay button{padding:10px;border:0;border-radius:9px;font-weight:700}#bdCommunityOverlay .cm-wrap{max-width:760px;margin:auto;padding:13px}#bdCommunityOverlay .cm-card{margin:12px 0;padding:13px;border:1px solid #294867;border-radius:13px;background:#10233b}#bdCommunityOverlay textarea{width:100%;min-height:100px;padding:11px;background:#091a2d;color:white;border:1px solid #52749b;border-radius:9px}#bdCommunityOverlay .cm-muted{font-size:12px;color:#afc1d6}#bdCommunityOverlay .cm-media{display:block;max-width:100%;max-height:340px;margin-top:10px}#bdCommunityOverlay .cm-preview{margin:10px 0;padding:10px;border:1px dashed #52749b;border-radius:10px;background:#091a2d}#bdCommunityOverlay .cm-preview[hidden]{display:none}#bdCommunityOverlay .cm-preview img,#bdCommunityOverlay .cm-preview video{display:block;width:auto;max-width:100%;max-height:320px;margin:8px auto;border-radius:8px}#bdCommunityOverlay .cm-actions,#bdCommunityOverlay .cm-stickers{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+/* BOPE SOCIAL — Étape 1 : en-tête et haut du fil */
+#bopeCreatorsPage .bc-social-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:4px 2px 10px;margin:0 2px 8px;border-bottom:1px solid #24364f;color:#f4f7fb}
+#bopeCreatorsPage .bc-social-header strong{font-size:20px;letter-spacing:.1px;font-weight:850}
+#bopeCreatorsPage .bc-social-header button{width:40px;height:40px;border:0;border-radius:50%;background:#172b45;color:#f4f7fb;font-size:25px;line-height:1}
+#bopeCreatorsPage .bc-menu-account-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+#bopeCreatorsPage .bc-menu-account-actions button{min-height:42px;border:1px solid #29415f;border-radius:12px;background:#10243c;color:#f4f7fb;font-weight:750;font-size:13px}
+#bopeCreatorsPage .bc-compose-avatar{width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:50%!important;overflow:hidden!important;background:#203650!important;color:#fff!important}
+#bopeCreatorsPage .bc-compose-avatar img{width:44px!important;height:44px!important;border-radius:50%!important;object-fit:cover}
+#bopeCreatorsPage .bc-compose-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#bopeCreatorsPage .bc-compose-actions button{color:#dce6f4!important}
+#bopeCreatorsPage .bc-stories{background:#0b192b!important;border-bottom:1px solid #24364f!important;padding:10px 9px 12px!important}
+#bopeCreatorsPage .bc-stories-title{color:#f4f7fb!important}
+#bopeCreatorsPage .bc-stories-row{gap:7px!important}
+#bopeCreatorsPage .bc-story-card{flex:0 0 84px!important;width:84px!important;height:118px!important;box-sizing:border-box!important;border:1px solid #344c6a!important;border-radius:11px!important;background:#172b45!important;color:#fff!important;padding:6px!important}
+#bopeCreatorsPage .bc-story-card.create{background:#14263e!important;border-color:#344c6a!important}
+#bopeCreatorsPage .bc-story-create-art{height:75px!important;background:#1b3554!important;color:#fff!important}
+#bopeCreatorsPage .bc-story-create-label{padding:5px 2px 6px!important;color:#edf3fb!important;font-size:9px!important}
+#bopeCreatorsPage .bc-story-card>img,#bopeCreatorsPage .bc-story-card>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#bopeCreatorsPage .bc-story-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 38%,rgba(0,0,0,.72))}
+#bopeCreatorsPage .bc-story-note{z-index:1;top:6px!important;left:6px!important;width:25px!important;height:25px!important;border:2px solid #1877f2!important}
+#bopeCreatorsPage .bc-story-name{z-index:1;position:relative;font-size:9px!important;line-height:1.15!important;overflow-wrap:anywhere}
+#bopeCreatorsPage .bc-story-count{position:absolute;z-index:2;right:5px;top:5px;min-width:18px;height:18px;padding:0 4px;border-radius:10px;background:#1877f2;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center}
+#bopeCreatorsPage .bc-story-group-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+#bopeCreatorsPage .bc-story-group-nav button{border:1px solid #29415f;border-radius:18px;background:#14263e;color:#f4f7fb;padding:8px 12px;font-weight:700}
+#bopeCreatorsPage .bc-story-group-nav button:disabled{opacity:.35}
+#bopeCreatorsPage .bc-story-group-nav small{color:#dce6f4}
+#bopeCreatorsPage .bc-feed-heading small{display:none!important}
+</style>
     <header><button id="cmClose" style="background:#294867;color:white">← Retour</button><strong>💬 BOPE DÉBAT • Communauté</strong></header>
     <main class="cm-wrap"><h2 id="cmTitle"></h2><p class="cm-muted">Les échanges restent accessibles avant, pendant et après le débat.</p>
     <section class="cm-card"><h3>＋ Nouvelle publication</h3><textarea id="cmBody" maxlength="5000" placeholder="Partage ton opinion…"></textarea>
@@ -4804,7 +4832,7 @@ function applyDRoute(route){
 <!-- BOPE CRÉATEURS : inscription et connexion -->
 <section id="bopeCreatorsPage" aria-label="BOPE SOCIAL">
  <div class="bc-shell">
-  <div class="bc-top">
+  <div class="bc-top" id="bcAuthTopHeader">
    <button class="bc-back" type="button" onclick="window.closeBopeCreators()">← Retour</button>
    <div class="bc-brand" aria-label="B.S bope sociale"><strong class="bc-brand-mark">B.S</strong><small>bope sociale</small></div>
   </div>
@@ -4856,10 +4884,7 @@ function applyDRoute(route){
     <div id="bcSavedAccountsList"></div>
     <button type="button" onclick="bcAddAnotherAccount()" style="width:100%;margin-top:10px;border:0;border-radius:12px;padding:11px;background:#c62828;color:white;font-weight:700">＋ Ajouter un compte</button>
    </div>
-   <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 4px 12px">
-    <strong style="font-size:20px;color:#1877f2;letter-spacing:-.5px">BOPE</strong>
-    <div style="display:flex;gap:8px;align-items:center"><button type="button" onclick="bcOpenAccountSwitcher()" style="border:0;border-radius:18px;background:#fff0e8;color:#c62828;padding:8px 10px;font-size:12px;font-weight:700">⇄ Changer de compte</button><button type="button" aria-label="Rechercher" onclick="bcOpenGlobalSearch()" style="width:36px;height:36px;border:0;border-radius:50%;background:#e4e6eb;color:#1c1e21;font-size:18px">⌕</button><button type="button" aria-label="Messages" onclick="bcNavigate('messages')" style="width:36px;height:36px;border:0;border-radius:50%;background:#e4e6eb;color:#1c1e21;font-size:18px">▱</button></div>
-   </div>
+   <header class="bc-social-header" aria-label="BOPE SOCIAL"><strong>BOPE SOCIAL</strong><button type="button" aria-label="Rechercher" onclick="bcOpenGlobalSearch()">⌕</button></header>
    <nav class="bc-main-nav" aria-label="Navigation BS">
     <button type="button" class="active " data-bc-tab="home" onclick="bcNavigate('home')" aria-label="Accueil" title="Accueil" aria-current="page"><span class="bc-nav-icon"><svg class="icon-outline" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><svg class="icon-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9v12h14V9M9 21v-6h6v6"/></svg><b id="bcFeedNavBadge" class="bc-nav-badge" style="display:none"></b></span><small>Accueil</small></button>
     <button type="button" class="" data-bc-tab="friends" onclick="bcNavigate('friends')" aria-label="Amis" title="Amis"><span class="bc-nav-icon"><svg class="icon-outline" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 8v6M23 11h-6"/></svg><svg class="icon-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2zM20 8v6M23 11h-6"/></svg><b id="bcFriendsBadge" class="bc-nav-badge" style="display:none"></b></span><small>Amis</small></button>
@@ -4887,19 +4912,17 @@ function applyDRoute(route){
      <div class="bc-compose-actions">
       <button type="button" onclick="bcOpenComposer('photo')"><span>🖼️</span>Photo</button>
       <button type="button" onclick="bcOpenComposer('video')"><span>🎬</span>Vidéo</button>
-      <button type="button" onclick="bcOpenComposer('live')"><span>📡</span>Direct</button>
-      <button type="button" onclick="bcOpenComposer()"><span>✍️</span>Publier</button>
+      
      </div>
     </div>
     <div class="bc-stories">
-     <div class="bc-stories-title"><strong>Stories</strong><small>Découvre les moments</small></div>
+     <div class="bc-stories-title"><strong>Stories</strong></div>
      <div class="bc-stories-row" id="bcStoriesRow">
       <button type="button" class="bc-story-card create" onclick="bcOpenComposer('story')"><span class="bc-story-create-art">＋</span><span class="bc-story-create-label">Créer une story</span></button>
-      <div class="bc-story-card community"><span class="bc-story-note">🇨🇩</span>La communauté BOPE</div>
      </div>
     </div>
     <div class="bc-story-modal" id="bcStoryModal" aria-hidden="true"><div class="bc-story-dialog"><button type="button" class="bc-story-close" onclick="bcCloseStoryModal()" aria-label="Fermer">✕</button><div id="bcStoryModalContent"></div></div></div>
-    <div class="bc-feed-heading"><strong>Fil d’actualité</strong><small>BOPE • Communauté</small></div>
+    <div class="bc-feed-heading"><strong>Fil d’actualité</strong></div>
     <div class="bc-post-composer" id="bcPostComposer">
      <h3 id="bcPostTitle">Créer une publication</h3>
      <textarea id="bcPostText" maxlength="5000" placeholder="À quoi penses-tu ?"></textarea>
@@ -5573,6 +5596,7 @@ function applyDRoute(route){
     <div id="bcPublicPosts"><p style="color:#667085;font-size:13px">Chargement des publications…</p></div>
    </section>
    <div id="bcProfileSection" style="display:none">
+   <div class="bc-menu-account-actions"><button type="button" onclick="window.closeBopeCreators()">← Retour</button><button type="button" onclick="bcOpenAccountSwitcher()">⇄ Changer de compte</button></div>
    <button type="button" onclick="bcNavigate('performance')" style="display:flex;width:100%;align-items:center;gap:12px;margin:0 0 10px;padding:15px;border:1px solid #dbe6f5;border-radius:14px;background:#f7faff;color:#1e3260;text-align:left;font-size:15px;font-weight:800">📊 <span style="flex:1">BOPE PERFORMANCE</span><span style="color:#1877f2">›</span></button>
    <button type="button" onclick="bcNavigate('advisor')" style="display:flex;width:100%;align-items:center;gap:12px;margin:0 0 10px;padding:15px;border:1px solid #eadcf8;border-radius:14px;background:#faf6ff;color:#663399;text-align:left;font-size:15px;font-weight:800">🧠 <span style="flex:1">MON CONSEILLER BOPE</span><span style="color:#8754b5">›</span></button>
    <button id="bcImpactMenuButton" type="button" onclick="bcNavigate('impact')" style="display:none;width:100%;align-items:center;gap:12px;margin:0 0 10px;padding:15px;border:1px solid #d7e8dc;border-radius:14px;background:#f3fbf5;color:#176b38;text-align:left;font-size:15px;font-weight:800">🌟 <span style="flex:1">BOPE IMPACT</span><span style="color:#16834a">›</span></button>
@@ -5828,8 +5852,9 @@ function applyDRoute(route){
    .eq('status','published').order('created_at',{ascending:false}).limit(50);
   if(error)throw error;return data||[];
  };
- function bcShowAuth(){byId('bcAuthCard').style.display='block';byId('bcAccountCard').classList.remove('show');}
+ function bcShowAuth(){const authTop=byId('bcAuthTopHeader');if(authTop)authTop.style.display='';byId('bcAuthCard').style.display='block';byId('bcAccountCard').classList.remove('show');}
  async function bcShowAccount(user){
+  const authTop=byId('bcAuthTopHeader');if(authTop)authTop.style.display='none';
   bcCurrentUser=user;bcFeedNewestAt=null;bcFeedSeenIds=new Set();bcSetNewPostsBadge(0);byId('bcAuthCard').style.display='none';byId('bcAccountCard').classList.add('show');
   const composeAvatar=byId('bcComposeAvatar');if(composeAvatar)composeAvatar.textContent='👤';
   window.bcNavigate('home');
@@ -6742,7 +6767,8 @@ async function bcCallAlertAdmin(payload){
   if(authorIds.length){const {data:profiles,error:profileError}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',authorIds);if(profileError)console.warn('Profils des Stories BOPE:',profileError.message);else profileMap=Object.fromEntries((profiles||[]).map(profile=>[profile.id,profile]));}
   stories.forEach(story=>{story.profiles=profileMap[story.author_id]||null;});
   row.replaceChildren();delete row.dataset.error;const create=document.createElement('button');create.type='button';create.className='bc-story-card create';create.innerHTML='<span class="bc-story-create-art">＋</span><span class="bc-story-create-label">Créer une story</span>';create.onclick=()=>window.bcOpenStoryComposer();row.appendChild(create);
-  stories.forEach(story=>{const card=document.createElement('button');card.type='button';card.className='bc-story-card';card.onclick=()=>window.bcViewStory(story);if(story.media_type==='video'){const video=document.createElement('video');video.src=story.media_url;video.muted=true;video.playsInline=true;video.preload='metadata';card.appendChild(video);}else{const img=document.createElement('img');img.src=story.media_url;img.alt='Story';card.appendChild(img);}const shade=document.createElement('span');shade.className='bc-story-shade';card.appendChild(shade);const note=document.createElement('span');note.className='bc-story-note';note.textContent='🇨🇩';card.appendChild(note);const name=document.createElement('span');name.className='bc-story-name';name.textContent=(story.profiles&&story.profiles.display_name)||'Utilisateur BOPE';card.appendChild(name);row.appendChild(card);});
+  const storiesByAuthor=new Map();stories.forEach(story=>{if(!storiesByAuthor.has(story.author_id))storiesByAuthor.set(story.author_id,[]);storiesByAuthor.get(story.author_id).push(story);});
+  storiesByAuthor.forEach(authorStories=>{const story=authorStories[0],card=document.createElement('button');card.type='button';card.className='bc-story-card';card.setAttribute('aria-label','Voir les '+authorStories.length+' stories de '+((story.profiles&&story.profiles.display_name)||'cet utilisateur'));card.onclick=()=>window.bcViewStoryGroup(authorStories);if(story.media_type==='video'){const video=document.createElement('video');video.src=story.media_url;video.muted=true;video.playsInline=true;video.preload='metadata';card.appendChild(video);}else{const img=document.createElement('img');img.src=story.media_url;img.alt='Story';card.appendChild(img);}const shade=document.createElement('span');shade.className='bc-story-shade';card.appendChild(shade);const note=document.createElement('span');note.className='bc-story-note';note.textContent='🇨🇩';card.appendChild(note);const name=document.createElement('span');name.className='bc-story-name';name.textContent=(story.profiles&&story.profiles.display_name)||'Utilisateur BOPE';card.appendChild(name);if(authorStories.length>1){const count=document.createElement('span');count.className='bc-story-count';count.textContent=String(authorStories.length);card.appendChild(count);}row.appendChild(card);});
  };
  window.bcOpenStoryComposer=function(){
   const modal=byId('bcStoryModal'),content=byId('bcStoryModalContent');if(!modal||!content)return;
@@ -6834,7 +6860,12 @@ async function bcCallAlertAdmin(payload){
   }
   modal.classList.add('show');modal.setAttribute('aria-hidden','false');
  };
- let bcNotificationTimer=null;
+   window.bcViewStoryGroup=function(authorStories){
+   const stories=Array.isArray(authorStories)?authorStories.slice():[];if(!stories.length)return;let index=0;
+   const render=()=>{window.bcViewStory(stories[index]);setTimeout(()=>{const content=byId('bcStoryModalContent');if(!content)return;const nav=document.createElement('div');nav.className='bc-story-group-nav';const previous=document.createElement('button');previous.type='button';previous.textContent='‹ Précédente';previous.disabled=index===0;previous.onclick=()=>{if(index>0){index--;render();}};const position=document.createElement('small');position.textContent=(index+1)+' / '+stories.length;const next=document.createElement('button');next.type='button';next.textContent=index===stories.length-1?'Terminer':'Suivante ›';next.onclick=()=>{if(index<stories.length-1){index++;render();}else window.bcCloseStoryModal();};nav.append(previous,position,next);content.appendChild(nav);},0);};render();
+  };
+
+let bcNotificationTimer=null;
  window.bcActiveNotificationFilter='all';
  window.bcFilterNotifications=function(filter){
   window.bcActiveNotificationFilter=filter==='unread'?'unread':'all';
