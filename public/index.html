@@ -8726,7 +8726,7 @@ window.bcNavigate=function(tab){
    tools.classList.toggle('show',!!active&&scrolled);
    if(!active||!scrolled){refresh.classList.remove('is-obscured');return;}
    const target=refresh.getBoundingClientRect();
-   const collision=[...page.querySelectorAll('.bc-feed-actions,.bc-video-download-button')].some(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&overlaps(target,r);});
+   const collision=[...page.querySelectorAll('.bc-feed-actions,.bc-video-download-button,.bc-download-wrap,.bc-reel-actions')].some(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&overlaps(target,r);});
    refresh.classList.toggle('is-obscured',collision);
   };
   page.addEventListener('scroll',()=>{
