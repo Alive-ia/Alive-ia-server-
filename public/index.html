@@ -6087,6 +6087,8 @@ function applyDRoute(route){
    };
    add('Je ne suis pas intéressé',()=>savePreference('not_interested'));
    add('Voir moins de cet auteur',()=>savePreference('less_from_author'));
+   add('Signaler cette publication',async()=>alert('Le signalement n’est pas encore activé : BOPE doit d’abord préparer un enregistrement sécurisé et les règles d’accès.'));
+   add('Bloquer cet auteur',async()=>alert('Le blocage n’est pas encore activé : BOPE doit d’abord préparer un enregistrement sécurisé et les règles d’accès.'));
   }
   if(shareRow&&bcCurrentUser&&shareRow.user_id===bcCurrentUser.id){
    add('Supprimer mon repartage',async()=>{if(!confirm('Supprimer ce repartage ?'))return;const {error}=await bcClient.from('bope_post_shares').delete().eq('id',shareRow.id).eq('user_id',bcCurrentUser.id);if(error)throw error;await window.bcLoadPosts(true);});
