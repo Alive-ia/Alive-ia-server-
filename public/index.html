@@ -5639,60 +5639,99 @@ function applyDRoute(route){
     <div id="bcPublicPosts"><p style="color:#667085;font-size:13px">Chargement des publications…</p></div>
    </section>
    <div id="bcProfileSection" style="display:none">
-   <div class="bc-menu-account-actions"><button type="button" onclick="window.closeBopeCreators()">← Retour</button><button type="button" onclick="bcOpenAccountSwitcher()">⇄ Changer de compte</button></div>
-   <button type="button" onclick="bcNavigate('performance')" style="display:flex;width:100%;align-items:center;gap:12px;margin:0 0 10px;padding:15px;border:1px solid #dbe6f5;border-radius:14px;background:#f7faff;color:#1e3260;text-align:left;font-size:15px;font-weight:800">📊 <span style="flex:1">BOPE PERFORMANCE</span><span style="color:#1877f2">›</span></button>
-   <button type="button" onclick="bcNavigate('advisor')" style="display:flex;width:100%;align-items:center;gap:12px;margin:0 0 10px;padding:15px;border:1px solid #eadcf8;border-radius:14px;background:#faf6ff;color:#663399;text-align:left;font-size:15px;font-weight:800">🧠 <span style="flex:1">MON CONSEILLER BOPE</span><span style="color:#8754b5">›</span></button>
-   <button id="bcImpactMenuButton" type="button" onclick="bcNavigate('impact')" style="display:none;width:100%;align-items:center;gap:12px;margin:0 0 10px;padding:15px;border:1px solid #d7e8dc;border-radius:14px;background:#f3fbf5;color:#176b38;text-align:left;font-size:15px;font-weight:800">🌟 <span style="flex:1">BOPE IMPACT</span><span style="color:#16834a">›</span></button>
-   <button type="button" onclick="bcNavigate('groups')" style="width:100%;display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:15px;border:1px solid #dbe6f5;border-radius:14px;background:#f7faff;color:#1e3260;text-align:left;font-size:15px;font-weight:800">👥 <span style="flex:1">Groupes BOPE</span><span style="color:#1877f2">›</span></button>
-   <div class="bc-profile" style="padding:12px">
-    <div class="bc-profile-cover" id="bcCoverPreview"></div>
-    <div class="bc-profile-head">
-     <div class="bc-profile-info"><img class="bc-profile-avatar" id="bcAvatarPreview" src="" alt="Photo de profil"><strong id="bcAccountName">Utilisateur BOPE</strong><span class="bc-handle" id="bcAccountUsername">@utilisateur</span></div>
-     <span class="bc-small" id="bcAccountType">Compte personnel</span>
-    </div>
-    <p id="bcAccountBio" class="bc-muted" style="margin:10px 0 0">Ajoute une petite présentation à ton profil.</p>
-    <div id="bcAccountBusinessInfo" style="display:none;margin-top:10px;padding:10px;border-radius:10px;background:#eef5ff;color:#1e3260">
-     <strong id="bcAccountBusinessName" style="display:block"></strong>
-     <span id="bcAccountBusinessCategory" style="font-size:12px"></span>
-     <p id="bcAccountBusinessDescription" style="margin:6px 0 0;font-size:13px"></p>
-    </div>
-    <p id="bcAccountEmail" class="bc-small" style="margin:8px 0 0"></p>
-   </div>
-   <div class="bc-edit-card">
-    <h3>✏️ Modifier mon profil</h3>
-    <label class="bc-field"><span>Nom affiché</span><input id="bcEditName" maxlength="70" placeholder="Ton nom complet"></label>
-    <label class="bc-field"><span>Nom d'utilisateur</span><input id="bcEditUsername" maxlength="50" placeholder="ex. alive_bope"></label>
-    <label class="bc-field"><span>À propos de moi</span><textarea id="bcEditBio" maxlength="250" placeholder="Présente-toi en quelques mots..."></textarea></label>
-    <div class="bc-upload-row">
-     <label class="bc-upload-label">📷 Photo de profil<input id="bcAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-     <label class="bc-upload-label">🌄 Photo de couverture<input id="bcCoverFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-    </div>
-    <p class="bc-profile-note">Images JPG, PNG ou WebP, 5 Mo maximum chacune. Enregistre pour appliquer les changements.</p>
-    <button class="bc-primary" type="button" id="bcSaveProfileButton" onclick="bcSaveProfile()">Enregistrer mon profil</button>
-   </div>
-   <div id="bcProfessionalUpgrade" class="bc-edit-card" style="margin-top:12px">
-    <h3>🏢 Compte professionnel</h3>
-    <p class="bc-profile-note">Présente ton activité ou ton entreprise sur BOPE.</p>
-    <button class="bc-primary" type="button" id="bcProfessionalUpgradeButton" onclick="bcToggleProfessionalForm(true)">Passer au compte professionnel</button>
-    <div id="bcProfessionalForm" style="display:none;margin-top:14px">
-     <label class="bc-field"><span>Nom de l'activité ou de l'entreprise</span><input id="bcBusinessName" maxlength="100" placeholder="Ex. : Pharmacie Bope"></label>
-     <label class="bc-field"><span>Catégorie professionnelle</span>
-      <select id="bcBusinessCategory">
-       <option value="">Choisir une catégorie</option>
-       <option>Commerce et entreprise</option><option>Santé</option><option>Éducation</option><option>Divertissement</option><option>Créateur de contenu</option><option>Technologie</option><option>Médias et actualités</option><option>Organisation et association</option><option>Autre</option>
-      </select>
-     </label>
-     <label class="bc-field"><span>Description de l'activité</span><textarea id="bcBusinessDescription" maxlength="500" placeholder="Décris ton activité en quelques mots..."></textarea></label>
-     <p class="bc-profile-note">Cette première étape affiche le formulaire. L'enregistrement et la conversion seront activés après vérification.</p>
-     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="bc-primary" type="button" id="bcUpgradeProfessionalButton" onclick="bcUpgradeToProfessional()">Confirmer le passage au compte professionnel</button>
-      <button class="bc-secondary" type="button" onclick="bcToggleProfessionalForm(false)">Annuler</button>
+    <main class="bc-menu-screen">
+     <h1 class="bc-menu-title">Menu</h1>
+
+     <section class="bc-menu-profile-card" aria-label="Mon profil">
+      <div class="bc-menu-profile-main">
+       <img class="bc-profile-avatar" id="bcAvatarPreview" src="" alt="Photo de profil">
+       <div class="bc-menu-profile-identity">
+        <strong id="bcAccountName">Utilisateur BOPE</strong>
+        <span id="bcAccountUsername">@utilisateur</span>
+        <small id="bcAccountType">Compte personnel</small>
+       </div>
+      </div>
+      <p id="bcAccountBio" class="bc-menu-profile-bio">Ajoute une petite présentation à ton profil.</p>
+      <div id="bcAccountBusinessInfo" class="bc-menu-business-info" style="display:none">
+       <strong id="bcAccountBusinessName"></strong>
+       <span id="bcAccountBusinessCategory"></span>
+       <p id="bcAccountBusinessDescription"></p>
+      </div>
+      <button type="button" class="bc-menu-profile-link" onclick="bcMenuViewProfile()">Voir mon profil <span>›</span></button>
+     </section>
+
+     <section class="bc-menu-shortcuts" aria-label="Raccourcis">
+      <button type="button" class="bc-menu-shortcut" onclick="bcNavigate('friends')"><span>👥</span><strong>Amis</strong></button>
+     </section>
+
+     <section class="bc-menu-section">
+      <h2>OUTILS BOPE</h2>
+      <div class="bc-menu-list">
+       <button type="button" class="bc-menu-row" onclick="bcNavigate('performance')"><span class="bc-menu-row-icon">📊</span><span>Bope Performance</span><b>›</b></button>
+       <button type="button" class="bc-menu-row" onclick="bcNavigate('advisor')"><span class="bc-menu-row-icon">🧠</span><span>Mon conseiller Bope</span><b>›</b></button>
+       <button id="bcImpactMenuButton" type="button" class="bc-menu-row" onclick="bcNavigate('impact')" style="display:none"><span class="bc-menu-row-icon">🌟</span><span>Bope Impact</span><b>›</b></button>
+       <button type="button" class="bc-menu-row" onclick="bcNavigate('groups')"><span class="bc-menu-row-icon">👥</span><span>Groupes BOPE</span><b>›</b></button>
+      </div>
+     </section>
+
+     <section class="bc-menu-section">
+      <h2>RÉGLAGES</h2>
+      <div class="bc-menu-list">
+       <button type="button" class="bc-menu-row" onclick="bcNavigate('notifications')"><span class="bc-menu-row-icon">🔔</span><span>Notifications</span><b>›</b></button>
+      </div>
+     </section>
+
+     <section class="bc-menu-section">
+      <h2>COMPTE</h2>
+      <div class="bc-menu-list">
+       <button type="button" class="bc-menu-row" onclick="bcOpenAccountSwitcher()"><span class="bc-menu-row-icon">⇄</span><span>Changer de compte</span><b>›</b></button>
+       <button type="button" class="bc-menu-row" onclick="window.closeBopeCreators()"><span class="bc-menu-row-icon">↩</span><span>Retour</span><b>›</b></button>
+       <button type="button" class="bc-menu-row bc-menu-row-danger" onclick="bcSignOut()"><span class="bc-menu-row-icon">⏻</span><span>Se déconnecter</span><b>›</b></button>
+      </div>
+     </section>
+
+     <div class="bc-menu-footer">
+      <button type="button" onclick="alert('La suppression du compte sera préparée à l’étape 3, après présentation et validation des tables et règles de sécurité (RLS).')">Supprimer mon compte</button>
+      <span>BOPE SOCIAL · version 1.0</span>
+     </div>
+    </main>
+
+    <div id="bcLegacyProfileEditor" style="display:none">
+     <div class="bc-profile" style="padding:12px">
+      <div class="bc-profile-cover" id="bcCoverPreview"></div>
+      <div class="bc-profile-head">
+       <div class="bc-profile-info"><strong>Profil et informations du compte</strong></div>
+      </div>
+      <p id="bcAccountEmail" class="bc-small" style="margin:8px 0 0"></p>
+     </div>
+     <div class="bc-edit-card">
+      <h3>✏️ Modifier mon profil</h3>
+      <label class="bc-field"><span>Nom affiché</span><input id="bcEditName" maxlength="70" placeholder="Ton nom complet"></label>
+      <label class="bc-field"><span>Nom d'utilisateur</span><input id="bcEditUsername" maxlength="50" placeholder="ex. alive_bope"></label>
+      <label class="bc-field"><span>À propos de moi</span><textarea id="bcEditBio" maxlength="250" placeholder="Présente-toi en quelques mots..."></textarea></label>
+      <div class="bc-upload-row">
+       <label class="bc-upload-label">📷 Photo de profil<input id="bcAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+       <label class="bc-upload-label">🌄 Photo de couverture<input id="bcCoverFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      </div>
+      <p class="bc-profile-note">Images JPG, PNG ou WebP, 5 Mo maximum chacune. Enregistre pour appliquer les changements.</p>
+      <button class="bc-primary" type="button" id="bcSaveProfileButton" onclick="bcSaveProfile()">Enregistrer mon profil</button>
+     </div>
+     <div id="bcProfessionalUpgrade" class="bc-edit-card" style="margin-top:12px">
+      <h3>🏢 Compte professionnel</h3>
+      <p class="bc-profile-note">Présente ton activité ou ton entreprise sur BOPE.</p>
+      <button class="bc-primary" type="button" id="bcProfessionalUpgradeButton" onclick="bcToggleProfessionalForm(true)">Passer au compte professionnel</button>
+      <div id="bcProfessionalForm" style="display:none;margin-top:14px">
+       <label class="bc-field"><span>Nom de l'activité ou de l'entreprise</span><input id="bcBusinessName" maxlength="100" placeholder="Ex. : Pharmacie Bope"></label>
+       <label class="bc-field"><span>Catégorie professionnelle</span><select id="bcBusinessCategory"><option value="">Choisir une catégorie</option><option>Commerce et entreprise</option><option>Santé</option><option>Éducation</option><option>Divertissement</option><option>Créateur de contenu</option><option>Technologie</option><option>Médias et actualités</option><option>Organisation et association</option><option>Autre</option></select></label>
+       <label class="bc-field"><span>Description de l'activité</span><textarea id="bcBusinessDescription" maxlength="500" placeholder="Décris ton activité en quelques mots..."></textarea></label>
+       <p class="bc-profile-note">Cette première étape affiche le formulaire. L'enregistrement et la conversion seront activés après vérification.</p>
+       <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="bc-primary" type="button" id="bcUpgradeProfessionalButton" onclick="bcUpgradeToProfessional()">Confirmer le passage au compte professionnel</button>
+        <button class="bc-secondary" type="button" onclick="bcToggleProfessionalForm(false)">Annuler</button>
+       </div>
+      </div>
      </div>
     </div>
-   </div>
-   <div class="bc-profile-actions">
-    <button class="bc-secondary" type="button" onclick="bcSignOut()">Se déconnecter</button>
-   </div>
    </div>
    <section id="bcPerformancePanel" style="display:none;padding:12px 2px;text-align:left">
     <button type="button" onclick="bcNavigate('menu')" style="border:0;border-radius:20px;padding:9px 13px;background:#eef2f6;color:#344054;font-weight:700;margin-bottom:12px">‹ Retour au menu</button>
@@ -8417,7 +8456,8 @@ async function bcLoadPerformance(){
    box.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px">'+cardHtml+'</div><div style="background:#f7faff;border:1px solid #e5eaf2;border-radius:13px;padding:13px;margin-bottom:14px"><strong style="color:#1e3260">Progression des vues</strong><p style="margin:6px 0 0;font-size:13px;color:#667085">Cette semaine : '+last7+' vues · Semaine précédente : '+previous7+' · Évolution : '+progression+'</p></div><div style="background:#fff;border:1px solid #e5eaf2;border-radius:13px;padding:13px"><strong style="color:#1e3260">🏆 Publications les plus performantes</strong>'+rows+'</div><p style="font-size:11px;color:#98a2b3;margin:10px 2px">Statistiques calculées à partir des données disponibles. Les données affichées concernent tes 100 publications les plus récentes.</p>';
   }catch(error){console.warn('BOPE PERFORMANCE',error);box.innerHTML='<div style="padding:14px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;color:#991b1b;font-size:13px">Impossible de charger les statistiques pour le moment. Réessaie plus tard.</div>';}
 }
-window.bcNavigate=function(tab){
+window.bcMenuViewProfile=async function(){if(!bcCurrentUser){alert('Connecte-toi pour consulter ton profil.');return;}window.bcNavigate('home');await window.bcOpenPublicProfile(bcCurrentUser.id);const panel=byId('bcPublicProfilePanel');const back=panel&&panel.querySelector('button');if(back){back.textContent='← Retour au menu';back.onclick=()=>window.bcNavigate('menu');}};
+ window.bcNavigate=function(tab){
   if(tab==='impact'&&bcAccountType!=='professional'){window.bcNavigate('menu');return;}
   const tabs={
    home:{icon:'🏠',title:'Accueil BOPE',text:'Ton fil d’actualité prendra place ici : publications, photos, vidéos et recommandations intelligentes.'},
@@ -8740,7 +8780,7 @@ window.bcNavigate=function(tab){
   const observer=new MutationObserver(update);observer.observe(page,{attributes:true,attributeFilter:['class'],subtree:true});
   update();
  })();
- window.bcSignOut=async function(){if(!bcClient)return;if(bcFeedPollTimer){clearInterval(bcFeedPollTimer);bcFeedPollTimer=null;}bcSetNewPostsBadge(0);const id=bcCurrentUser&&bcCurrentUser.id;if(id)bcWriteSavedAccounts(bcReadSavedAccounts().filter(x=>x.id!==id));const {error}=await bcClient.auth.signOut();if(error){byId('bcAccountMessage').textContent=error.message;return;}bcCurrentUser=null;bcShowAuth();bcShowForm('login');};
+ window.bcSignOut=async function(){if(!bcClient)return;if(!window.confirm('Veux-tu vraiment te déconnecter de BOPE SOCIAL ?'))return;if(bcFeedPollTimer){clearInterval(bcFeedPollTimer);bcFeedPollTimer=null;}bcSetNewPostsBadge(0);const id=bcCurrentUser&&bcCurrentUser.id;if(id)bcWriteSavedAccounts(bcReadSavedAccounts().filter(x=>x.id!==id));const {error}=await bcClient.auth.signOut();if(error){byId('bcAccountMessage').textContent=error.message;return;}bcCurrentUser=null;bcShowAuth();bcShowForm('login');};
 
  // BOPE JOBS — candidatures et espace employeur
  window.bjCloseWorkflow=function(){const m=document.getElementById('bjWorkflowModal');if(m)m.style.display='none';};
@@ -10484,6 +10524,48 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bopeCreatorsPage .bc-post-card .bc-post-menu-button{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#e8f0fb!important;font-size:18px!important}
 #bopeCreatorsPage #bcFeedTools{display:none!important}#bopeCreatorsPage #bcFeedTools.show{display:flex!important}
 #bopeCreatorsPage .bc-post-card .bc-post-video-frame{width:calc(100% + 22px)!important}
+</style>
+
+<style id="bope-social-menu-redesign-v1">
+#bopeCreatorsPage #bcProfileSection{box-sizing:border-box;width:100%;padding:8px 0 24px;color:#f3f0fa}
+#bopeCreatorsPage .bc-menu-screen{width:100%;max-width:100%;box-sizing:border-box;padding:8px 12px 24px;background:#0d0a18;color:#f3f0fa}
+#bopeCreatorsPage .bc-menu-title{margin:4px 2px 16px;color:#fff;font-size:25px;line-height:1.2;font-weight:850}
+#bopeCreatorsPage .bc-menu-profile-card{box-sizing:border-box;padding:15px;margin:0 0 18px;border:1px solid #302744;border-radius:16px;background:#1b1630;color:#f5f1ff}
+#bopeCreatorsPage .bc-menu-profile-main{display:flex;align-items:center;gap:12px;min-width:0}
+#bopeCreatorsPage .bc-menu-profile-main .bc-profile-avatar{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border:2px solid #65547e}
+#bopeCreatorsPage .bc-menu-profile-identity{display:flex;flex-direction:column;gap:4px;min-width:0}
+#bopeCreatorsPage .bc-menu-profile-identity strong{font-size:16px;color:#fff;overflow-wrap:anywhere}
+#bopeCreatorsPage .bc-menu-profile-identity span{font-size:13px;color:#c8bddb}
+#bopeCreatorsPage .bc-menu-profile-identity small{font-size:11px;color:#a99bbf}
+#bopeCreatorsPage .bc-menu-profile-bio{margin:10px 0 0;color:#cfc5df;font-size:13px;line-height:1.45}
+#bopeCreatorsPage .bc-menu-business-info{margin-top:10px;padding:10px;border-radius:10px;background:#29213d;color:#f4efff}
+#bopeCreatorsPage .bc-menu-business-info strong,#bopeCreatorsPage .bc-menu-business-info span{display:block}
+#bopeCreatorsPage .bc-menu-business-info span,#bopeCreatorsPage .bc-menu-business-info p{font-size:12px;color:#cfc5df}
+#bopeCreatorsPage .bc-menu-business-info p{margin:5px 0 0}
+#bopeCreatorsPage .bc-menu-profile-link{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin-top:12px;padding:0 2px;border:0;border-top:1px solid #3a304c;background:transparent;color:#f6d7e3;text-align:left;font-size:14px;font-weight:800}
+#bopeCreatorsPage .bc-menu-profile-link span{font-size:24px;color:#d5c8e7}
+#bopeCreatorsPage .bc-menu-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 20px}
+#bopeCreatorsPage .bc-menu-shortcut{display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 12px;border:1px solid #302744;border-radius:13px;background:#1b1630;color:#f5f1ff;text-align:left}
+#bopeCreatorsPage .bc-menu-shortcut span{font-size:22px}
+#bopeCreatorsPage .bc-menu-shortcut strong{font-size:14px}
+#bopeCreatorsPage .bc-menu-section{margin:0 0 20px}
+#bopeCreatorsPage .bc-menu-section h2{margin:0 2px 9px;color:#a99bbf;font-size:11px;letter-spacing:1.2px;font-weight:850}
+#bopeCreatorsPage .bc-menu-list{overflow:hidden;border:1px solid #302744;border-radius:14px;background:#1b1630}
+#bopeCreatorsPage .bc-menu-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;box-sizing:border-box;padding:9px 13px;border:0;border-bottom:1px solid #342a46;border-radius:0;background:#1b1630;color:#f3effa;text-align:left;font-size:14px;font-weight:650}
+#bopeCreatorsPage .bc-menu-row:last-child{border-bottom:0}
+#bopeCreatorsPage .bc-menu-row-icon{display:grid;place-items:center;width:28px;flex:0 0 28px;font-size:19px}
+#bopeCreatorsPage .bc-menu-row>span:nth-child(2){flex:1;min-width:0}
+#bopeCreatorsPage .bc-menu-row>b{color:#a99bbf;font-size:22px;font-weight:400}
+#bopeCreatorsPage .bc-menu-row-danger{color:#ff777e}
+#bopeCreatorsPage .bc-menu-row-danger .bc-menu-row-icon,#bopeCreatorsPage .bc-menu-row-danger>b{color:#ff777e}
+#bopeCreatorsPage .bc-menu-footer{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 4px}
+#bopeCreatorsPage .bc-menu-footer button{border:0;background:transparent;color:#a99bbf;font-size:12px;text-decoration:underline;padding:8px}
+#bopeCreatorsPage .bc-menu-footer span{color:#746985;font-size:10px;letter-spacing:.35px}
+@media(max-width:380px){
+ #bopeCreatorsPage .bc-menu-screen{padding-left:9px;padding-right:9px}
+ #bopeCreatorsPage .bc-menu-profile-card{padding:12px}
+ #bopeCreatorsPage .bc-menu-row{gap:9px;padding-left:10px;padding-right:10px;font-size:13px}
+}
 </style>
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
