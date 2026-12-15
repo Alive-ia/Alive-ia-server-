@@ -5982,7 +5982,7 @@ function applyDRoute(route){
  byId('bcPostFile').addEventListener('change',function(){
   bcClearMediaPreview();const file=this.files&&this.files[0],permission=byId('bcVideoDownloadPermission'),allow=byId('bcAllowVideoDownload');
   if(allow)allow.checked=false;
-  if(permission)permission.style.display=file&&file.type.startsWith('video/')?'flex':'none';
+  if(permission)permission.style.display='none';
   if(!file)return;
   const box=byId('bcMediaPreview'),isVideo=file.type.startsWith('video/'),url=URL.createObjectURL(file);
   const media=isVideo?byId('bcMediaPreviewVideo'):byId('bcMediaPreviewImage');media.src=url;media.dataset.objectUrl=url;media.style.display='block';
@@ -6043,7 +6043,7 @@ function applyDRoute(route){
   alert('Publication repartagée sur ton profil BOPE !');await window.bcLoadPosts();
   if(typeof window.bcLoadReels==='function'&&byId('bcReelsPanel')?.style.display!=='none')await window.bcLoadReels();return true;
  };
- function bcCreateSharedVideo(mediaUrl,postId,allowDownload){
+ function bcCreateSharedVideo(mediaUrl,postId){
   const frame=document.createElement('div');frame.className='bc-post-video-frame';
   const media=document.createElement('video');media.className='bc-post-media';media.src=mediaUrl;media.playsInline=true;media.preload='metadata';media.controls=false;media.setAttribute('controlsList','nodownload noplaybackrate');
   const play=document.createElement('button');play.type='button';play.className='bc-post-video-play';play.textContent='▶';play.setAttribute('aria-label','Lire la vidéo');
@@ -6058,7 +6058,7 @@ function applyDRoute(route){
   media.addEventListener('ended',()=>{frame.classList.add('is-paused');play.textContent='▶';});
   media.addEventListener('click',toggle);play.addEventListener('click',toggle);frame.classList.add('is-paused');frame.append(media,play,duration);
   let download=null;
-  if(allowDownload===true){
+  {
    download=document.createElement('button');download.type='button';download.className='bc-video-download-button';download.textContent='⬇ Télécharger';download.style.cssText='display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;margin:8px 0 4px;padding:8px 12px;border:1px solid #344967;border-radius:9px;background:#14243d;color:#e7efff;font-size:13px;font-weight:700;cursor:pointer';
    const sizeLabel=n=>n<1024?n+' o':n<1048576?(n/1024).toFixed(0)+' Ko':n<1073741824?(n/1048576).toFixed(1)+' Mo':(n/1073741824).toFixed(2)+' Go';
    const readSize=()=>fetch(mediaUrl,{method:'HEAD',mode:'cors',credentials:'omit'}).then(r=>{const n=Number(r.headers.get('content-length'));if(r.ok&&Number.isFinite(n)&&n>0)download.textContent='⬇ Télécharger · '+sizeLabel(n);}).catch(()=>{});
@@ -6111,7 +6111,7 @@ function applyDRoute(route){
    const oh=document.createElement('div');oh.className='bc-post-author';if(original.profiles&&original.profiles.avatar_url){const av=document.createElement('img');av.className='bc-post-avatar';av.src=original.profiles.avatar_url;av.alt='';oh.appendChild(av);}else{const av=document.createElement('div');av.className='bc-post-avatar bc-post-avatar-fallback';av.textContent=bcProfileInitials(original.profiles&&original.profiles.display_name);oh.appendChild(av);}
    const om=document.createElement('div'),on=document.createElement('strong'),od=document.createElement('small');on.textContent=(original.profiles&&original.profiles.display_name)||'Utilisateur BOPE';od.textContent='Publication originale · '+bcRelativeDate(original.created_at);om.append(on,od);oh.appendChild(om);bcAttachSharedPostMenu(oh,original,null);box.appendChild(oh);
    if(original.content){const body=document.createElement('p');body.className='bc-post-text';body.textContent=original.content;box.appendChild(body);}
-   if(original.media_url){if(original.media_type==='video'){const sharedVideo=bcCreateSharedVideo(original.media_url,original.id,original.allow_video_download===true);box.appendChild(sharedVideo.frame);if(sharedVideo.download)box.appendChild(sharedVideo.download);}else{const media=document.createElement('img');media.className='bc-post-media';media.loading='lazy';media.decoding='async';media.src=original.media_url;media.alt='Photo de la publication originale';box.appendChild(media);}}
+   if(original.media_url){if(original.media_type==='video'){const sharedVideo=bcCreateSharedVideo(original.media_url,original.id);box.appendChild(sharedVideo.frame);if(sharedVideo.download)box.appendChild(sharedVideo.download);}else{const media=document.createElement('img');media.className='bc-post-media';media.loading='lazy';media.decoding='async';media.src=original.media_url;media.alt='Photo de la publication originale';box.appendChild(media);}}
    card.appendChild(box);list.appendChild(card);
   });
  }
@@ -6217,7 +6217,7 @@ function applyDRoute(route){
      media.addEventListener('pause',()=>{if(!media.ended){frame.classList.add('is-paused');play.textContent='▶';}});
      media.addEventListener('ended',()=>{frame.classList.add('is-paused');play.textContent='▶';});
      media.addEventListener('click',toggleVideo);play.addEventListener('click',toggleVideo);frame.classList.add('is-paused');frame.append(media,play,duration);card.appendChild(frame);
-     if(post.allow_video_download===true){const videoDownload=document.createElement('button');videoDownload.type='button';videoDownload.className='bc-video-download-button';videoDownload.textContent='⬇ Télécharger';videoDownload.style.cssText='display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;margin:8px 0 4px;padding:8px 12px;border:1px solid #344967;border-radius:9px;background:#14243d;color:#e7efff;font-size:13px;font-weight:700;cursor:pointer';
+     {const videoDownload=document.createElement('button');videoDownload.type='button';videoDownload.className='bc-video-download-button';videoDownload.textContent='⬇ Télécharger';videoDownload.style.cssText='display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;margin:8px 0 4px;padding:8px 12px;border:1px solid #344967;border-radius:9px;background:#14243d;color:#e7efff;font-size:13px;font-weight:700;cursor:pointer';
      const formatDownloadSize=bytes=>bytes<1024?bytes+' o':bytes<1048576?(bytes/1024).toFixed(0)+' Ko':bytes<1073741824?(bytes/1048576).toFixed(1)+' Mo':(bytes/1073741824).toFixed(2)+' Go';
      fetch(post.media_url,{method:'HEAD',mode:'cors',credentials:'omit'}).then(response=>{if(!response.ok)return;const length=Number(response.headers.get('content-length'));if(Number.isFinite(length)&&length>0)videoDownload.textContent='⬇ Télécharger · '+formatDownloadSize(length);}).catch(()=>{});
      videoDownload.addEventListener('click',async()=>{videoDownload.disabled=true;videoDownload.textContent='Téléchargement…';try{const blob=await bcDownloadBlobWithProgress(post.media_url,{classList:{add(){},remove(){}},setAttribute(){},textContent:''});if(!blob.size)throw new Error('Fichier vide');const objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');const extension=(blob.type.split('/')[1]||'mp4').split(';')[0].replace('quicktime','mov');link.href=objectUrl;link.download='bope-video-'+post.id+'.'+extension;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);}catch(error){alert('Impossible de télécharger cette vidéo. Vérifie ta connexion puis réessaie.');}finally{videoDownload.disabled=false;videoDownload.textContent='⬇ Télécharger';fetch(post.media_url,{method:'HEAD',mode:'cors',credentials:'omit'}).then(response=>{const length=Number(response.headers.get('content-length'));if(response.ok&&Number.isFinite(length)&&length>0)videoDownload.textContent='⬇ Télécharger · '+formatDownloadSize(length);}).catch(()=>{});}});
@@ -6348,7 +6348,7 @@ function applyDRoute(route){
    share.addEventListener('click',()=>{sharePanel.classList.toggle('is-open');if(!sharePanel.classList.contains('is-open'))friendsBox.classList.remove('is-open');});
    sharePanel.addEventListener('click',event=>event.stopPropagation());
    actions.append(like,comment,share);
-   if(post.media_url&&(post.media_type!=='video'||post.allow_video_download===true)){
+   if(post.media_url){
     const downloadWrap=document.createElement('div');downloadWrap.className='bc-download-wrap';
     const download=document.createElement('button');download.type='button';download.className='bc-reel-action';
     download.innerHTML=makeIcon('<path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>');download.setAttribute('aria-label','Télécharger le média');
@@ -6881,7 +6881,7 @@ async function bcCallAlertAdmin(payload){
     media_url=bcClient.storage.from('bope-posts').getPublicUrl(path).data.publicUrl;
    }
    const storedContent=sticker&&file?BC_POST_STICKER_PREFIX+JSON.stringify(sticker)+(content?'\\n'+content:''):content;
-   const allow_video_download=media_type==='video'&&!!byId('bcAllowVideoDownload')?.checked;
+   const allow_video_download=false;
    const {error}=await bcClient.from('bope_posts').insert({author_id:bcCurrentUser.id,content:storedContent,media_url,media_type,background_style:bcSelectedPostStyle,allow_video_download});
    if(error)throw error;
    byId('bcPostStatus').textContent='✓ Publication envoyée ! Actualisation du fil…';
@@ -8221,7 +8221,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    shareClose.addEventListener('click',closeSharePanel);
    share.addEventListener('click',()=>{sharePanel.classList.toggle('is-open');if(!sharePanel.classList.contains('is-open'))friendsBox.classList.remove('is-open');});
    sharePanel.addEventListener('click',event=>event.stopPropagation());
-   let downloadWrap=null;if(post.allow_video_download===true){downloadWrap=document.createElement('div');downloadWrap.className='bc-download-wrap';const download=document.createElement('button');download.type='button';download.className='bc-reel-action';download.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';download.setAttribute('aria-label','Télécharger la vidéo');const downloadStatus=document.createElement('span');downloadStatus.className='bc-download-status';download.addEventListener('click',async()=>{const originalIcon=download.innerHTML;download.disabled=true;download.setAttribute('aria-label','Préparation du téléchargement…');download.classList.add('is-downloading');downloadStatus.classList.add('show');downloadStatus.textContent='…';try{const blob=await bcDownloadBlobWithProgress(post.media_url,downloadStatus);if(!blob.size)throw new Error('Fichier vide');const objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');const extension=(blob.type.split('/')[1]||'mp4').split(';')[0].replace('quicktime','mov');link.href=objectUrl;link.download='bope-reel-'+post.id+'.'+extension;link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),120000);}catch(error){alert('Impossible de télécharger cette vidéo directement. Vérifie ta connexion puis réessaie. Si le problème persiste, le stockage de la vidéo doit être vérifié.');}finally{download.innerHTML=originalIcon;download.disabled=false;download.setAttribute('aria-label','Télécharger la vidéo');download.classList.remove('is-downloading');setTimeout(()=>{downloadStatus.classList.remove('show');downloadStatus.textContent='';},2200);}});downloadWrap.append(download,downloadStatus);}
+   let downloadWrap=null;{downloadWrap=document.createElement('div');downloadWrap.className='bc-download-wrap';const download=document.createElement('button');download.type='button';download.className='bc-reel-action';download.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';download.setAttribute('aria-label','Télécharger la vidéo');const downloadStatus=document.createElement('span');downloadStatus.className='bc-download-status';download.addEventListener('click',async()=>{const originalIcon=download.innerHTML;download.disabled=true;download.setAttribute('aria-label','Préparation du téléchargement…');download.classList.add('is-downloading');downloadStatus.classList.add('show');downloadStatus.textContent='…';try{const blob=await bcDownloadBlobWithProgress(post.media_url,downloadStatus);if(!blob.size)throw new Error('Fichier vide');const objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');const extension=(blob.type.split('/')[1]||'mp4').split(';')[0].replace('quicktime','mov');link.href=objectUrl;link.download='bope-reel-'+post.id+'.'+extension;link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),120000);}catch(error){alert('Impossible de télécharger cette vidéo directement. Vérifie ta connexion puis réessaie. Si le problème persiste, le stockage de la vidéo doit être vérifié.');}finally{download.innerHTML=originalIcon;download.disabled=false;download.setAttribute('aria-label','Télécharger la vidéo');download.classList.remove('is-downloading');setTimeout(()=>{downloadStatus.classList.remove('show');downloadStatus.textContent='';},2200);}});downloadWrap.append(download,downloadStatus);}
    actions.append(like,comment,share);if(downloadWrap)actions.appendChild(downloadWrap);overlay.append(caption,actions);item.append(video,overlay,sound,commentsPanel,sharePanel);list.appendChild(item);
   });
   if('IntersectionObserver' in window){
@@ -10472,7 +10472,7 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bopeCreatorsPage .bc-social-header{position:relative!important;z-index:20!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;height:52px!important;min-height:52px!important;box-sizing:border-box!important;padding:0 16px!important;overflow:visible!important}
 #bopeCreatorsPage .bc-social-header>strong{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;font-size:16px!important}
 #bopeCreatorsPage .bc-social-header>button{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;height:40px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#f4f7fb!important;font-size:27px!important;line-height:1!important}
-#bopeCreatorsPage .bc-main-nav{position:relative!important;top:auto!important;z-index:5!important;transform:none!important;margin-top:0!important}width:100%!important;max-width:100%!important;margin:0 0 12px!important;left:auto!important;right:auto!important;box-sizing:border-box!important
+#bopeCreatorsPage .bc-main-nav{position:sticky!important;top:0!important;z-index:10070!important;transform:none!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0 0 12px!important;left:auto!important;right:auto!important}
 #bopeCreatorsPage .bc-compose-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}
 #bopeCreatorsPage .bc-compose-actions>button{display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;gap:7px!important;width:100%!important;min-width:0!important;white-space:nowrap!important}
 #bopeCreatorsPage .bc-compose-actions>button>span{display:inline-block!important;margin:0!important;flex:0 0 auto!important}
