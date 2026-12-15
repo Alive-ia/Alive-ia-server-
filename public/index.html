@@ -8476,7 +8476,7 @@ async function bcLoadPerformance(){
    box.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px">'+cardHtml+'</div><div style="background:#f7faff;border:1px solid #e5eaf2;border-radius:13px;padding:13px;margin-bottom:14px"><strong style="color:#1e3260">Progression des vues</strong><p style="margin:6px 0 0;font-size:13px;color:#667085">Cette semaine : '+last7+' vues · Semaine précédente : '+previous7+' · Évolution : '+progression+'</p></div><div style="background:#fff;border:1px solid #e5eaf2;border-radius:13px;padding:13px"><strong style="color:#1e3260">🏆 Publications les plus performantes</strong>'+rows+'</div><p style="font-size:11px;color:#98a2b3;margin:10px 2px">Statistiques calculées à partir des données disponibles. Les données affichées concernent tes 100 publications les plus récentes.</p>';
   }catch(error){console.warn('BOPE PERFORMANCE',error);box.innerHTML='<div style="padding:14px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;color:#991b1b;font-size:13px">Impossible de charger les statistiques pour le moment. Réessaie plus tard.</div>';}
 }
-window.bcMenuViewProfile=async function(){if(!bcCurrentUser){alert('Connecte-toi pour consulter ton profil.');return;}window.bcNavigate('home');await window.bcOpenPublicProfile(bcCurrentUser.id);};
+window.bcMenuViewProfile=async function(){if(!bcCurrentUser){alert('Connecte-toi pour consulter ton profil.');return;}window.bcNavigate('menu');byId('bcProfileSection').style.display='none';await window.bcOpenPublicProfile(bcCurrentUser.id);};
  window.bcNavigate=function(tab){
   if(tab==='impact'&&bcAccountType!=='professional'){window.bcNavigate('menu');return;}
   const tabs={
