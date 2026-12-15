@@ -5632,6 +5632,7 @@ function applyDRoute(route){
       </div>
       <span id="bcPublicType" class="bc-small">Compte personnel</span>
       <button id="bcPublicMessageButton" type="button" onclick="bcMessagePublicProfile()" style="border:0;border-radius:18px;padding:9px 13px;background:#59417d;color:#fff;font-size:12px;font-weight:700;margin-top:8px">💬 Envoyer un message</button>
+      <button id="bcPublicBlockButton" type="button" onclick="bcToggleBlockPublicPerson()" style="display:none;border:0;border-radius:18px;padding:9px 13px;background:#8f2525;color:#fff;font-size:12px;font-weight:700;margin:8px 0 0 6px">🚫 Bloquer</button>
      </div>
      <div id="bcPublicIdentityMeta" class="bc-public-identity-meta">
       <span id="bcPublicFriendsCount">👥 Amis : …</span><span id="bcPublicEmail" style="display:none"></span>
@@ -7449,6 +7450,26 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
  };
  let bcViewedPublicPerson=null;
  window.bcMessagePublicProfile=function(){if(!bcViewedPublicPerson||!bcCurrentUser)return;const person=bcViewedPublicPerson;window.bcNavigate("messages");window.bcOpenConversation(person);};
+ window.bcToggleBlockPublicPerson=async function(){
+  if(!bcClient||!bcCurrentUser||!bcViewedPublicPerson||bcViewedPublicPerson.id===bcCurrentUser.id)return;
+  const person=bcViewedPublicPerson,button=byId('bcPublicBlockButton');
+  if(!button)return;
+  const {data:existing,error:checkError}=await bcClient.from('bope_blocked_users').select('id').eq('blocker_id',bcCurrentUser.id).eq('blocked_id',person.id).maybeSingle();
+  if(checkError){alert('Impossible de vérifier le blocage : '+checkError.message);return;}
+  button.disabled=true;
+  if(existing){
+   if(!confirm('Débloquer '+(person.display_name||'cette personne')+' ?')){button.disabled=false;return;}
+   const {error}=await bcClient.from('bope_blocked_users').delete().eq('id',existing.id).eq('blocker_id',bcCurrentUser.id);
+   if(error){alert('Impossible de débloquer cette personne : '+error.message);button.disabled=false;return;}
+   button.textContent='🚫 Bloquer';button.style.background='#8f2525';
+  }else{
+   if(!confirm('Bloquer '+(person.display_name||'cette personne')+' ? Tu pourras la débloquer depuis « Personnes bloquées ».')){button.disabled=false;return;}
+   const {error}=await bcClient.from('bope_blocked_users').insert({blocker_id:bcCurrentUser.id,blocked_id:person.id});
+   if(error){alert(error.code==='23505'?'Cette personne est déjà bloquée.':'Impossible de bloquer cette personne : '+error.message);button.disabled=false;return;}
+   button.textContent='✓ Débloquer';button.style.background='#59417d';
+  }
+  button.disabled=false;
+ };
  window.bcOpenPublicProfile=async function(profileId){
   if(!bcClient||!profileId)return;
   byId('bcFriendsPanel').style.display='none';
@@ -7461,6 +7482,16 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   if(error||!person){byId('bcPublicName').textContent='Profil indisponible';byId('bcPublicBio').textContent=error?error.message:'Ce profil est introuvable.';byId('bcPublicPosts').textContent='Impossible de charger les publications.';return;}
   bcViewedPublicPerson=person;
   const isOwnProfile=!!bcCurrentUser&&profileId===bcCurrentUser.id;
+  const blockButton=byId('bcPublicBlockButton');
+  if(blockButton){
+   blockButton.style.display=bcCurrentUser&&!isOwnProfile?'inline-block':'none';
+   blockButton.disabled=false;blockButton.textContent='🚫 Bloquer';blockButton.style.background='#8f2525';
+   if(bcCurrentUser&&!isOwnProfile){
+    const {data:existingBlock,error:blockCheckError}=await bcClient.from('bope_blocked_users').select('id').eq('blocker_id',bcCurrentUser.id).eq('blocked_id',profileId).maybeSingle();
+    if(blockCheckError){blockButton.textContent='Blocage indisponible';blockButton.disabled=true;}
+    else if(existingBlock){blockButton.textContent='✓ Débloquer';blockButton.style.background='#59417d';}
+   }
+  }
   const backButton=byId('bcPublicBackButton');
   if(backButton){backButton.textContent=isOwnProfile?'← Retour au menu':'← Retour aux amis';backButton.onclick=()=>window.bcNavigate(isOwnProfile?'menu':'friends');}
   ['bcCoverCameraButton','bcAvatarCameraButton','bcPublicEditButton'].forEach(id=>{const el=byId(id);if(el)el.style.display=isOwnProfile?'':'none';});
