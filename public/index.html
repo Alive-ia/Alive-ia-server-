@@ -5913,7 +5913,7 @@ function applyDRoute(route){
    if(meta.username&&(!data||!data.username))profilePatch.username=String(meta.username).toLowerCase();
    if(Object.keys(profilePatch).length){const {error}=await bcClient.from('profiles').update(profilePatch).eq('id',user.id);if(!error){const result=await bcClient.from('profiles').select('display_name,username,bio,avatar_url,cover_url,account_type,business_name,business_category,business_description').eq('id',user.id).maybeSingle();data=result.data;}}
    if(data){
-    if(composeAvatar){composeAvatar.replaceChildren();if(data.avatar_url){const photo=document.createElement('img');photo.src=data.avatar_url;photo.alt='Photo de profil';composeAvatar.appendChild(photo);}else{composeAvatar.textContent=(data.display_name||meta.display_name||'BOPE').trim().charAt(0).toUpperCase()||'👤';}}
+    if(composeAvatar){composeAvatar.replaceChildren();if(data.avatar_url){const photo=document.createElement('img');photo.src=data.avatar_url;photo.alt='Photo de profil';composeAvatar.appendChild(photo);}else{composeAvatar.textContent=(data.display_name||meta.display_name||'BOPE').trim().slice(0,2).split(/\\s+/).map(part=>Array.from(part)[0]||'').join('').toUpperCase()||'👤';}}
     const saved=bcReadSavedAccounts();const cached=saved.find(x=>x.id===user.id);
     if(cached){cached.label=data.display_name||cached.label;cached.username=data.username||'';cached.avatar_url=data.avatar_url||'';bcWriteSavedAccounts(saved);if(byId('bcAccountSwitcher')?.style.display==='block')bcRenderSavedAccounts();}
     byId('bcAccountName').textContent=data.display_name||byId('bcAccountName').textContent;
@@ -6044,7 +6044,7 @@ function applyDRoute(route){
    date.textContent=bcRelativeDate(row.created_at);meta.append(name,date);head.appendChild(meta);card.appendChild(head);
    if(row.comment){const note=document.createElement('p');note.className='bc-post-text';note.textContent=row.comment;card.appendChild(note);}
    const box=document.createElement('div');box.style.cssText='border:1px solid #383838;border-radius:12px;padding:10px;margin-top:8px';
-   const oh=document.createElement('div');oh.className='bc-post-author';if(original.profiles&&original.profiles.avatar_url){const av=document.createElement('img');av.className='bc-post-avatar';av.src=original.profiles.avatar_url;av.alt='';oh.appendChild(av);}
+   const oh=document.createElement('div');oh.className='bc-post-author';if(original.profiles&&original.profiles.avatar_url){const av=document.createElement('img');av.className='bc-post-avatar';av.src=original.profiles.avatar_url;av.alt='';oh.appendChild(av);}else{const av=document.createElement('div');av.className='bc-post-avatar bc-post-avatar-fallback';av.textContent=bcProfileInitials(original.profiles&&original.profiles.display_name);oh.appendChild(av);}
    const om=document.createElement('div'),on=document.createElement('strong'),od=document.createElement('small');on.textContent=(original.profiles&&original.profiles.display_name)||'Utilisateur BOPE';od.textContent='Publication originale · '+bcRelativeDate(original.created_at);om.append(on,od);oh.appendChild(om);box.appendChild(oh);
    if(original.content){const body=document.createElement('p');body.className='bc-post-text';body.textContent=original.content;box.appendChild(body);}
    if(original.media_url){const media=original.media_type==='video'?document.createElement('video'):document.createElement('img');media.className='bc-post-media';media.src=original.media_url;if(media.tagName==='VIDEO'){media.controls=true;media.playsInline=true;media.preload='metadata';}else media.alt='Photo de la publication originale';box.appendChild(media);}
@@ -8642,7 +8642,7 @@ window.bcNavigate=function(tab){
    page.addEventListener('touchstart',event=>{if(!event.touches||event.touches.length!==1)return;const t=event.touches[0];startY=t.clientY;startX=t.clientX;startedAtTop=page.scrollTop<=2&&window.scrollY<=2;},{passive:true});
    page.addEventListener('touchend',async event=>{
     if(startY===null||!event.changedTouches||!event.changedTouches.length)return;
-    const t=event.changedTouches[0],dy=t.clientY-startY,dx=Math.abs(touchStartX===null?0:t.clientX-startX),active=page.classList.contains('active')&&byId('bcAccountCard')?.classList.contains('show');
+    const t=event.changedTouches[0],dy=t.clientY-startY,dx=Math.abs(t.clientX-startX),active=page.classList.contains('active')&&byId('bcAccountCard')?.classList.contains('show');
     startY=null;startX=null;
     if(active&&startedAtTop&&dy>=75&&dx<65&&!refreshing){refreshing=true;const status=byId('bcPostStatus');if(status)status.textContent='Actualisation du fil…';try{await window.bcRefreshFeed();}finally{refreshing=false;}}
     startedAtTop=false;
