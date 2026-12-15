@@ -3168,6 +3168,33 @@ body{background:#0A1628}
 #bopeCreatorsPage .bc-story-group-nav button:disabled{opacity:.35}
 #bopeCreatorsPage .bc-story-group-nav small{color:#dce6f4}
 #bopeCreatorsPage .bc-feed-heading small{display:none!important}
+
+/* BOPE SOCIAL — Étape 2 : cartes de publications */
+#bopeCreatorsPage .bc-post-card{position:relative!important;background:#0d1b2e!important;color:#edf3fb!important;border:1px solid #233b58!important;border-radius:14px!important;margin:0 8px 10px!important;padding:12px!important;box-shadow:0 3px 12px #0002!important}
+#bopeCreatorsPage .bc-post-author{gap:9px!important;margin-bottom:8px!important}
+#bopeCreatorsPage .bc-post-avatar{width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:50%!important;background:#203650!important;color:#fff!important}
+#bopeCreatorsPage .bc-post-author strong{color:#f5f8fc!important;font-size:13px!important;font-weight:800!important}
+#bopeCreatorsPage .bc-post-author small{color:#9eb2cc!important;font-size:11px!important}
+#bopeCreatorsPage .bc-post-menu-wrap{position:relative;margin-left:auto;flex:0 0 auto}
+#bopeCreatorsPage .bc-post-menu-button{width:36px;height:36px;border:0;border-radius:50%;background:#172b45;color:#e8f0fb;font-size:18px;font-weight:900;letter-spacing:1px}
+#bopeCreatorsPage .bc-post-menu{position:absolute;right:0;top:40px;z-index:30;width:218px;padding:6px;border:1px solid #38516f;border-radius:12px;background:#10233a;box-shadow:0 8px 24px #0008}
+#bopeCreatorsPage .bc-post-menu[hidden]{display:none!important}
+#bopeCreatorsPage .bc-post-menu button{display:block;width:100%;padding:11px 10px;border:0;border-radius:8px;background:transparent;color:#edf3fb;text-align:left;font-size:12px;font-weight:650}
+#bopeCreatorsPage .bc-post-menu button:active{background:#203b5b}
+#bopeCreatorsPage .bc-post-menu button:disabled{opacity:1;color:#edf3fb}
+#bopeCreatorsPage .bc-post-text{color:#edf3fb!important}
+#bopeCreatorsPage .bc-post-text.bc-post-emoji-only{min-height:0!important;padding:14px 4px!important;background:transparent!important;color:#fff!important;border-radius:0!important;font-size:48px!important;line-height:1.25!important;letter-spacing:2px;text-align:left!important;justify-content:flex-start!important}
+#bopeCreatorsPage .bc-post-text[class*="bc-post-bg-"]:not(.bc-post-emoji-only){border-radius:12px!important}
+#bopeCreatorsPage .bc-post-card .bc-feed-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;justify-content:stretch!important;padding:8px 0 0!important;margin-top:8px!important;border-top:1px solid #263d59!important}
+#bopeCreatorsPage .bc-post-card .bc-feed-actions>.bc-reel-action{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-width:0!important;width:100%!important;min-height:40px!important;padding:6px 2px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#c9d7e9!important;text-shadow:none!important;font-size:11px!important}
+#bopeCreatorsPage .bc-post-card .bc-feed-actions>.bc-reel-action svg{width:19px!important;height:19px!important;flex:0 0 19px!important}
+#bopeCreatorsPage .bc-post-card .bc-feed-actions .bc-action-label{display:inline!important;font-size:11px!important;white-space:nowrap}
+#bopeCreatorsPage .bc-post-card .bc-feed-actions .bc-reel-like-count{font-size:10px!important;color:#9fb4ce!important}
+#bopeCreatorsPage .bc-post-card .bc-feed-actions [hidden]{display:none!important}
+#bopeCreatorsPage #bcFeedModeBar{gap:7px!important;padding:8px 8px 10px!important}
+#bopeCreatorsPage #bcFeedModeBar button{height:36px!important;min-height:36px!important;padding:0 10px!important;border-radius:18px!important;font-size:12px!important}
+#bopeCreatorsPage .bc-feed-tools #bcFeedRefresh{display:none!important}
+#bopeCreatorsPage .bc-feed-tools #bcFeedTop{display:none}
 </style>
     <header><button id="cmClose" style="background:#294867;color:white">← Retour</button><strong>💬 BOPE DÉBAT • Communauté</strong></header>
     <main class="cm-wrap"><h2 id="cmTitle"></h2><p class="cm-muted">Les échanges restent accessibles avant, pendant et après le débat.</p>
@@ -6088,12 +6115,15 @@ function applyDRoute(route){
    if(post.profiles&&post.profiles.avatar_url){const avatar=document.createElement('img');avatar.className='bc-post-avatar';avatar.src=post.profiles.avatar_url;avatar.alt='';head.appendChild(avatar);}
    else{const avatar=document.createElement('div');avatar.className='bc-post-avatar';avatar.textContent='👤';head.appendChild(avatar);}
    const meta=document.createElement('div');const name=document.createElement('strong');name.textContent=(post.profiles&&post.profiles.display_name)||'Utilisateur BOPE';
-   const date=document.createElement('small');date.textContent=bcSafeDate(post.created_at)+(post.profiles&&post.profiles.username?' • @'+post.profiles.username:'');
+   const date=document.createElement('small');
+   const elapsed=Math.max(0,Date.now()-Date.parse(post.created_at||Date.now()));
+   const minutes=Math.floor(elapsed/60000),hours=Math.floor(minutes/60),days=Math.floor(hours/24);
+   date.textContent=minutes<1?'À l’instant':minutes<60?'Il y a '+minutes+' min':hours<24?'Il y a '+hours+' h':days<7?'Il y a '+days+' j':bcSafeDate(post.created_at);
    meta.append(name,date);
-   if(post._bopeFeed){const badge=document.createElement('small');badge.textContent=post._bopeFeed.type==='discovery'?' ✨ Découverte':' • Pour toi';badge.style.color=post._bopeFeed.type==='discovery'?'#d6b45a':'#8eb0ff';meta.appendChild(badge);if(Array.isArray(post._bopeFeed.reasons)&&post._bopeFeed.reasons.includes('auteur_peu_visible')){const emergence=document.createElement('small');emergence.textContent=' ✨ BOPE ÉMERGENCE';emergence.title='Cette publication bénéficie d’un coup de pouce de visibilité pour aider les créateurs moins exposés à être découverts.';emergence.style.cssText='display:inline-block;margin:5px 0 0;padding:3px 8px;border:1px solid #b78b36;border-radius:999px;background:linear-gradient(90deg,#35280c,#514018);color:#ffe08a;font-size:10px;font-weight:800;letter-spacing:.2px';meta.appendChild(emergence);}}
-   head.appendChild(meta);card.appendChild(head);
+   head.appendChild(meta);
+   card.appendChild(head);
    const postSticker=bcReadPostSticker(post.content||'');const visiblePostText=postSticker?postSticker.text:(post.content||'');
-   if(visiblePostText){const body=document.createElement('p');const style=bcPostStyleNames.includes(post.background_style)?post.background_style:'default';body.className='bc-post-text'+(style==='default'?'':' bc-post-bg-'+style);body.textContent=visiblePostText;card.appendChild(body);}
+   if(visiblePostText){const body=document.createElement('p');const style=bcPostStyleNames.includes(post.background_style)?post.background_style:'default';body.className='bc-post-text'+(style==='default'?'':' bc-post-bg-'+style);body.textContent=visiblePostText;if(style==='default'&&/^([\p{Extended_Pictographic}\uFE0F\u200D\s]){1,12}$/u.test(visiblePostText.trim()))body.classList.add('bc-post-emoji-only');card.appendChild(body);}
    let media=null;
    if(post.media_url){
     if(post.media_type==='video'){
@@ -6120,8 +6150,8 @@ function applyDRoute(route){
    const actions=document.createElement('div');actions.className='bc-feed-actions';
    const makeIcon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
    const like=document.createElement('button');like.type='button';like.className='bc-reel-action';
-   like.innerHTML=makeIcon('<path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c1.5 0 2.5 1.2 2.2 2.7L13 10h5.5a2.5 2.5 0 0 1 2.4 3.2l-1.8 6A2.5 2.5 0 0 1 16.7 21H7"/>')+'<span class="bc-reel-like-count"></span>';
-   const updateLike=()=>{like.classList.toggle('is-liked',isLiked);like.querySelector('.bc-reel-like-count').textContent=String(likeCount);like.setAttribute('aria-label',isLiked?'Retirer le J’aime':'J’aime');};
+   like.innerHTML=makeIcon('<path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c1.5 0 2.5 1.2 2.2 2.7L13 10h5.5a2.5 2.5 0 0 1 2.4 3.2l-1.8 6A2.5 2.5 0 0 1 16.7 21H7"/>')+'<span class="bc-reel-like-count"></span><span class="bc-action-label">J’aime</span>';
+   const updateLike=()=>{like.classList.toggle('is-liked',isLiked);const count=like.querySelector('.bc-reel-like-count');count.textContent=String(likeCount);count.hidden=likeCount===0;like.setAttribute('aria-label',isLiked?'Retirer le J’aime':'J’aime');};
    const setLiked=async desired=>{
     if(!bcClient||!bcCurrentUser){alert('Connecte-toi pour aimer une publication.');return;}
     if(likeBusy||desired===isLiked)return;
@@ -6141,7 +6171,7 @@ function applyDRoute(route){
     media.addEventListener('touchend',event=>{if(!event.changedTouches||!event.changedTouches.length)return;const touch=event.changedTouches[0],now=Date.now();const doubleTap=now-lastTap<320&&Math.abs(touch.clientX-lastX)<45&&Math.abs(touch.clientY-lastY)<45;lastTap=now;lastX=touch.clientX;lastY=touch.clientY;if(doubleTap){showHeart();if(!isLiked)setLiked(true);}},{passive:true});
    }
    const comment=document.createElement('button');comment.type='button';comment.className='bc-reel-action';
-   comment.innerHTML=makeIcon('<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>')+'<span class="bc-reel-like-count">'+postComments.length+'</span>';
+   comment.innerHTML=makeIcon('<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>')+'<span class="bc-reel-like-count"'+(postComments.length?'':' hidden')+'>'+postComments.length+'</span><span class="bc-action-label">Commenter</span>';
    comment.setAttribute('aria-label','Commentaires');
    const commentsPanel=document.createElement('section');commentsPanel.className='bc-feed-comments-panel';commentsPanel.setAttribute('aria-label','Commentaires de la publication');
    const commentsHead=document.createElement('div');commentsHead.className='bc-reel-comments-head';
@@ -6194,7 +6224,7 @@ function applyDRoute(route){
    const share=document.createElement('button');share.type='button';share.className='bc-reel-action';
    share.innerHTML=makeIcon('<path d="M12 16V3m-5 5 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>');share.setAttribute('aria-label','Partager');
    const shareUrl=new URL('/publication/'+encodeURIComponent(post.id),window.location.origin).href;
-   const shareCount=(shareCounts||{})[post.id]||0;share.innerHTML+='<span class="bc-reel-like-count">'+shareCount+'</span>';
+   const shareCount=(shareCounts||{})[post.id]||0;share.innerHTML+='<span class="bc-reel-like-count"'+(shareCount?'':' hidden')+'>'+shareCount+'</span><span class="bc-action-label">Partager</span>';
    const shareText=(post.content||'Découvre cette publication sur BS')+' — BS';
    const sharePanel=document.createElement('section');sharePanel.className='bc-feed-share-panel';sharePanel.setAttribute('aria-label','Partager cette publication');
    const shareHead=document.createElement('div');shareHead.className='bc-reel-share-head';
@@ -6245,11 +6275,32 @@ function applyDRoute(route){
     actions.appendChild(downloadWrap);
    }
    card.appendChild(actions);
-   if(bcCurrentUser&&post.author_id!==bcCurrentUser.id){
-    const feedbackBar=document.createElement('div');feedbackBar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px';
-    const makeFeedbackButton=(label,type)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.style.cssText='border:1px solid #444;border-radius:16px;background:#181818;color:#aaa;padding:7px 10px;font-size:11px';button.addEventListener('click',async()=>{button.disabled=true;button.textContent='Enregistrement…';try{const match=type==='not_interested'?{post_id:post.id,feedback_type:type}:{author_id:post.author_id,feedback_type:type};let query=bcClient.from('bope_post_feedback').select('id').eq('user_id',bcCurrentUser.id).eq('feedback_type',type);query=type==='not_interested'?query.eq('post_id',post.id):query.eq('author_id',post.author_id);const {data,error}=await query.maybeSingle();if(error)throw error;if(data){const {error:deleteError}=await bcClient.from('bope_post_feedback').delete().eq('id',data.id);if(deleteError)throw deleteError;button.textContent='Préférence annulée';}else{const {error:insertError}=await bcClient.from('bope_post_feedback').insert({user_id:bcCurrentUser.id,...match});if(insertError)throw insertError;button.textContent=type==='not_interested'?'Publication masquée':'Auteur moins affiché';}setTimeout(()=>window.bcLoadPosts(true),250);}catch(err){alert('Préférence non enregistrée : '+(err.message||'erreur'));button.disabled=false;button.textContent=label;}});return button;};
-    feedbackBar.append(makeFeedbackButton('Je ne suis pas intéressé','not_interested'),makeFeedbackButton('Voir moins de cet auteur','less_from_author'));
-    card.appendChild(feedbackBar);
+   {
+    const menuWrap=document.createElement('div');menuWrap.className='bc-post-menu-wrap';
+    const menuButton=document.createElement('button');menuButton.type='button';menuButton.className='bc-post-menu-button';menuButton.textContent='•••';menuButton.setAttribute('aria-label','Options de la publication');
+    const menu=document.createElement('div');menu.className='bc-post-menu';menu.hidden=true;
+    const closeMenu=()=>{menu.hidden=true;menuButton.setAttribute('aria-expanded','false');};
+    menuButton.setAttribute('aria-expanded','false');
+    menuButton.addEventListener('click',event=>{event.stopPropagation();menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));});
+    const addMenuAction=(label,handler,disabled=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.addEventListener('click',async()=>{if(disabled){alert('Cette option sera activée après la configuration sécurisée de son enregistrement.');return;}closeMenu();await handler();});menu.appendChild(b);};
+    if(bcCurrentUser&&post.author_id!==bcCurrentUser.id){
+     const savePreference=async(type,label)=>{
+      const match=type==='not_interested'?{post_id:post.id,feedback_type:type}:{author_id:post.author_id,feedback_type:type};
+      let query=bcClient.from('bope_post_feedback').select('id').eq('user_id',bcCurrentUser.id).eq('feedback_type',type);
+      query=type==='not_interested'?query.eq('post_id',post.id):query.eq('author_id',post.author_id);
+      const {data,error}=await query.maybeSingle();if(error)throw error;
+      if(data){const {error:delError}=await bcClient.from('bope_post_feedback').delete().eq('id',data.id);if(delError)throw delError;}
+      else{const {error:insError}=await bcClient.from('bope_post_feedback').insert({user_id:bcCurrentUser.id,...match});if(insError)throw insError;}
+      await window.bcLoadPosts(true);
+     };
+     addMenuAction('Je ne suis pas intéressé',async()=>{try{await savePreference('not_interested');}catch(err){alert('Préférence non enregistrée : '+(err.message||'erreur'));}});
+     addMenuAction('Voir moins de cet auteur',async()=>{try{await savePreference('less_from_author');}catch(err){alert('Préférence non enregistrée : '+(err.message||'erreur'));}});
+     addMenuAction('Signaler cette publication',async()=>alert('Le signalement n’est pas encore activé : BOPE doit d’abord préparer un enregistrement sécurisé et les règles d’accès.'));
+     addMenuAction('Bloquer cet auteur',async()=>alert('Le blocage n’est pas encore activé : BOPE doit d’abord préparer un enregistrement sécurisé et les règles d’accès.'));
+    }
+    if(post.author_id===bcCurrentUser?.id)addMenuAction('Supprimer ma publication',async()=>{if(!confirm('Supprimer cette publication ?'))return;const {error}=await bcClient.from('bope_posts').delete().eq('id',post.id).eq('author_id',bcCurrentUser.id);if(error)alert('Suppression impossible : '+error.message);else await window.bcLoadPosts(true);});
+    menuWrap.append(menuButton,menu);head.appendChild(menuWrap);
+    document.addEventListener('click',event=>{if(!menuWrap.contains(event.target))closeMenu();},{once:false});
    }
    if(focusOptions&&focusOptions.notificationPage&&focusOptions.openComments){
     // Dans la vue ouverte depuis une notification, les commentaires doivent suivre la publication dans le flux, pas flotter comme un tiroir Reel.
