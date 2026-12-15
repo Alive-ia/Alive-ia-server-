@@ -654,6 +654,9 @@ app.get('/', (req, res) => {
   let page = fs.readFileSync(indexPath, 'utf8');
   page = page.replace('__VISIT_TOTAL__', String(visitStats.total))
              .replace('__VISIT_TODAY__', String(visitStats.today));
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
   res.type('html').send(page);
 });
 
