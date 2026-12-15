@@ -5898,6 +5898,7 @@ function applyDRoute(route){
   const composeAvatar=byId('bcComposeAvatar');if(composeAvatar)composeAvatar.textContent='👤';
   window.bcNavigate('home');
   const meta=user.user_metadata||{};
+  if(composeAvatar)composeAvatar.textContent=bcProfileInitials(meta.display_name||meta.full_name||user.email);
   window.bcLoadPosts(true);
   window.bcStartFeedPolling();
   window.bcLoadStories();
@@ -5982,7 +5983,7 @@ function applyDRoute(route){
  });
  byId('bcRemoveMedia').addEventListener('click',function(){byId('bcPostFile').value='';bcClearMediaPreview();});
  function bcSafeDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?'À l’instant':d.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});}
- function bcRelativeDate(value){const time=Date.parse(value||'');if(!Number.isFinite(time))return 'À l’instant';const minutes=Math.max(0,Math.floor((Date.now()-time)/60000)),hours=Math.floor(minutes/60),days=Math.floor(hours/24);return minutes<1?'À l’instant':minutes<60?'Il y a '+minutes+' min':hours<24?'Il y a '+hours+' h':days<30?'Il y a '+days+' j':Math.floor(days/30)<12?'Il y a '+Math.floor(days/30)+' mois':'Il y a '+Math.floor(days/365)+' an(s)';}
+ function bcRelativeDate(value){const time=Date.parse(value||'');if(!Number.isFinite(time))return 'À l’instant';const minutes=Math.max(0,Math.floor((Date.now()-time)/60000)),hours=Math.floor(minutes/60),days=Math.floor(hours/24);return minutes<1?'À l’instant':minutes<60?'Il y a '+minutes+' min':hours<24?'Il y a '+hours+' h':days<30?'Il y a '+days+' j':Math.floor(days/30)<12?'Il y a '+Math.floor(days/30)+' mois':'Il y a '+Math.max(1,Math.floor(days/365))+(Math.floor(days/365)>1?' ans':' an');}
  function bcProfileInitials(name){const parts=String(name||'Utilisateur BOPE').trim().split(/\s+/).filter(Boolean);return (parts.slice(0,2).map(part=>Array.from(part)[0]||'').join('')||'BO').toUpperCase();}
  const bcReactionEmojis=['👍','👎','🫶','❤️','😍','😂','🤣','😮','😢','😭','😡','🤔','💔','💋','🤜','🤲','🫲','🫱','🫴','🫳','✊','👊','🤛'];
  window.bcReactToPost=async function(postId,emoji){
@@ -6040,7 +6041,7 @@ function applyDRoute(route){
   [...shares].sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0)).forEach(row=>{
    const original=postMap.get(row.post_id);if(!original)return;const card=document.createElement('article');card.className='bc-post-card bc-shared-post-card';card.dataset.postId=original.id;
    const sharer=(shareProfiles||{})[row.user_id]||{},head=document.createElement('div');head.className='bc-post-author';
-   if(sharer.avatar_url){const avatar=document.createElement('img');avatar.className='bc-post-avatar';avatar.src=sharer.avatar_url;avatar.alt='';head.appendChild(avatar);}else{const avatar=document.createElement('div');avatar.className='bc-post-avatar bc-post-avatar-fallback';avatar.textContent=bcProfileInitials(sharer.display_name);head.appendChild(avatar);}
+   if(sharer.avatar_url){const avatar=document.createElement('img');avatar.className='bc-post-avatar';avatar.src=sharer.avatar_url;avatar.alt='';head.appendChild(avatar);}else{const avatar=document.createElement('div');avatar.className='bc-post-avatar';avatar.textContent=bcProfileInitials(sharer.display_name);head.appendChild(avatar);}
    const meta=document.createElement('div'),name=document.createElement('strong'),date=document.createElement('small');name.textContent=(sharer.display_name||'Utilisateur BOPE')+' a repartagé une publication';date.textContent=bcRelativeDate(row.created_at);meta.append(name,date);head.appendChild(meta);card.appendChild(head);
    if(row.comment){const note=document.createElement('p');note.className='bc-post-text';note.textContent=row.comment;card.appendChild(note);}
    const box=document.createElement('div');box.style.cssText='border:1px solid #383838;border-radius:12px;padding:10px;margin-top:8px';
