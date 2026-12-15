@@ -933,7 +933,38 @@ body{background:#0A1628}
 #bopeCreatorsPage .bc-feed-tools #bcFeedTop{display:grid!important}
 #bopeCreatorsPage .bc-feed-tools.is-scrolling #bcFeedRefresh,
 #bopeCreatorsPage .bc-feed-tools #bcFeedRefresh.is-obscured{opacity:0!important;pointer-events:none!important}
-</style></head><body>
+</style>
+<style id="bope-social-menu-step1-fixes">
+#bopeCreatorsPage .bc-menu-profile-card{height:80px;min-height:80px;padding:10px 12px;margin:0 0 14px;display:flex;align-items:center;overflow:hidden}
+#bopeCreatorsPage .bc-menu-profile-main{width:100%;min-width:0;display:flex;align-items:center;gap:10px}
+#bopeCreatorsPage .bc-menu-profile-main>.bc-profile-avatar{width:56px!important;height:56px!important;min-width:56px;max-width:56px;flex:0 0 56px;margin:0!important;position:static!important;display:block;object-fit:cover;border-radius:50%;border:2px solid #65547e;background:#29213d}
+#bopeCreatorsPage .bc-menu-profile-identity{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px}
+#bopeCreatorsPage .bc-menu-profile-identity>strong{display:block;max-width:100%;color:#fff;font-size:15px;font-weight:800;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bopeCreatorsPage .bc-menu-profile-link{display:inline-flex;align-items:center;justify-content:flex-start;gap:5px;width:auto;min-height:0;margin:0;padding:0;border:0;background:transparent;color:#f6d7e3;font-size:12px;font-weight:750;line-height:1.2;white-space:nowrap}
+#bopeCreatorsPage .bc-menu-profile-link svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bopeCreatorsPage .bc-menu-profile-hidden-data{display:none!important}
+#bopeCreatorsPage .bc-menu-shortcuts{grid-template-columns:minmax(0,1fr);margin-bottom:20px}
+#bopeCreatorsPage .bc-menu-shortcut{width:100%;min-height:54px;justify-content:flex-start}
+#bopeCreatorsPage .bc-menu-shortcut-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:#100d1c;color:#d8c8f0}
+#bopeCreatorsPage .bc-menu-shortcut-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bopeCreatorsPage .bc-menu-shortcut>b{margin-left:auto;color:#a99bbf;font-size:22px;font-weight:400}
+#bopeCreatorsPage .bc-menu-row-icon{width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:#100d1c;color:#d8c8f0}
+#bopeCreatorsPage .bc-menu-row-icon svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bopeCreatorsPage .bc-menu-row-danger .bc-menu-row-icon{background:#251018;color:#ff777e}
+#bopeCreatorsPage .bc-menu-row-danger .bc-menu-row-icon svg{stroke:currentColor}
+#bopeCreatorsPage .bc-signout-overlay{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.72);box-sizing:border-box}
+#bopeCreatorsPage .bc-signout-dialog{width:min(100%,340px);padding:22px 18px 18px;border:1px solid #40304e;border-radius:18px;background:#1b1630;color:#f5f1ff;box-shadow:0 18px 55px #0009;text-align:center}
+#bopeCreatorsPage .bc-signout-mark{width:46px;height:46px;margin:0 auto 12px;display:grid;place-items:center;border-radius:13px;background:#2a101b;color:#ff777e}
+#bopeCreatorsPage .bc-signout-mark svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bopeCreatorsPage .bc-signout-dialog h2{margin:0 0 8px;color:#fff;font-size:19px}
+#bopeCreatorsPage .bc-signout-dialog p{margin:0;color:#d0c6df;font-size:14px;line-height:1.5}
+#bopeCreatorsPage .bc-signout-actions{display:flex;gap:9px;margin-top:20px}
+#bopeCreatorsPage .bc-signout-actions button{flex:1;min-height:43px;border-radius:11px;font-size:14px;font-weight:800}
+#bopeCreatorsPage .bc-signout-yes{border:1px solid #c62828;background:#c62828;color:#fff}
+#bopeCreatorsPage .bc-signout-cancel{border:1px solid #514660;background:#29213d;color:#f5f1ff}
+</style>
+
+</head><body>
 
   <div class="topbar">
     <div class="top-left"><button class="icon-btn" onclick="toggleMenu()" aria-label="Ouvrir le menu">☰</button><span class="brand-mini">🇨🇩 BOPE IA</span></div>
@@ -5663,47 +5694,44 @@ function applyDRoute(route){
        <img class="bc-profile-avatar" id="bcAvatarPreview" src="" alt="Photo de profil">
        <div class="bc-menu-profile-identity">
         <strong id="bcAccountName">Utilisateur BOPE</strong>
-        <span id="bcAccountUsername">@utilisateur</span>
-        <small id="bcAccountType">Compte personnel</small>
+        <button type="button" class="bc-menu-profile-link" onclick="bcMenuViewProfile()">Voir mon profil <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
        </div>
       </div>
-      <p id="bcAccountBio" class="bc-menu-profile-bio">Ajoute une petite présentation à ton profil.</p>
-      <div id="bcAccountBusinessInfo" class="bc-menu-business-info" style="display:none">
-       <strong id="bcAccountBusinessName"></strong>
-       <span id="bcAccountBusinessCategory"></span>
-       <p id="bcAccountBusinessDescription"></p>
+      <div class="bc-menu-profile-hidden-data" aria-hidden="true">
+       <span id="bcAccountUsername">@utilisateur</span><small id="bcAccountType">Compte personnel</small>
+       <p id="bcAccountBio">Ajoute une petite présentation à ton profil.</p>
+       <div id="bcAccountBusinessInfo" style="display:none"><strong id="bcAccountBusinessName"></strong><span id="bcAccountBusinessCategory"></span><p id="bcAccountBusinessDescription"></p></div>
       </div>
-      <button type="button" class="bc-menu-profile-link" onclick="bcMenuViewProfile()">Voir mon profil <span>›</span></button>
      </section>
 
      <section class="bc-menu-shortcuts" aria-label="Raccourcis">
-      <button type="button" class="bc-menu-shortcut" onclick="bcNavigate('friends')"><span>👥</span><strong>Amis</strong></button>
+      <button type="button" class="bc-menu-shortcut" onclick="bcNavigate('friends')"><span class="bc-menu-shortcut-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17 4.5a3.5 3.5 0 0 1 0 6.8M18 15h1a3 3 0 0 1 3 3v2"/></svg></span><strong>Amis</strong><b>›</b></button>
      </section>
 
      <section class="bc-menu-section">
       <h2>OUTILS BOPE</h2>
       <div class="bc-menu-list">
-       <button type="button" class="bc-menu-row" onclick="bcNavigate('performance')"><span class="bc-menu-row-icon">📊</span><span>Bope Performance</span><b>›</b></button>
-       <button type="button" class="bc-menu-row" onclick="bcNavigate('advisor')"><span class="bc-menu-row-icon">🧠</span><span>Mon conseiller Bope</span><b>›</b></button>
-       <button id="bcImpactMenuButton" type="button" class="bc-menu-row" onclick="bcNavigate('impact')" style="display:none"><span class="bc-menu-row-icon">🌟</span><span>Bope Impact</span><b>›</b></button>
-       <button type="button" class="bc-menu-row" onclick="bcNavigate('groups')"><span class="bc-menu-row-icon">👥</span><span>Groupes BOPE</span><b>›</b></button>
+       <button type="button" class="bc-menu-row" onclick="bcNavigate('performance')"><span class="bc-menu-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15v-4M13 15V7M18 15V3"/></svg></span><span>Bope Performance</span><b>›</b></button>
+       <button type="button" class="bc-menu-row" onclick="bcNavigate('advisor')"><span class="bc-menu-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M8 14.5a7 7 0 1 1 8 0c-.8.6-1 1.2-1 2H9c0-.8-.2-1.4-1-2Z"/></svg></span><span>Mon conseiller Bope</span><b>›</b></button>
+       <button id="bcImpactMenuButton" type="button" class="bc-menu-row" onclick="bcNavigate('impact')" style="display:none"><span class="bc-menu-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 5.2L20 10l-5.8 1.8L12 17l-2.2-5.2L4 10l5.8-1.8L12 3ZM19 16l1.1 2.4L22.5 19l-2.4 1.1L19 22.5l-1.1-2.4-2.4-1.1 2.4-.6L19 16Z"/></svg></span><span>Bope Impact</span><b>›</b></button>
+       <button type="button" class="bc-menu-row" onclick="bcNavigate('groups')"><span class="bc-menu-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-1.5A3.5 3.5 0 0 1 6.5 15h3A3.5 3.5 0 0 1 13 18.5V20M8 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM15 5h6M18 2v6M16 15h2a3 3 0 0 1 3 3v2"/></svg></span><span>Groupes BOPE</span><b>›</b></button>
       </div>
      </section>
 
      <section class="bc-menu-section">
       <h2>RÉGLAGES</h2>
       <div class="bc-menu-list">
-       <button type="button" class="bc-menu-row" onclick="bcNavigate('notifications')"><span class="bc-menu-row-icon">🔔</span><span>Notifications</span><b>›</b></button>
+       <button type="button" class="bc-menu-row" onclick="bcNavigate('notifications')"><span class="bc-menu-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></span><span>Notifications</span><b>›</b></button>
       </div>
      </section>
 
      <section class="bc-menu-section">
       <h2>COMPTE</h2>
       <div class="bc-menu-list">
-       <button type="button" class="bc-menu-row" onclick="bcOpenBlockedUsers()"><span class="bc-menu-row-icon">🚫</span><span>Personnes bloquées</span><b>›</b></button>
-       <button type="button" class="bc-menu-row" onclick="bcOpenAccountSwitcher()"><span class="bc-menu-row-icon">⇄</span><span>Changer de compte</span><b>›</b></button>
-       <button type="button" class="bc-menu-row" onclick="window.closeBopeCreators()"><span class="bc-menu-row-icon">↩</span><span>Retour</span><b>›</b></button>
-       <button type="button" class="bc-menu-row bc-menu-row-danger" onclick="bcSignOut()"><span class="bc-menu-row-icon">⏻</span><span>Se déconnecter</span><b>›</b></button>
+       <button type="button" class="bc-menu-row" onclick="bcOpenBlockedUsers()"><span class="bc-menu-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m8 8 8 8"/></svg></span><span>Personnes bloquées</span><b>›</b></button>
+       <button type="button" class="bc-menu-row" onclick="bcOpenAccountSwitcher()"><span class="bc-menu-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15l-3-3M20 17H5l3 3"/></svg></span><span>Changer de compte</span><b>›</b></button>
+       <button type="button" class="bc-menu-row" onclick="window.closeBopeCreators()"><span class="bc-menu-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"/></svg></span><span>Retour</span><b>›</b></button>
+       <button type="button" class="bc-menu-row bc-menu-row-danger" onclick="bcSignOut()"><span class="bc-menu-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M10 8l4 4-4 4M14 12H3"/></svg></span><span>Se déconnecter</span><b>›</b></button>
       </div>
      </section>
 
@@ -5712,6 +5740,17 @@ function applyDRoute(route){
       <span>BOPE SOCIAL · version 1.0</span>
      </div>
     </main>
+    <div id="bcSignOutConfirm" class="bc-signout-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="bcSignOutTitle" aria-describedby="bcSignOutText">
+     <div class="bc-signout-dialog">
+      <div class="bc-signout-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M10 8l4 4-4 4M14 12H3"/></svg></div>
+      <h2 id="bcSignOutTitle">Se déconnecter ?</h2>
+      <p id="bcSignOutText">Veux-tu vraiment te déconnecter ?</p>
+      <div class="bc-signout-actions">
+       <button type="button" class="bc-signout-yes" onclick="bcConfirmSignOut()">Oui</button>
+       <button type="button" class="bc-signout-cancel" onclick="bcCancelSignOut()">Annuler</button>
+      </div>
+     </div>
+    </div>
 
     <section id="bcBlockedUsersPage" style="display:none;padding:16px 14px 28px;background:#101018;color:#f5f2fa;min-height:55vh">
      <button type="button" onclick="bcCloseBlockedUsers()" style="border:0;border-radius:10px;padding:9px 13px;background:#29213d;color:#fff;font-weight:700">← Retour au menu</button>
@@ -5798,7 +5837,7 @@ function applyDRoute(route){
     <div style="padding:14px;border:1px solid #e5eaf2;border-radius:14px;background:#fff"><strong style="color:#1e3260">🤖 Intelligence BOPE</strong><p style="margin:6px 0 0;color:#667085;font-size:13px">Conseils personnalisés, amélioration des publications, idées de contenus et recommandations seront développés progressivement.</p></div>
     <p style="margin:12px 2px 0;color:#98a2b3;font-size:11px">Les outils seront activés progressivement à partir des données réelles de ton compte.</p>
    </section>
-   <div id="bcAccountMessage" class="bc-message show">Bienvenue dans ton espace BS.</div>
+   <div id="bcAccountMessage" class="bc-message" aria-live="polite"></div>
   </div>
  </div>
 
@@ -8932,7 +8971,19 @@ window.bcCloseBlockedUsers=function(){
   const observer=new MutationObserver(update);observer.observe(page,{attributes:true,attributeFilter:['class'],subtree:true});
   update();
  })();
- window.bcSignOut=async function(){if(!bcClient)return;if(!window.confirm('Veux-tu vraiment te déconnecter de BOPE SOCIAL ?'))return;if(bcFeedPollTimer){clearInterval(bcFeedPollTimer);bcFeedPollTimer=null;}bcSetNewPostsBadge(0);const id=bcCurrentUser&&bcCurrentUser.id;if(id)bcWriteSavedAccounts(bcReadSavedAccounts().filter(x=>x.id!==id));const {error}=await bcClient.auth.signOut();if(error){byId('bcAccountMessage').textContent=error.message;return;}bcCurrentUser=null;bcShowAuth();bcShowForm('login');};
+ window.bcSignOut=function(){if(!bcClient)return;const modal=byId('bcSignOutConfirm');if(modal)modal.style.display='flex';};
+ window.bcCancelSignOut=function(){const modal=byId('bcSignOutConfirm');if(modal)modal.style.display='none';};
+ window.bcConfirmSignOut=async function(){
+  if(!bcClient)return;
+  const modal=byId('bcSignOutConfirm');if(modal)modal.style.display='none';
+  if(bcFeedPollTimer){clearInterval(bcFeedPollTimer);bcFeedPollTimer=null;}
+  bcSetNewPostsBadge(0);
+  const id=bcCurrentUser&&bcCurrentUser.id;
+  if(id)bcWriteSavedAccounts(bcReadSavedAccounts().filter(x=>x.id!==id));
+  const {error}=await bcClient.auth.signOut();
+  if(error){byId('bcAccountMessage').textContent=error.message;return;}
+  bcCurrentUser=null;bcShowAuth();bcShowForm('login');
+ };
 
  // BOPE JOBS — candidatures et espace employeur
  window.bjCloseWorkflow=function(){const m=document.getElementById('bjWorkflowModal');if(m)m.style.display='none';};
