@@ -3169,6 +3169,9 @@ body{background:#0A1628}
 #bopeCreatorsPage .bc-story-group-nav small{color:#dce6f4}
 #bopeCreatorsPage .bc-feed-heading small{display:none!important}
 
+
+#bopeCreatorsPage .bc-feed-share-panel .bc-download-wrap{justify-content:flex-start;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff22}
+#bopeCreatorsPage .bc-feed-share-panel .bc-download-wrap .bc-reel-action{width:auto;min-width:0;color:#e8f0fb;text-shadow:none}
 /* BOPE SOCIAL — Étape 2 : cartes de publications */
 #bopeCreatorsPage .bc-post-card{position:relative!important;background:#0d1b2e!important;color:#edf3fb!important;border:1px solid #233b58!important;border-radius:14px!important;margin:0 8px 10px!important;padding:12px!important;box-shadow:0 3px 12px #0002!important}
 #bopeCreatorsPage .bc-post-author{gap:9px!important;margin-bottom:8px!important}
@@ -6272,7 +6275,7 @@ function applyDRoute(route){
     const downloadStatus=document.createElement('span');downloadStatus.className='bc-download-status';
     download.addEventListener('click',async()=>{const originalIcon=download.innerHTML;download.disabled=true;download.setAttribute('aria-label','Préparation du téléchargement…');download.classList.add('is-downloading');downloadStatus.classList.add('show');downloadStatus.textContent='…';try{const blob=await bcDownloadBlobWithProgress(post.media_url,downloadStatus);const objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');const extension=(blob.type.split('/')[1]|| (post.media_type==='video'?'mp4':'jpg')).split(';')[0].replace('quicktime','mov');link.href=objectUrl;link.download='bope-publication-'+post.id+'.'+extension;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);}catch(error){alert('Impossible de télécharger ce média directement. Vérifie ta connexion puis réessaie.');}finally{download.innerHTML=originalIcon;download.disabled=false;download.setAttribute('aria-label','Télécharger le média');download.classList.remove('is-downloading');setTimeout(()=>{downloadStatus.classList.remove('show');downloadStatus.textContent='';},2200);}});
     downloadWrap.append(download,downloadStatus);
-    actions.appendChild(downloadWrap);
+    sharePanel.appendChild(downloadWrap);
    }
    card.appendChild(actions);
    {
