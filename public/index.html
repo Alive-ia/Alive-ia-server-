@@ -6522,7 +6522,16 @@ function applyDRoute(route){
   else postsQuery=postsQuery.limit(1000);
   const {data,error}=await postsQuery;
   if(error){byId('bcPostStatus').textContent='Impossible de charger les publications : '+error.message;return;}
-  let posts=data||[],ids=posts.map(p=>p.id),alreadyShownPostIds=new Set();
+  let posts=data||[];
+  if(bcCurrentUser&&posts.length){
+   const {data:feedbackRows,error:feedbackError}=await bcClient.from('bope_post_feedback').select('post_id,author_id,feedback_type').eq('user_id',bcCurrentUser.id);
+   if(!feedbackError){
+    const hiddenPostIds=new Set((feedbackRows||[]).filter(row=>row.feedback_type==='not_interested').map(row=>row.post_id).filter(Boolean));
+    const hiddenAuthorIds=new Set((feedbackRows||[]).filter(row=>row.feedback_type==='less_from_author').map(row=>row.author_id).filter(Boolean));
+    posts=posts.filter(post=>!hiddenPostIds.has(post.id)&&!hiddenAuthorIds.has(post.author_id));
+   }else console.warn('Préférences du fil BOPE indisponibles :',feedbackError.message);
+  }
+  let ids=posts.map(p=>p.id),alreadyShownPostIds=new Set();
   let reactions=[],comments=[],commentProfiles={},postShares=[],shareProfiles={},shareCounts={};
   if(ids.length){
    const {data:reactionData,error:reactionError}=await bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').in('post_id',ids);
