@@ -7538,6 +7538,8 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
     if(!receipt)return;
     receipt.textContent=item.read_at?'✓✓':(item.delivered_at?'✓✓':'✓');
     receipt.title=item.read_at?'Lu':(item.delivered_at?'Distribué':'Envoyé');
+    if(item.read_at)receipt.style.setProperty('color','#ff9800','important');
+    else receipt.style.removeProperty('color');
    });
    return;
   }
@@ -7688,6 +7690,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
      receipt.dataset.messageId=msg.id;
      receipt.textContent=msg.read_at?'✓✓':(msg.delivered_at?'✓✓':'✓');
      receipt.title=msg.read_at?'Lu':(msg.delivered_at?'Distribué':'Envoyé');
+     if(msg.read_at)receipt.style.setProperty('color','#ff9800','important');
      meta.appendChild(receipt);
     }
     if(isAudioMessage){
