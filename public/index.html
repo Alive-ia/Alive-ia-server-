@@ -4927,7 +4927,7 @@ function applyDRoute(route){
    <div id="bcAccountSwitcher" style="display:none;position:relative;margin:8px 0 14px;padding:14px;border:1px solid #f0c7b8;border-radius:16px;background:#fff8f4;color:#222">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:17px">Comptes BOPE</strong><button type="button" onclick="bcCloseAccountSwitcher()" aria-label="Fermer" style="border:0;border-radius:50%;width:32px;height:32px;background:#f3e5df;font-size:18px">×</button></div>
     <p style="font-size:12px;color:#666;margin:6px 0 12px">Choisis un compte déjà utilisé sur cet appareil.</p>
-    <div id="bcSavedAccountsList"></div>
+    <div id="bcSavedAccountsListLegacy"></div>
     <button type="button" onclick="bcAddAnotherAccount()" style="width:100%;margin-top:10px;border:0;border-radius:12px;padding:11px;background:#c62828;color:white;font-weight:700">＋ Ajouter un compte</button>
    </div>
    <header class="bc-social-header" aria-label="BOPE SOCIAL"><strong>BOPE SOCIAL</strong><button type="button" aria-label="Rechercher" onclick="bcOpenGlobalSearch()">⌕</button></header>
@@ -5157,6 +5157,11 @@ function applyDRoute(route){
       #bopeCreatorsPage .bc-reaction-tray,
       #bopeCreatorsPage .bc-media-preview,
       #bopeCreatorsPage #bcAccountSwitcher{background:#101010!important;color:#fff!important;border-color:#292929!important;box-shadow:none}
+      #bcChangeAccountPage #bcSavedAccountsList>div{background:#171321!important;border-color:#393044!important}
+      #bcChangeAccountPage #bcSavedAccountsList strong{color:#fff!important}
+      #bcChangeAccountPage #bcSavedAccountsList small{color:#b9b2c7!important}
+      #bcChangeAccountPage #bcSavedAccountsList button{background:#c62828!important;color:#fff!important}
+
       #bopeCreatorsPage .bc-main-nav{background:#050505!important;border-color:#292929!important}
       #bopeCreatorsPage .bc-main-nav button{color:#ddd!important}
       #bopeCreatorsPage .bc-main-nav button.active{color:#ef3340!important}
@@ -5714,6 +5719,16 @@ function applyDRoute(route){
      <p style="margin:0 0 14px;color:#c9c2d4;font-size:13px">Les personnes que tu as bloquées apparaîtront ici. Tu peux les débloquer à tout moment.</p>
      <div id="bcBlockedUsersList"><p style="color:#c9c2d4">Chargement…</p></div>
     </section>
+    <section id="bcChangeAccountPage" style="display:none;padding:16px 14px 30px;background:#08080d;color:#f5f2fa;min-height:70vh;box-sizing:border-box">
+     <button type="button" onclick="bcCloseAccountSwitcher()" style="border:0;border-radius:11px;padding:10px 14px;background:#29213d;color:#fff;font-weight:700">← Retour au menu</button>
+     <div style="margin:22px 0 18px">
+      <div style="font-size:12px;letter-spacing:1.5px;color:#ef4444;font-weight:800">BOPE SOCIAL</div>
+      <h2 style="margin:5px 0 7px;color:#fff;font-size:23px">⇄ Changer de compte</h2>
+      <p style="margin:0;color:#b9b2c7;font-size:13px;line-height:1.5">Choisis un compte déjà utilisé sur cet appareil ou ajoute un autre compte.</p>
+     </div>
+     <div id="bcSavedAccountsList" style="margin-top:12px"></div>
+     <button type="button" onclick="bcAddAnotherAccount()" style="width:100%;margin-top:14px;border:0;border-radius:13px;padding:13px;background:#c62828;color:#fff;font-weight:800;font-size:15px">＋ Ajouter un compte</button>
+    </section>
     <div id="bcLegacyProfileEditor" style="display:none">
      <div class="bc-profile" style="padding:12px">
       <div class="bc-profile-cover" id="bcCoverPreview"></div>
@@ -5849,8 +5864,18 @@ function applyDRoute(route){
   const row={...previous,id:u.id,email:u.email||'',label:previous.label||u.user_metadata?.display_name||u.user_metadata?.full_name||u.email||'Compte BOPE',access_token:session.access_token,refresh_token:session.refresh_token,updated_at:Date.now()};
   items=[row,...items.filter(x=>x.id!==u.id)];bcWriteSavedAccounts(items);
  }
- function bcOpenAccountSwitcher(){const p=byId('bcAccountSwitcher');if(!p)return;p.style.display='block';bcRenderSavedAccounts();}
- function bcCloseAccountSwitcher(){const p=byId('bcAccountSwitcher');if(p)p.style.display='none';}
+ function bcOpenAccountSwitcher(){
+  if(!bcCurrentUser||!bcClient){alert('Connecte-toi pour changer de compte.');return;}
+  const page=byId('bcChangeAccountPage'),menu=byId('bcProfileSection')?.querySelector('.bc-menu-screen');
+  if(menu)menu.style.display='none';
+  if(page)page.style.display='block';
+  bcRenderSavedAccounts();
+ }
+ function bcCloseAccountSwitcher(){
+  const page=byId('bcChangeAccountPage'),menu=byId('bcProfileSection')?.querySelector('.bc-menu-screen');
+  if(page)page.style.display='none';
+  if(menu)menu.style.display='';
+ }
  function bcRenderSavedAccounts(){
   const box=byId('bcSavedAccountsList');if(!box)return;
   const items=bcReadSavedAccounts();
