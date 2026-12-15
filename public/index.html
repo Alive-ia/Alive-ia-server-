@@ -5694,6 +5694,7 @@ function applyDRoute(route){
      <section class="bc-menu-section">
       <h2>COMPTE</h2>
       <div class="bc-menu-list">
+       <button type="button" class="bc-menu-row" onclick="bcOpenBlockedUsers()"><span class="bc-menu-row-icon">🚫</span><span>Personnes bloquées</span><b>›</b></button>
        <button type="button" class="bc-menu-row" onclick="bcOpenAccountSwitcher()"><span class="bc-menu-row-icon">⇄</span><span>Changer de compte</span><b>›</b></button>
        <button type="button" class="bc-menu-row" onclick="window.closeBopeCreators()"><span class="bc-menu-row-icon">↩</span><span>Retour</span><b>›</b></button>
        <button type="button" class="bc-menu-row bc-menu-row-danger" onclick="bcSignOut()"><span class="bc-menu-row-icon">⏻</span><span>Se déconnecter</span><b>›</b></button>
@@ -5706,6 +5707,12 @@ function applyDRoute(route){
      </div>
     </main>
 
+    <section id="bcBlockedUsersPage" style="display:none;padding:16px 14px 28px;background:#101018;color:#f5f2fa;min-height:55vh">
+     <button type="button" onclick="bcCloseBlockedUsers()" style="border:0;border-radius:10px;padding:9px 13px;background:#29213d;color:#fff;font-weight:700">← Retour au menu</button>
+     <h2 style="margin:18px 0 6px;color:#fff">🚫 Personnes bloquées</h2>
+     <p style="margin:0 0 14px;color:#c9c2d4;font-size:13px">Les personnes que tu as bloquées apparaîtront ici. Tu peux les débloquer à tout moment.</p>
+     <div id="bcBlockedUsersList"><p style="color:#c9c2d4">Chargement…</p></div>
+    </section>
     <div id="bcLegacyProfileEditor" style="display:none">
      <div class="bc-profile" style="padding:12px">
       <div class="bc-profile-cover" id="bcCoverPreview"></div>
@@ -8476,7 +8483,36 @@ async function bcLoadPerformance(){
    box.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px">'+cardHtml+'</div><div style="background:#f7faff;border:1px solid #e5eaf2;border-radius:13px;padding:13px;margin-bottom:14px"><strong style="color:#1e3260">Progression des vues</strong><p style="margin:6px 0 0;font-size:13px;color:#667085">Cette semaine : '+last7+' vues · Semaine précédente : '+previous7+' · Évolution : '+progression+'</p></div><div style="background:#fff;border:1px solid #e5eaf2;border-radius:13px;padding:13px"><strong style="color:#1e3260">🏆 Publications les plus performantes</strong>'+rows+'</div><p style="font-size:11px;color:#98a2b3;margin:10px 2px">Statistiques calculées à partir des données disponibles. Les données affichées concernent tes 100 publications les plus récentes.</p>';
   }catch(error){console.warn('BOPE PERFORMANCE',error);box.innerHTML='<div style="padding:14px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;color:#991b1b;font-size:13px">Impossible de charger les statistiques pour le moment. Réessaie plus tard.</div>';}
 }
-window.bcMenuViewProfile=async function(){if(!bcCurrentUser){alert('Connecte-toi pour consulter ton profil.');return;}window.bcNavigate('menu');byId('bcProfileSection').style.display='none';await window.bcOpenPublicProfile(bcCurrentUser.id);};
+window.bcCloseBlockedUsers=function(){
+  const page=byId('bcBlockedUsersPage'),menu=byId('bcProfileSection')?.querySelector('.bc-menu-screen');
+  if(page)page.style.display='none';if(menu)menu.style.display='';
+ };
+ window.bcOpenBlockedUsers=async function(){
+  if(!bcCurrentUser||!bcClient){alert('Connecte-toi pour consulter cette liste.');return;}
+  const page=byId('bcBlockedUsersPage'),menu=byId('bcProfileSection')?.querySelector('.bc-menu-screen'),box=byId('bcBlockedUsersList');
+  if(menu)menu.style.display='none';if(page)page.style.display='block';
+  box.textContent='Chargement…';
+  const {data:blocks,error}=await bcClient.from('bope_blocked_users').select('id,blocked_id,created_at').eq('blocker_id',bcCurrentUser.id).order('created_at',{ascending:false});
+  if(error){box.textContent='Impossible de charger la liste : '+error.message;return;}
+  if(!blocks||!blocks.length){box.innerHTML='<p style="padding:14px;border-radius:12px;background:#211c2c;color:#d8d0e2">Tu n’as bloqué personne pour le moment.</p>';return;}
+  const ids=[...new Set(blocks.map(row=>row.blocked_id))];
+  const {data:profiles,error:profileError}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',ids);
+  if(profileError){box.textContent='La liste est chargée, mais les profils ne sont pas disponibles : '+profileError.message;return;}
+  const profileMap=new Map((profiles||[]).map(profile=>[profile.id,profile]));box.replaceChildren();
+  blocks.forEach(row=>{
+   const person=profileMap.get(row.blocked_id)||{},card=document.createElement('div');
+   card.style.cssText='display:flex;align-items:center;gap:10px;padding:11px;margin:9px 0;border-radius:13px;background:#211c2c;border:1px solid #393044';
+   const avatar=document.createElement('img');avatar.src=person.avatar_url||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#493b5d"/><text x="40" y="51" text-anchor="middle" font-size="30" fill="white">'+bcProfileInitials(person.display_name||person.username||'B')+'</text></svg>');
+   avatar.alt='';avatar.style.cssText='width:46px;height:46px;border-radius:50%;object-fit:cover;background:#493b5d';
+   const info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
+   const name=document.createElement('strong');name.textContent=person.display_name||'Utilisateur BOPE';name.style.cssText='display:block;color:#fff;font-size:14px';
+   const username=document.createElement('small');username.textContent='@'+(person.username||'utilisateur');username.style.color='#c9c2d4';info.append(name,username);
+   const unblock=document.createElement('button');unblock.type='button';unblock.textContent='Débloquer';unblock.style.cssText='border:0;border-radius:9px;padding:9px 11px;background:#c62828;color:#fff;font-weight:700';
+   unblock.onclick=async()=>{if(!confirm('Débloquer '+(person.display_name||'cette personne')+' ?'))return;unblock.disabled=true;unblock.textContent='…';const {error:deleteError}=await bcClient.from('bope_blocked_users').delete().eq('id',row.id).eq('blocker_id',bcCurrentUser.id);if(deleteError){alert('Impossible de débloquer : '+deleteError.message);unblock.disabled=false;unblock.textContent='Débloquer';return;}await window.bcOpenBlockedUsers();};
+   card.append(avatar,info,unblock);box.appendChild(card);
+  });
+ };
+ window.bcMenuViewProfile=async function(){if(!bcCurrentUser){alert('Connecte-toi pour consulter ton profil.');return;}window.bcNavigate('menu');byId('bcProfileSection').style.display='none';await window.bcOpenPublicProfile(bcCurrentUser.id);};
  window.bcNavigate=function(tab){
   if(tab==='impact'&&bcAccountType!=='professional'){window.bcNavigate('menu');return;}
   const tabs={
