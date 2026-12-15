@@ -6045,7 +6045,7 @@ function applyDRoute(route){
   const pauseOthers=()=>document.querySelectorAll('video').forEach(v=>{if(v!==media)v.pause();});
   const toggle=()=>{if(media.paused){pauseOthers();const p=media.play();if(p&&p.catch)p.catch(()=>{});}else media.pause();};
   media.addEventListener('loadedmetadata',()=>{const portrait=media.videoHeight>media.videoWidth;frame.classList.toggle('is-portrait',portrait);frame.style.aspectRatio=portrait?'9 / 16':'16 / 9';duration.textContent=fmt(media.duration);});
-  media.addEventListener('timeupdate',()=>{duration.textContent=fmt(media.currentTime);});
+  media.addEventListener('timeupdate',()=>{duration.textContent=fmt(media.duration);});
   media.addEventListener('play',()=>{pauseOthers();frame.classList.remove('is-paused');play.textContent='Ⅱ';});
   media.addEventListener('pause',()=>{if(!media.ended){frame.classList.add('is-paused');play.textContent='▶';}});
   media.addEventListener('ended',()=>{frame.classList.add('is-paused');play.textContent='▶';});
@@ -10415,7 +10415,7 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bopeCreatorsPage .bc-social-header{position:relative!important;z-index:20!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;height:52px!important;min-height:52px!important;box-sizing:border-box!important;padding:0 16px!important;overflow:visible!important}
 #bopeCreatorsPage .bc-social-header>strong{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;font-size:16px!important}
 #bopeCreatorsPage .bc-social-header>button{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;height:40px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#f4f7fb!important;font-size:27px!important;line-height:1!important}
-#bopeCreatorsPage .bc-main-nav{position:relative!important;top:auto!important;z-index:5!important;transform:none!important;margin-top:0!important}
+#bopeCreatorsPage .bc-main-nav{position:relative!important;top:auto!important;z-index:5!important;transform:none!important;margin-top:0!important}width:100%!important;max-width:100%!important;margin:0 0 12px!important;left:auto!important;right:auto!important;box-sizing:border-box!important
 #bopeCreatorsPage .bc-compose-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}
 #bopeCreatorsPage .bc-compose-actions>button{display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;gap:7px!important;width:100%!important;min-width:0!important;white-space:nowrap!important}
 #bopeCreatorsPage .bc-compose-actions>button>span{display:inline-block!important;margin:0!important;flex:0 0 auto!important}
@@ -10425,7 +10425,7 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bopeCreatorsPage .bc-post-card .bc-feed-actions>button.bc-reel-action .bc-action-label{display:inline!important;flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:11px!important}
 #bopeCreatorsPage .bc-post-card .bc-post-menu-wrap{margin-left:auto!important;flex:0 0 36px!important}
 #bopeCreatorsPage .bc-post-card .bc-post-menu-button{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#e8f0fb!important;font-size:18px!important}
-#bopeCreatorsPage #bcFeedTools{display:none!important}
+#bopeCreatorsPage #bcFeedTools{display:none!important}#bopeCreatorsPage #bcFeedTools.show{display:flex!important}
 #bopeCreatorsPage .bc-post-card .bc-post-video-frame{width:calc(100% + 22px)!important}
 </style>
 </body><style id="bope-sports-competition-design">
@@ -11392,4 +11392,12 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
   color:#fff!important;font-size:12px!important;line-height:16px!important;
   white-space:nowrap!important;
 }
+</style>
+
+<style id="bope-social-layout-cache-fix">
+/* Correctifs ciblés BOPE SOCIAL : navigation sans débordement et recherche sans fond parasite */
+#bopeCreatorsPage .bc-main-nav{width:100%!important;max-width:100%!important;margin:0 0 12px!important;box-sizing:border-box!important;left:auto!important;right:auto!important}
+#bopeCreatorsPage .bc-social-header button,#bopeCreatorsPage .bc-social-header button:focus,#bopeCreatorsPage .bc-social-header button:active{background:transparent!important;border:0!important;box-shadow:none!important;outline-offset:2px}
+#bopeCreatorsPage .bc-social-header button svg{display:block!important;background:transparent!important;box-shadow:none!important}
+#bopeCreatorsPage #bcFeedTools.show{display:flex!important}
 </style>
