@@ -7528,9 +7528,19 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   const renderSignature=JSON.stringify({chatId,messages:visibleMessages.map(item=>[
    item.id,item.content,item.created_at,item.reply_to_message_id,item.edited_at,
    item.is_deleted_for_everyone,item.forwarded_from_message_id,item.media_path,
-   item.media_type,item.media_duration,item.delivered_at,item.read_at
+   item.media_type,item.media_duration
   ])});
-  if(renderSignature===bcRenderedChatSignature)return;
+  if(renderSignature===bcRenderedChatSignature){
+   // Les accusés de réception évoluent sans reconstruire les bulles ni déplacer la conversation.
+   visibleMessages.forEach(item=>{
+    if(item.sender_id!==userId)return;
+    const receipt=box.querySelector('.bc-message-receipt[data-message-id="'+item.id+'"]');
+    if(!receipt)return;
+    receipt.textContent=item.read_at?'✓✓':(item.delivered_at?'✓✓':'✓');
+    receipt.title=item.read_at?'Lu':(item.delivered_at?'Distribué':'Envoyé');
+   });
+   return;
+  }
   bcRenderedChatSignature=renderSignature;
   box.replaceChildren();
   if(!visibleMessages.length){const empty=document.createElement('p');empty.textContent='Aucun message à afficher. Dis bonjour ! 👋';empty.style.cssText='text-align:center;color:#667085;font-size:13px;margin:30px 0';box.appendChild(empty);}
@@ -7545,8 +7555,8 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
      separator.textContent=dayKey===todayKey?"Aujourd'hui":(dayKey===yesterdayKey?'Hier':messageDate.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}));
      box.appendChild(separator);previousDayKey=dayKey;
     }
-    const line=document.createElement('div');line.className='bc-message-line';line.style.cssText='display:flex;margin:0 0 6px;'+(msg.sender_id===userId?'justify-content:flex-end':'justify-content:flex-start');const bubble=document.createElement('div');bubble.className='bc-message-bubble';if(msg.sender_id===userId)bubble.classList.add('bc-message-sent');if(msg.reply_to_message_id&&messageMap.has(msg.reply_to_message_id)){const original=messageMap.get(msg.reply_to_message_id);const quote=document.createElement('div');quote.textContent='↪ '+(original.content||'Message d’origine');quote.style.cssText='font-size:11px;opacity:.95;border-left:4px solid #8ab4ff;background:rgba(138,180,255,.12);padding:5px 8px;margin-bottom:7px;border-radius:0 7px 7px 0';bubble.appendChild(quote);}const body=document.createElement('div');if(msg.is_deleted_for_everyone){body.textContent='🚫 Ce message a été retiré.';}else if(msg.media_path&&msg.media_type){body.style.cssText='display:block;max-width:260px;white-space:normal';
-    const loading=document.createElement('small');loading.textContent=String(msg.media_type).startsWith('audio/')?'Chargement du vocal…':'Chargement du média…';body.appendChild(loading);
+    const line=document.createElement('div');line.className='bc-message-line';line.style.cssText='display:flex;margin:0 0 6px;'+(msg.sender_id===userId?'justify-content:flex-end':'justify-content:flex-start');const bubble=document.createElement('div');bubble.className='bc-message-bubble';if(msg.sender_id===userId)bubble.classList.add('bc-message-sent');if(msg.reply_to_message_id&&messageMap.has(msg.reply_to_message_id)){const original=messageMap.get(msg.reply_to_message_id);const quote=document.createElement('div');quote.textContent='↪ '+(original.content||'Message d’origine');quote.style.cssText='font-size:11px;opacity:.95;border-left:4px solid #8ab4ff;background:rgba(138,180,255,.12);padding:5px 8px;margin-bottom:7px;border-radius:0 7px 7px 0';bubble.appendChild(quote);}const body=document.createElement('div');const isAudioMessage=!!(msg.media_path&&String(msg.media_type||'').startsWith('audio/'));if(isAudioMessage&&msg.sender_id===userId)bubble.classList.add('bc-voice-sent');if(msg.is_deleted_for_everyone){body.textContent='🚫 Ce message a été retiré.';}else if(msg.media_path&&msg.media_type){body.style.cssText='display:block;max-width:260px;white-space:normal';
+    const loading=document.createElement('small');loading.textContent=isAudioMessage?'Chargement du vocal…':'Chargement du média…';if(isAudioMessage)loading.style.cssText='display:flex;align-items:center;height:28px;min-height:28px;line-height:28px;white-space:nowrap';body.appendChild(loading);
     (async()=>{
      const {data:signedData,error:signedError}=await clientSnapshot.storage.from('bope-chat-media').createSignedUrl(msg.media_path,3600);
      if(signedError||!signedData?.signedUrl){loading.textContent='Média indisponible';console.warn('BOPE média:',signedError);return;}
@@ -7675,11 +7685,19 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
     meta.appendChild(messageTime);
     if(sentByMe){
      const receipt=document.createElement('small');receipt.className='bc-message-receipt';
+     receipt.dataset.messageId=msg.id;
      receipt.textContent=msg.read_at?'✓✓':(msg.delivered_at?'✓✓':'✓');
      receipt.title=msg.read_at?'Lu':(msg.delivered_at?'Distribué':'Envoyé');
      meta.appendChild(receipt);
     }
-    body.appendChild(meta);
+    if(isAudioMessage){
+     meta.className='bc-voice-footer';
+     bubble.appendChild(body);
+     bubble.appendChild(meta);
+    }else{
+     body.appendChild(meta);
+     bubble.appendChild(body);
+    }
     bubble.style.cssText='max-width:82%;padding:10px 13px;border-radius:'+(msg.sender_id===userId?'16px 16px 4px 16px':'16px 16px 16px 4px')+';background:'+(msg.sender_id===userId?'#c62828':'#232D36')+';color:'+(msg.sender_id===userId?'#fff':'#fff')+';font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(0,0,0,.06)';let pressTimer;const openMenu=()=>{if(!msg.is_deleted_for_everyone)window.bcShowMessageActions(msg);};bubble.addEventListener('click',()=>{if(bcSelectionMode)window.bcToggleMessageSelection(msg,bubble);});bubble.addEventListener('contextmenu',e=>{e.preventDefault();openMenu();});bubble.addEventListener('touchstart',()=>{pressTimer=setTimeout(openMenu,550);},{passive:true});['touchend','touchmove','touchcancel'].forEach(type=>bubble.addEventListener(type,()=>clearTimeout(pressTimer),{passive:true}));bubble.addEventListener('mousedown',()=>{pressTimer=setTimeout(openMenu,550);});['mouseup','mouseleave'].forEach(type=>bubble.addEventListener(type,()=>clearTimeout(pressTimer)));line.appendChild(bubble);box.appendChild(line);});
   if(wasNearBottom)box.scrollTop=box.scrollHeight;
  };
