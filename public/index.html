@@ -8679,6 +8679,7 @@ async function bcLoadImpact(){
    .eq('author_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(1000);
   if(error)throw error;
   const allPosts=posts||[];
+  window.bcPerformanceDataset={posts:allPosts};
   if(!allPosts.length){
    box.innerHTML='<div class="bci-card bci-empty"><strong>Aucune publication pour le moment</strong><p>Publie plus de contenus pour commencer à comprendre ton audience.</p></div>';
    return;
