@@ -8833,9 +8833,9 @@ window.bcOpenPerformancePost=async function(postId){
   }
   const [viewResult,reactionResult,commentResult,shareResult]=await Promise.all([
    bcClient.from('bope_post_views').select('viewer_id,viewed_at').eq('post_id',postId),
-   bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').eq('post_id',postId),
+   bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type,created_at').eq('post_id',postId),
    bcClient.from('bope_post_comments').select('id,post_id,author_id,content,created_at,updated_at,parent_comment_id').eq('post_id',postId).order('created_at',{ascending:true}),
-   bcClient.from('bope_post_shares').select('post_id,user_id').eq('post_id',postId)
+   bcClient.from('bope_post_shares').select('post_id,user_id,created_at').eq('post_id',postId)
   ]);
   if(viewResult.error)throw viewResult.error;
   if(reactionResult.error)throw reactionResult.error;
