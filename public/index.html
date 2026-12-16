@@ -964,6 +964,65 @@ body{background:#0A1628}
 #bopeCreatorsPage .bc-signout-cancel{border:1px solid #514660;background:#29213d;color:#f5f1ff}
 </style>
 
+<style id="bope-performance-redesign-v1">
+#bopeCreatorsPage #bcPerformancePanel{box-sizing:border-box!important;width:100%!important;min-height:100vh;margin:0!important;padding:14px 12px 28px!important;background:#0c0a18!important;color:#f5f1ff!important}
+#bopeCreatorsPage #bcPerformancePanel .bcp-back{display:inline-flex;align-items:center;min-height:38px;margin:0 0 14px;padding:5px 0;border:0!important;background:transparent!important;color:#e5dcf4!important;font-size:14px;font-weight:700;box-shadow:none!important}
+#bopeCreatorsPage #bcPerformancePanel .bcp-title{margin:0;color:#fff;font-size:23px;line-height:1.2;font-weight:850}
+#bopeCreatorsPage #bcPerformancePanel .bcp-subtitle{margin:5px 0 17px;color:#c9bfdc;font-size:13px}
+#bopeCreatorsPage #bcPerformanceContent{width:100%;min-width:0;color:#f5f1ff}
+#bopeCreatorsPage #bcPerformanceContent .bcp-loading{margin:0;padding:18px 8px;text-align:center;color:#c9bfdc;font-size:13px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-period-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 13px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-period-switch button{min-height:40px;border:1px solid #3b3153;border-radius:11px;background:#1b1630;color:#e8e0f5;font-size:13px;font-weight:750}
+#bopeCreatorsPage #bcPerformanceContent .bcp-period-switch button.active{background:#3b5fd0;border-color:#3b5fd0;color:#fff}
+#bopeCreatorsPage #bcPerformanceContent .bcp-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:13px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-stat-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:112px;padding:12px;border:1px solid #302744;border-radius:14px;background:#1b1630;color:#f5f1ff}
+#bopeCreatorsPage #bcPerformanceContent .bcp-stat-icon{display:flex;align-items:center;justify-content:center;width:25px;height:25px;color:#b9a5ed}
+#bopeCreatorsPage #bcPerformanceContent svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bopeCreatorsPage #bcPerformanceContent .bcp-stat-icon svg{width:22px;height:22px;flex-basis:22px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-stat-value{display:block;margin:7px 0 3px;color:#fff;font-size:26px;line-height:1.1;font-weight:850;overflow-wrap:anywhere}
+#bopeCreatorsPage #bcPerformanceContent .bcp-stat-label{color:#c9bfdc;font-size:11px;line-height:1.35}
+#bopeCreatorsPage #bcPerformanceContent .bcp-panel{margin:0 0 13px;padding:13px;border:1px solid #302744;border-radius:14px;background:#1b1630;color:#f5f1ff}
+#bopeCreatorsPage #bcPerformanceContent .bcp-panel h3{margin:0;color:#fff;font-size:15px;font-weight:800}
+#bopeCreatorsPage #bcPerformanceContent .bcp-panel-note{margin:4px 0 10px;color:#bdb1d1;font-size:10px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:6px;min-height:142px;padding-top:8px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-chart-30{grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;min-height:142px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-bar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0;height:132px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-bar-col>strong{min-height:11px;color:#f5f1ff;font-size:10px;line-height:11px;font-weight:700}
+#bopeCreatorsPage #bcPerformanceContent .bcp-bar-track{display:flex;align-items:flex-end;justify-content:center;width:100%;height:91px;overflow:hidden;border-radius:5px 5px 2px 2px;background:#100d20}
+#bopeCreatorsPage #bcPerformanceContent .bcp-bar-track i{display:block;width:100%;min-height:3px;border-radius:5px 5px 0 0;background:#6f83ed}
+#bopeCreatorsPage #bcPerformanceContent .bcp-bar-col small{color:#bdb1d1;font-size:10px;line-height:11px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-chart-30 .bcp-bar-col{gap:3px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-chart-30 .bcp-bar-col>strong,#bopeCreatorsPage #bcPerformanceContent .bcp-chart-30 .bcp-bar-col small{font-size:8px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-post-list{margin-top:5px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-post-row{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:12px 0;border:0;border-bottom:1px solid #342a46;border-radius:0;background:transparent;color:#f5f1ff;text-align:left}
+#bopeCreatorsPage #bcPerformanceContent .bcp-post-row:last-child{border-bottom:0}
+#bopeCreatorsPage #bcPerformanceContent .bcp-rank{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border:1px solid #6d5a94;border-radius:50%;background:#29213d;color:#fff;font-size:12px;font-weight:800}
+#bopeCreatorsPage #bcPerformanceContent .bcp-post-info{display:block;flex:1;min-width:0}
+#bopeCreatorsPage #bcPerformanceContent .bcp-post-title{display:block;overflow:hidden;color:#fff;font-size:13px;font-weight:750;line-height:1.4;text-overflow:ellipsis;overflow-wrap:anywhere}
+#bopeCreatorsPage #bcPerformanceContent .bcp-post-metrics{display:flex;flex-wrap:wrap;gap:7px 10px;margin-top:7px;color:#c9bfdc;font-size:10px;line-height:1.3}
+#bopeCreatorsPage #bcPerformanceContent .bcp-post-metrics span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#bopeCreatorsPage #bcPerformanceContent .bcp-post-metrics svg{width:12px;height:12px;flex-basis:12px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-row-arrow{color:#b9a5ed;font-size:22px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-empty{padding:22px 14px;border:1px solid #302744;border-radius:14px;background:#1b1630;color:#fff;text-align:center;font-size:14px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-no-posts{margin:0;padding:15px 2px;color:#c9bfdc;font-size:13px}
+#bopeCreatorsPage #bcPerformanceContent .bcp-error{padding:14px;border:1px solid #75404b;border-radius:12px;background:#2a1722;color:#ffdce3;font-size:13px}
+@media(max-width:360px){
+ #bopeCreatorsPage #bcPerformancePanel{padding:12px 9px 24px!important}
+ #bopeCreatorsPage #bcPerformanceContent .bcp-stats-grid{gap:7px}
+ #bopeCreatorsPage #bcPerformanceContent .bcp-stat-card{min-height:108px;padding:10px}
+ #bopeCreatorsPage #bcPerformanceContent .bcp-stat-label{font-size:10px}
+ #bopeCreatorsPage #bcPerformanceContent .bcp-panel{padding:11px}
+ #bopeCreatorsPage #bcPerformanceContent .bcp-post-metrics{gap:6px 8px;font-size:9px}
+}
+#bopeCreatorsPage #bcProfileSection{padding-bottom:0!important;min-height:0!important}
+#bopeCreatorsPage .bc-menu-screen{height:auto!important;min-height:0!important;padding-bottom:10px!important}
+#bopeCreatorsPage .bc-menu-profile-card{height:80px!important;min-height:80px!important;overflow:visible!important}
+#bopeCreatorsPage .bc-menu-profile-main{height:100%!important;min-height:56px!important;align-items:center!important}
+#bopeCreatorsPage .bc-menu-profile-identity{height:auto!important;min-height:56px!important;justify-content:center!important;align-self:center!important;gap:6px!important;overflow:visible!important}
+#bopeCreatorsPage .bc-menu-profile-identity>strong{display:block!important;max-width:100%!important;max-height:none!important;margin:0!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;color:#fff!important;font-size:15px!important;font-weight:850!important;line-height:1.2!important}
+#bopeCreatorsPage .bc-menu-profile-link{display:inline-flex!important;align-items:center!important;margin:0!important;line-height:1.2!important}
+#bopeCreatorsPage .bc-menu-footer{background:transparent!important;border:0!important;box-shadow:none!important;padding-bottom:0!important}
+</style>
 </head><body>
 
   <div class="topbar">
@@ -5806,11 +5865,11 @@ function applyDRoute(route){
      </div>
     </div>
    </div>
-   <section id="bcPerformancePanel" style="display:none;padding:12px 2px;text-align:left">
-    <button type="button" onclick="bcNavigate('menu')" style="border:0;border-radius:20px;padding:9px 13px;background:#eef2f6;color:#344054;font-weight:700;margin-bottom:12px">‹ Retour au menu</button>
-    <h2 style="margin:0 0 5px;color:#1e3260;font-size:21px">📊 BOPE PERFORMANCE</h2>
-    <p style="margin:0 0 14px;color:#667085;font-size:13px">Les résultats de tes publications, accessibles à tous les créateurs.</p>
-    <div id="bcPerformanceContent"><p style="padding:18px;text-align:center;color:#667085">Chargement de tes statistiques…</p></div>
+   <section id="bcPerformancePanel" style="display:none;text-align:left" aria-label="Bope Performance">
+    <button type="button" class="bcp-back" onclick="bcNavigate('menu')">← Retour au menu</button>
+    <h2 class="bcp-title">Bope Performance</h2>
+    <p class="bcp-subtitle">Les résultats de tes publications.</p>
+    <div id="bcPerformanceContent"><p class="bcp-loading">Chargement…</p></div>
    </section>
    <section id="bcAdvisorPanel" style="display:none;padding:12px 2px;text-align:left">
     <button type="button" onclick="bcNavigate('menu')" style="border:0;border-radius:20px;padding:9px 13px;background:#eef2f6;color:#344054;font-weight:700;margin-bottom:12px">‹ Retour au menu</button>
@@ -8628,34 +8687,89 @@ async function bcLoadImpact(){
    box.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px">'+cardHtml+'</div><div style="background:#f3fbf5;border:1px solid #d7e8dc;border-radius:13px;padding:14px;margin-bottom:14px"><strong style="color:#176b38">📈 Activité récente</strong><div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;color:#344054"><span>Vues sur 7 jours</span><strong>'+views7+'</strong></div><div style="height:7px;background:#e5eee7;border-radius:8px;margin:6px 0 12px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,views7?Math.max(8,views7/(views30||views7)*100):0)+'%;background:#239653;border-radius:8px"></div></div><div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#344054"><span>Vues sur 30 jours</span><strong>'+views30+'</strong></div></div><div style="background:#fff;border:1px solid #e5eaf2;border-radius:13px;padding:13px"><strong style="color:#176b38">🏆 Tes 5 publications les plus performantes</strong>'+rows+'</div><p style="font-size:11px;color:#98a2b3;margin:10px 2px">* Personnes touchées = somme des personnes uniques pour chaque publication ; une même personne peut être comptée sur plusieurs publications. Les chiffres reflètent les données enregistrées dans BOPE.</p>';
   }catch(error){console.warn('BOPE IMPACT',error);box.innerHTML='<div style="padding:14px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;color:#991b1b;font-size:13px">Impossible de charger les statistiques professionnelles. Réessaie plus tard.</div>';}
 }
+function bcRenderPerformance(period){
+ const box=byId('bcPerformanceContent'),data=window.bcPerformanceDataset;
+ if(!box||!data)return;
+ const days=period===30?30:7,now=Date.now(),span=days*86400000;
+ const currentStart=now-span,previousStart=now-2*span;
+ const inRange=(value,from,to)=>{const time=Date.parse(value||'');return Number.isFinite(time)&&time>=from&&time<to;};
+ const posts=data.posts||[];
+ const views=posts.flatMap(post=>(post.bope_post_views||[]).map(row=>({...row,post_id:post.id})));
+ const reactions=posts.flatMap(post=>(post.bope_post_reactions||[]).map(row=>({...row,post_id:post.id})));
+ const comments=posts.flatMap(post=>(post.bope_post_comments||[]).map(row=>({...row,post_id:post.id})));
+ const shares=posts.flatMap(post=>(post.bope_post_shares||[]).map(row=>({...row,post_id:post.id})));
+ const currentViews=views.filter(row=>inRange(row.viewed_at,currentStart,now+1));
+ const previousViews=views.filter(row=>inRange(row.viewed_at,previousStart,currentStart));
+ const currentInteractions=[...reactions,...comments,...shares].filter(row=>inRange(row.created_at,currentStart,now+1));
+ const uniquePeople=new Set(currentViews.map(row=>row.viewer_id).filter(Boolean)).size;
+ const delta=currentViews.length-previousViews.length;
+ const variation=previousViews.length===0?'Nouveau':(delta>0?'+':'')+delta;
+ const svg=path=>'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+path+'"/></svg>';
+ const icons={
+  views:svg('M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'),
+  people:svg('M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M20 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75'),
+  interactions:svg('M7 11V3h10v8 M5 11h14l-1 10H6L5 11Z M9 15h6'),
+  trend:svg('M3 17 9 11l4 4 8-9 M15 6h6v6'),
+  likes:svg('M7 10v11H4V10h3Zm0 0 5-8c1.5 0 2.5 1.2 2.2 2.7L13 10h5.5a2.5 2.5 0 0 1 2.4 3.2l-1.8 6A2.5 2.5 0 0 1 16.7 21H7'),
+  comments:svg('M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z')
+ };
+ const cards=[
+  {icon:icons.views,value:currentViews.length,label:'Vues totales'},
+  {icon:icons.people,value:uniquePeople,label:'Personnes touchées'},
+  {icon:icons.interactions,value:currentInteractions.length,label:'Interactions (J’aime + commentaires + partages)'},
+  {icon:icons.trend,value:variation,label:'Évolution vs période précédente'}
+ ];
+ const cardHtml=cards.map(card=>'<article class="bcp-stat-card"><span class="bcp-stat-icon">'+card.icon+'</span><strong class="bcp-stat-value">'+card.value+'</strong><span class="bcp-stat-label">'+card.label+'</span></article>').join('');
+ const chart=[];
+ for(let i=days-1;i>=0;i--){
+  const date=new Date(now-i*86400000),from=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime(),to=from+86400000;
+  const value=currentViews.filter(row=>{const t=Date.parse(row.viewed_at||'');return Number.isFinite(t)&&t>=from&&t<to;}).length;
+  chart.push({value,label:days===7?['D','L','M','M','J','V','S'][date.getDay()]:String(date.getDate())});
+ }
+ const maxChart=Math.max(1,...chart.map(x=>x.value));
+ const chartBars=chart.map(item=>'<div class="bcp-bar-col"><strong>'+item.value+'</strong><span class="bcp-bar-track"><i style="height:'+Math.max(3,Math.round(item.value/maxChart*100))+'%"></i></span><small>'+item.label+'</small></div>').join('');
+ const plural=(n,one,many)=>n+' '+(n===1?one:many);
+ const ranked=posts.map(post=>{
+  const pv=(post.bope_post_views||[]).filter(row=>inRange(row.viewed_at,currentStart,now+1));
+  const pr=(post.bope_post_reactions||[]).filter(row=>inRange(row.created_at,currentStart,now+1));
+  const pc=(post.bope_post_comments||[]).filter(row=>inRange(row.created_at,currentStart,now+1));
+  const ps=(post.bope_post_shares||[]).filter(row=>inRange(row.created_at,currentStart,now+1));
+  return {post,views:pv.length,people:new Set(pv.map(row=>row.viewer_id).filter(Boolean)).size,likes:pr.length,comments:pc.length,shares:ps.length};
+ }).sort((x,y)=>y.views-x.views||y.likes+y.comments+y.shares-(x.likes+x.comments+x.shares)).slice(0,10);
+ const rows=ranked.map((item,index)=>{
+  const raw=String(item.post.content||'').trim();
+  const title=raw?escapeHTML(raw.slice(0,110)):(item.post.media_type==='video'?'Vidéo':'Photo');
+  return '<button type="button" class="bcp-post-row" data-performance-post="'+escapeHTML(item.post.id)+'"><span class="bcp-rank">'+(index+1)+'</span><span class="bcp-post-info"><strong class="bcp-post-title">'+title+'</strong><span class="bcp-post-metrics"><span>'+icons.views+plural(item.views,'vue','vues')+'</span><span>'+icons.people+plural(item.people,'personne','personnes')+'</span><span>'+icons.likes+item.likes+'</span><span>'+icons.comments+item.comments+'</span></span></span><span class="bcp-row-arrow">›</span></button>';
+ }).join('');
+ box.innerHTML='<div class="bcp-period-switch" role="group" aria-label="Période des statistiques"><button type="button" data-period="7" class="'+(days===7?'active':'')+'">7 jours</button><button type="button" data-period="30" class="'+(days===30?'active':'')+'">30 jours</button></div><div class="bcp-stats-grid">'+cardHtml+'</div><section class="bcp-panel"><h3>Vues par jour</h3><p class="bcp-panel-note">'+(days===7?'Les 7 derniers jours':'Les 30 derniers jours')+'</p><div class="bcp-chart '+(days===30?'bcp-chart-30':'')+'">'+chartBars+'</div></section><section class="bcp-panel"><h3>Tes meilleures publications</h3><div class="bcp-post-list">'+(rows||'<p class="bcp-no-posts">Publie pour voir tes résultats.</p>')+'</div></section>';
+ box.querySelectorAll('[data-period]').forEach(button=>button.addEventListener('click',()=>bcRenderPerformance(Number(button.dataset.period))));
+ box.querySelectorAll('[data-performance-post]').forEach(button=>button.addEventListener('click',()=>window.bcOpenPerformancePost(button.dataset.performancePost)));
+}
 async function bcLoadPerformance(){
-  const box=byId('bcPerformanceContent');
-  if(!box||!bcClient||!bcCurrentUser)return;
-  box.innerHTML='<p style="padding:18px;text-align:center;color:#667085">Chargement de tes statistiques…</p>';
-  try{
-   const {data:posts,error:postsError}=await bcClient.from('bope_posts').select('id,content,media_type,created_at').eq('author_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(100);
-   if(postsError)throw postsError;
-   if(!posts||!posts.length){box.innerHTML='<div style="padding:22px 14px;text-align:center;background:#f7faff;border:1px solid #e5eaf2;border-radius:14px"><strong>Aucune publication pour le moment</strong><p style="color:#667085;font-size:13px">Publie ton premier contenu pour commencer à suivre ses performances.</p></div>';return;}
-   const ids=posts.map(p=>p.id);
-   const results=await Promise.all([
-    bcClient.from('bope_post_views').select('post_id,viewer_id,viewed_at').in('post_id',ids),
-    bcClient.from('bope_post_reactions').select('post_id').in('post_id',ids),
-    bcClient.from('bope_post_comments').select('post_id').in('post_id',ids),
-    bcClient.from('bope_post_shares').select('post_id').in('post_id',ids)
-   ]);
-   for(const result of results)if(result.error)throw result.error;
-   const views=results[0].data||[],reactions=results[1].data||[],comments=results[2].data||[],shares=results[3].data||[];
-   const uniquePeople=new Set(views.map(v=>v.viewer_id)).size;
-   const last7=views.filter(v=>Date.now()-new Date(v.viewed_at).getTime()<=604800000).length;
-   const previous7=views.filter(v=>{const age=Date.now()-new Date(v.viewed_at).getTime();return age>604800000&&age<=1209600000;}).length;
-   const progression=previous7===0?(last7>0?'Nouveau':'—'):Math.round((last7-previous7)/previous7*100)+'%';
-   const countFor=(list,id)=>list.filter(row=>row.post_id===id).length;
-   const cards=[['Vues totales',views.length,'👁️'],['Personnes touchées',uniquePeople,'👥'],['Interactions',reactions.length+comments.length+shares.length,'💬'],['Vues sur 7 jours',last7,'📈']];
-   const cardHtml=cards.map(c=>'<div style="background:#fff;border:1px solid #e5eaf2;border-radius:13px;padding:13px;min-width:0"><div style="font-size:20px">'+c[2]+'</div><strong style="display:block;font-size:22px;color:#1e3260;margin:5px 0">'+c[1]+'</strong><span style="font-size:11px;color:#667085">'+c[0]+'</span></div>').join('');
-   const ranked=posts.map(p=>({post:p,views:countFor(views,p.id),people:new Set(views.filter(v=>v.post_id===p.id).map(v=>v.viewer_id)).size,likes:countFor(reactions,p.id),comments:countFor(comments,p.id),shares:countFor(shares,p.id)})).sort((a,b)=>b.views-a.views).slice(0,10);
-   const rows=ranked.map((x,index)=>'<div style="padding:12px 0;border-bottom:1px solid #edf0f4"><div style="display:flex;gap:9px;align-items:flex-start"><strong style="color:#1877f2">'+(index+1)+'.</strong><div style="flex:1;min-width:0"><div style="font-size:13px;color:#344054;overflow-wrap:anywhere">'+(x.post.content?escapeHTML(x.post.content.slice(0,110)):'Publication '+escapeHTML(x.post.media_type||''))+'</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:#667085"><span>👁️ '+x.views+' vues</span><span>👥 '+x.people+' personnes</span><span>👍 '+x.likes+'</span><span>💬 '+x.comments+'</span><span>↗ '+x.shares+'</span></div></div></div></div>').join('');
-   box.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px">'+cardHtml+'</div><div style="background:#f7faff;border:1px solid #e5eaf2;border-radius:13px;padding:13px;margin-bottom:14px"><strong style="color:#1e3260">Progression des vues</strong><p style="margin:6px 0 0;font-size:13px;color:#667085">Cette semaine : '+last7+' vues · Semaine précédente : '+previous7+' · Évolution : '+progression+'</p></div><div style="background:#fff;border:1px solid #e5eaf2;border-radius:13px;padding:13px"><strong style="color:#1e3260">🏆 Publications les plus performantes</strong>'+rows+'</div><p style="font-size:11px;color:#98a2b3;margin:10px 2px">Statistiques calculées à partir des données disponibles. Les données affichées concernent tes 100 publications les plus récentes.</p>';
-  }catch(error){console.warn('BOPE PERFORMANCE',error);box.innerHTML='<div style="padding:14px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;color:#991b1b;font-size:13px">Impossible de charger les statistiques pour le moment. Réessaie plus tard.</div>';}
+ const box=byId('bcPerformanceContent');
+ if(!box||!bcClient||!bcCurrentUser)return;
+ box.innerHTML='<p class="bcp-loading">Chargement…</p>';
+ try{
+  const {data:posts,error}=await bcClient.from('bope_posts').select('id,content,media_type,created_at,bope_post_views(viewer_id,viewed_at),bope_post_reactions(created_at),bope_post_comments(created_at),bope_post_shares(created_at)').eq('author_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  if(!posts||!posts.length){window.bcPerformanceDataset={posts:[]};box.innerHTML='<div class="bcp-empty"><strong>Publie pour voir tes résultats</strong></div>';return;}
+  window.bcPerformanceDataset={posts};
+  bcRenderPerformance(7);
+ }catch(error){
+  console.warn('BOPE PERFORMANCE',error);
+  box.innerHTML='<div class="bcp-error">Impossible de charger les statistiques pour le moment. Réessaie plus tard.</div>';
+ }
+}
+window.bcOpenPerformancePost=async function(postId){
+ if(!postId)return;
+ window.bcNavigate('home');
+ const list=byId('bcPostsList');
+ if(!list)return;
+ const findCard=()=>[...list.querySelectorAll('[data-post-id]')].find(node=>node.dataset.postId===postId);
+ let card=findCard();
+ if(!card){await window.bcLoadPosts(true);card=findCard();}
+ if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
+ else if(byId('bcPostStatus'))byId('bcPostStatus').textContent='Cette publication n’est plus disponible dans le fil.';
 }
 window.bcCloseBlockedUsers=function(){
   const page=byId('bcBlockedUsersPage'),menu=byId('bcProfileSection')?.querySelector('.bc-menu-screen');
