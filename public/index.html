@@ -11823,3 +11823,269 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
   border-radius:0!important;
 }
 </style>
+
+<style id="bope-social-profile-step2">
+/* Étape 2 — présentation de la page profil, sans modifier les données ni les actions */
+#bopeCreatorsPage #bcPublicProfilePanel{
+ box-sizing:border-box;
+ padding:14px 12px 26px;
+ background:#0d0a18;
+ color:#f3f0fa;
+ text-align:left;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicBackButton{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ min-height:40px;
+ margin:0 0 13px;
+ padding:9px 14px;
+ border:1px solid #403451;
+ border-radius:12px;
+ background:#211a32;
+ color:#f4efff;
+ font-weight:750;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicProfileHeader{
+ box-sizing:border-box;
+ margin:0 0 18px;
+ padding:12px;
+ border:1px solid #302744;
+ border-radius:17px;
+ background:linear-gradient(180deg,#211a32 0%,#171225 100%);
+ color:#f5f1ff;
+ box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicCover{
+ height:154px;
+ margin:-2px -2px 0;
+ border-radius:13px;
+ background-color:#29213d;
+ background-size:cover;
+ background-position:center;
+}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-profile-head{
+ display:flex;
+ align-items:flex-start;
+ justify-content:flex-start;
+ flex-direction:column;
+ gap:10px;
+ margin-top:0;
+}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-profile-info{
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:4px;
+ min-width:0;
+ width:100%;
+}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-self-avatar-wrap{
+ display:block;
+ position:relative;
+ width:96px;
+ height:96px;
+ margin-top:-49px;
+ margin-left:12px;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicAvatar{
+ display:block;
+ width:96px;
+ height:96px;
+ margin:0;
+ border:4px solid #211a32;
+ background:#29213d;
+ object-fit:cover;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicName{
+ display:block;
+ margin-top:3px;
+ color:#fff;
+ font-size:21px;
+ line-height:1.25;
+ font-weight:850;
+ overflow-wrap:anywhere;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicUsername{
+ display:block;
+ color:#c8bddb;
+ font-size:13px;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicType{
+ display:inline-flex;
+ align-items:center;
+ width:max-content;
+ max-width:100%;
+ margin:0;
+ padding:6px 10px;
+ border:1px solid #45365c;
+ border-radius:20px;
+ background:#29213d;
+ color:#e2d6f2;
+ font-size:11px;
+ font-weight:700;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicMessageButton,
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicBlockButton{
+ min-height:40px;
+ margin:0 6px 0 0;
+ padding:9px 13px;
+ border:1px solid #59417d;
+ border-radius:11px;
+ font-size:12px;
+ font-weight:750;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicMessageButton{background:#59417d;color:#fff}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicBlockButton{background:#8f2525;color:#fff}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-identity-meta{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ margin-top:15px;
+ padding-top:13px;
+ border-top:1px solid #342a46;
+ color:#ded5eb;
+ font-size:12px;
+}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-identity-meta span{
+ display:inline-flex;
+ align-items:center;
+ min-height:30px;
+ padding:6px 10px;
+ border:1px solid #3b304e;
+ border-radius:10px;
+ background:#211a32;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicBio{
+ margin:13px 0 0!important;
+ padding:12px;
+ border:1px solid #342a46;
+ border-radius:12px;
+ background:#171225;
+ color:#e1d9ec;
+ font-size:13px;
+ line-height:1.6;
+ overflow-wrap:anywhere;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicBusinessInfo{
+ margin-top:12px!important;
+ padding:13px!important;
+ border:1px solid #45365c;
+ border-radius:13px;
+ background:#29213d!important;
+ color:#f4efff!important;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicBusinessName{font-size:15px}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicBusinessCategory{
+ display:block;
+ margin-top:4px;
+ color:#d4c5e8;
+ font-size:12px;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicBusinessDescription{
+ margin:7px 0 0;
+ color:#d8d0e5;
+ font-size:13px;
+ line-height:1.5;
+}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-self-edit-button{
+ display:block;
+ width:100%;
+ min-height:46px;
+ margin-top:13px;
+ padding:11px;
+ border:1px solid #655080;
+ border-radius:12px;
+ background:#39294f;
+ color:#fff;
+ font-weight:800;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicProfileEditorHost #bcLegacyProfileEditor{
+ margin-top:13px;
+ padding:0;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor .bc-edit-card{
+ margin-top:12px;
+ padding:14px;
+ border:1px solid #342a46;
+ border-radius:14px;
+ background:#1b1630;
+ color:#f5f1ff;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor .bc-edit-card h3{
+ margin:0 0 12px;
+ color:#fff;
+ font-size:16px;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor .bc-field{
+ display:block;
+ margin:0 0 12px;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor .bc-field span{
+ display:block;
+ margin-bottom:6px;
+ color:#e5dff0;
+ font-size:12px;
+ font-weight:750;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor input,
+#bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor textarea,
+#bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor select{
+ box-sizing:border-box;
+ width:100%;
+ min-height:43px;
+ border:1px solid #46536b!important;
+ border-radius:10px;
+ background:#13243b!important;
+ color:#fff!important;
+ font:14px Arial,sans-serif;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor textarea{
+ min-height:88px;
+ padding:11px;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor .bc-upload-row{gap:9px}
+#bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor .bc-upload-label{
+ border:1px solid #45365c;
+ border-radius:11px;
+ background:#29213d;
+ color:#eee5fa;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor .bc-profile-note{
+ color:#c8bddb;
+ line-height:1.5;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicPosts{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ color:#cfc5df;
+ font-size:13px;
+}
+#bopeCreatorsPage #bcPublicProfilePanel>h3{
+ margin:0 0 11px!important;
+ color:#fff!important;
+ font-size:17px;
+ font-weight:850;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicPosts .bc-post-card{
+ margin:0;
+ padding:13px;
+ border:1px solid #302744;
+ border-radius:14px;
+ background:#1b1630;
+ color:#f3f0fa;
+}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicPosts .bc-post-card p{
+ color:#f3f0fa;
+ line-height:1.55;
+}
+@media(max-width:380px){
+ #bopeCreatorsPage #bcPublicProfilePanel{padding:10px 8px 22px}
+ #bopeCreatorsPage #bcPublicProfilePanel #bcPublicCover{height:125px}
+ #bopeCreatorsPage #bcPublicProfilePanel .bc-self-avatar-wrap{width:86px;height:86px;margin-top:-44px}
+ #bopeCreatorsPage #bcPublicProfilePanel #bcPublicAvatar{width:86px;height:86px}
+ #bopeCreatorsPage #bcPublicProfilePanel #bcPublicName{font-size:19px}
+ #bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor .bc-upload-row{grid-template-columns:1fr}
+}
+</style>
