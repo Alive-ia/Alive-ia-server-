@@ -5683,7 +5683,7 @@ function applyDRoute(route){
      <button id="bcPublicEditButton" type="button" class="bc-self-edit-button" style="display:none" onclick="bcToggleProfileEditor()">✏️ Modifier mon profil</button>
     </div>
     <div id="bcPublicProfileEditorHost"></div>
-    <h3 style="margin:0 0 10px;color:#fff">📰 Publications</h3>
+    <h3 style="margin:0 0 10px;color:#fff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg><span>Publications</span></h3>
     <div id="bcPublicPosts"><p style="color:#cfc5df;font-size:13px">Chargement des publications…</p></div>
    </section>
    <div id="bcProfileSection" style="display:none">
@@ -12179,7 +12179,7 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bopeCreatorsPage .bc-menu-row[onclick*="closeBopeCreators"] .bc-menu-row-icon svg{width:19px;height:19px}
 #bopeCreatorsPage .bc-menu-row-danger .bc-menu-row-icon svg{stroke:#ff777e}
 body:has(#bopeCreatorsPage.active) .box{display:none!important}
-#bopeCreatorsPage #bcPublicProfilePanel{width:100%!important;max-width:none!important;margin:0!important;padding:8px 0 20px!important}
+#bopeCreatorsPage #bcPublicProfilePanel{box-sizing:border-box!important;width:calc(100% + 16px)!important;max-width:none!important;margin:0 -8px!important;padding:8px 8px 20px!important}
 #bopeCreatorsPage #bcPublicProfilePanel #bcPublicBackButton{margin:0 0 8px!important;padding:7px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#d9c9ef!important}
 #bopeCreatorsPage #bcPublicProfilePanel #bcPublicProfileHeader{width:100%!important;margin:0 0 12px!important;padding:8px 0 12px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 #bopeCreatorsPage #bcPublicProfilePanel #bcPublicPosts .bc-post-card{margin:0!important}
