@@ -8864,8 +8864,7 @@ window.bcOpenPerformancePost=async function(postId,options={}){
   page.style.cssText='display:none;position:fixed;inset:0;z-index:120000;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top)) 10px calc(22px + env(safe-area-inset-bottom));background:#0c0a18;color:#f5f1ff;';
   document.body.appendChild(page);
  }
- const oldState=window.bcPerformancePostPage;
- const scrollY=oldState?.scrollY??(window.scrollY||document.documentElement.scrollTop||0);
+ const scrollY=window.scrollY||document.documentElement.scrollTop||0;
  window.bcPerformancePostPage={postId,scrollY,period:options.period==='all'?'all':(window.bcPerformancePeriod||7),returnTab:options.returnTab==='impact'?'impact':'performance'};
  page.innerHTML='<button type="button" class="bcp-detail-back" id="bcpDetailBack">← Retour à '+(window.bcPerformancePostPage.returnTab==='impact'?'Bope Impact':'Bope Performance')+'</button><div class="bcp-detail-summary" id="bcpDetailSummary"><div class="bcp-detail-loading">Chargement des résultats…</div></div><div class="bcp-detail-post" id="bcpDetailPost"><div class="bcp-detail-loading">Chargement de la publication…</div></div>';
  page.style.display='block';
@@ -8896,8 +8895,8 @@ window.bcOpenPerformancePost=async function(postId,options={}){
   const people=new Set(views.map(row=>row.viewer_id).filter(Boolean)).size;
   const likes=reactions.filter(row=>row.reaction_type==='👍').length;
   const period=window.bcPerformancePostPage?.period||7;
-  const from=Date.now()-period*86400000;
-  const inPeriod=row=>{const t=Date.parse(row.created_at||row.viewed_at||'');return Number.isFinite(t)&&t>=from;};
+  const from=period==='all'?0:Date.now()-period*86400000;
+  const inPeriod=row=>{const t=Date.parse(row.created_at||row.viewed_at||'');return Number.isFinite(t)&&(period==='all'||t>=from);};
   const recentViews=views.filter(inPeriod);
   const recentReactions=reactions.filter(inPeriod);
   const recentComments=comments.filter(inPeriod);
@@ -8923,7 +8922,8 @@ window.bcOpenPerformancePost=async function(postId,options={}){
   }
   const target=page.querySelector('#bcpDetailPost');
   target.replaceChildren();
-  bcRenderPosts([post],reactions,comments,commentProfiles,{[postId]:shares.length},target,{performanceDetail:true,skipViewTracking:true});
+  const displayedReactions=period==='all'?reactions:reactions.filter(inPeriod);
+  bcRenderPosts([post],displayedReactions,comments,commentProfiles,{[postId]:shares.length},target,{performanceDetail:true,skipViewTracking:true});
   page.scrollTop=0;
  }catch(error){
   console.warn('BOPE PERFORMANCE publication:',error);
