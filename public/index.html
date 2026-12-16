@@ -5912,13 +5912,11 @@ function applyDRoute(route){
     </div>
     <p style="margin:12px 2px 0;color:#98a2b3;font-size:11px">Les conseils sont indicatifs et s'appuient sur les données disponibles dans ton compte BOPE.</p>
    </section>
-   <section id="bcImpactPanel" style="display:none;padding:12px 2px;text-align:left">
-    <button type="button" onclick="bcNavigate('menu')" style="border:0;border-radius:20px;padding:9px 13px;background:#eef2f6;color:#344054;font-weight:700;margin-bottom:12px">‹ Retour au menu</button>
-    <h2 style="margin:0 0 5px;color:#176b38;font-size:21px">🌟 BOPE IMPACT</h2>
-    <p style="margin:0 0 14px;color:#667085;font-size:13px">Ton espace professionnel pour développer ton activité et mieux comprendre ton audience.</p>
-    <div id="bcImpactStatsContent"><p style="padding:18px;text-align:center;color:#667085">Chargement de tes statistiques professionnelles…</p></div>
-    <div style="padding:14px;border:1px solid #e5eaf2;border-radius:14px;background:#fff"><strong style="color:#1e3260">🤖 Intelligence BOPE</strong><p style="margin:6px 0 0;color:#667085;font-size:13px">Conseils personnalisés, amélioration des publications, idées de contenus et recommandations seront développés progressivement.</p></div>
-    <p style="margin:12px 2px 0;color:#98a2b3;font-size:11px">Les outils seront activés progressivement à partir des données réelles de ton compte.</p>
+   <section id="bcImpactPanel" class="bci-page" style="display:none" aria-label="Bope Impact">
+    <button type="button" class="bci-back" onclick="bcNavigate('menu')">← Retour au menu</button>
+    <h2 class="bci-title">Bope Impact</h2>
+    <p class="bci-subtitle">Comprends ton audience et fais-la grandir.</p>
+    <div id="bcImpactStatsContent"><p class="bci-loading">Chargement…</p></div>
    </section>
    <div id="bcAccountMessage" class="bc-message" aria-live="polite"></div>
   </div>
@@ -8671,44 +8669,96 @@ async function bcLoadAdvisor(){
 })();
  
 async function bcLoadImpact(){
-  const box=byId('bcImpactStatsContent');
-  if(!box||!bcClient||!bcCurrentUser||bcAccountType!=='professional')return;
-  box.innerHTML='<p style="padding:18px;text-align:center;color:#667085">Chargement de tes statistiques professionnelles…</p>';
-  try{
-   const {data:posts,error:postsError}=await bcClient.from('bope_posts').select('id,content,media_type,created_at').eq('author_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(1000);
-   if(postsError)throw postsError;
-   const allPosts=posts||[],ids=allPosts.map(p=>p.id);
-   if(!ids.length){
-    box.innerHTML='<div style="padding:20px;text-align:center;background:#f3fbf5;border:1px solid #d7e8dc;border-radius:14px"><strong>Aucune publication pour le moment</strong><p style="font-size:13px;color:#667085">Publie ton premier contenu professionnel pour commencer à mesurer tes résultats.</p></div>';
-    return;
-   }
-   const results=await Promise.all([
-    bcClient.from('bope_post_views').select('post_id,viewer_id,viewed_at').in('post_id',ids),
-    bcClient.from('bope_post_reactions').select('post_id,created_at').in('post_id',ids),
-    bcClient.from('bope_post_comments').select('post_id,created_at').in('post_id',ids),
-    bcClient.from('bope_post_shares').select('post_id,created_at').in('post_id',ids)
-   ]);
-   for(const result of results)if(result.error)throw result.error;
-   const views=results[0].data||[],reactions=results[1].data||[],comments=results[2].data||[],shares=results[3].data||[];
-   const now=Date.now(),days7=7*86400000,days30=30*86400000;
-   const recent=(list,days)=>list.filter(x=>now-new Date(x.viewed_at||x.created_at).getTime()<=days*86400000);
-   const views7=recent(views,7).length,views30=recent(views,30).length;
-   const interactions=reactions.length+comments.length+shares.length;
-   const countFor=(list,id)=>list.filter(row=>row.post_id===id).length;
-   const touched=allPosts.reduce((sum,p)=>sum+new Set(views.filter(v=>v.post_id===p.id).map(v=>v.viewer_id)).size,0);
-   const cards=[
-    ['Publications',allPosts.length,'📝'],
-    ['Vues totales',views.length,'👁️'],
-    ['Personnes touchées*',touched,'👥'],
-    ['Réactions',reactions.length,'👍'],
-    ['Commentaires',comments.length,'💬'],
-    ['Partages',shares.length,'↗️']
-   ];
-   const cardHtml=cards.map(c=>'<div style="background:#fff;border:1px solid #dce9df;border-radius:13px;padding:13px;min-width:0"><div style="font-size:19px">'+c[2]+'</div><strong style="display:block;font-size:22px;color:#176b38;margin:5px 0">'+c[1]+'</strong><span style="font-size:11px;color:#667085">'+c[0]+'</span></div>').join('');
-   const ranked=allPosts.map(p=>({post:p,views:countFor(views,p.id),people:new Set(views.filter(v=>v.post_id===p.id).map(v=>v.viewer_id)).size,likes:countFor(reactions,p.id),comments:countFor(comments,p.id),shares:countFor(shares,p.id)})).sort((a,b)=>b.views-a.views||b.likes+b.comments+b.shares-(a.likes+a.comments+a.shares)).slice(0,5);
-   const rows=ranked.map((x,index)=>'<div style="padding:12px 0;border-bottom:1px solid #edf0f4"><div style="display:flex;gap:9px;align-items:flex-start"><strong style="color:#176b38">'+(index+1)+'.</strong><div style="flex:1;min-width:0"><div style="font-size:13px;color:#344054;overflow-wrap:anywhere">'+(x.post.content?escapeHTML(x.post.content.slice(0,100)):'Publication '+escapeHTML(x.post.media_type||''))+'</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:#667085"><span>👁️ '+x.views+' vues</span><span>👥 '+x.people+' personnes</span><span>👍 '+x.likes+'</span><span>💬 '+x.comments+'</span><span>↗ '+x.shares+'</span></div></div></div></div>').join('');
-   box.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px">'+cardHtml+'</div><div style="background:#f3fbf5;border:1px solid #d7e8dc;border-radius:13px;padding:14px;margin-bottom:14px"><strong style="color:#176b38">📈 Activité récente</strong><div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;color:#344054"><span>Vues sur 7 jours</span><strong>'+views7+'</strong></div><div style="height:7px;background:#e5eee7;border-radius:8px;margin:6px 0 12px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,views7?Math.max(8,views7/(views30||views7)*100):0)+'%;background:#239653;border-radius:8px"></div></div><div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#344054"><span>Vues sur 30 jours</span><strong>'+views30+'</strong></div></div><div style="background:#fff;border:1px solid #e5eaf2;border-radius:13px;padding:13px"><strong style="color:#176b38">🏆 Tes 5 publications les plus performantes</strong>'+rows+'</div><p style="font-size:11px;color:#98a2b3;margin:10px 2px">* Personnes touchées = somme des personnes uniques pour chaque publication ; une même personne peut être comptée sur plusieurs publications. Les chiffres reflètent les données enregistrées dans BOPE.</p>';
-  }catch(error){console.warn('BOPE IMPACT',error);box.innerHTML='<div style="padding:14px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;color:#991b1b;font-size:13px">Impossible de charger les statistiques professionnelles. Réessaie plus tard.</div>';}
+ const box=byId('bcImpactStatsContent');
+ if(!box||!bcClient||!bcCurrentUser||bcAccountType!=='professional')return;
+ box.innerHTML='<p class="bci-loading">Chargement…</p>';
+ try{
+  // Une seule requête : publications et leurs statistiques associées.
+  const {data:posts,error}=await bcClient.from('bope_posts')
+   .select('id,author_id,content,media_type,created_at,bope_post_views(viewer_id,viewed_at),bope_post_reactions(reaction_type,created_at),bope_post_comments(created_at),bope_post_shares(created_at)')
+   .eq('author_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(1000);
+  if(error)throw error;
+  const allPosts=posts||[];
+  if(!allPosts.length){
+   box.innerHTML='<div class="bci-card bci-empty"><strong>Aucune publication pour le moment</strong><p>Publie plus de contenus pour commencer à comprendre ton audience.</p></div>';
+   return;
+  }
+  const flat=(key)=>allPosts.flatMap(post=>(post[key]||[]).map(row=>({...row,post_id:post.id})));
+  const views=flat('bope_post_views');
+  // Même source que le bouton J’aime du fil : une réaction 👍 par publication/utilisateur.
+  const reactions=flat('bope_post_reactions').filter(row=>row.reaction_type==='👍');
+  const comments=flat('bope_post_comments');
+  const shares=flat('bope_post_shares');
+  const totalViews=views.length, totalReactions=reactions.length;
+  const totalComments=comments.length,totalShares=shares.length;
+  const interactions=totalReactions+totalComments+totalShares;
+  const engagement=totalViews?Math.min(100,Math.round(interactions/totalViews*100)):0;
+  const touched=allPosts.reduce((sum,post)=>sum+new Set(views.filter(v=>v.post_id===post.id).map(v=>v.viewer_id).filter(Boolean)).size,0);
+  const plural=(n,one,many)=>n+' '+(n===1?one:many);
+  const countFor=(rows,id)=>rows.filter(row=>row.post_id===id).length;
+  const ranked=allPosts.map(post=>({
+   post,views:countFor(views,post.id),reactions:countFor(reactions,post.id),
+   comments:countFor(comments,post.id),shares:countFor(shares,post.id)
+  })).sort((a,b)=>b.views-a.views||b.comments-a.comments);
+  const best=ranked[0]||null;
+  const weekdayCounts=[0,0,0,0,0,0,0];
+  views.forEach(row=>{const t=Date.parse(row.viewed_at||'');if(Number.isFinite(t))weekdayCounts[new Date(t).getDay()]++;});
+  const weekdayNames=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  const bestDayCount=Math.max(0,...weekdayCounts);
+  const bestDay=bestDayCount?weekdayCounts.indexOf(bestDayCount):-1;
+  const now=Date.now();
+  const views7=views.filter(row=>{const t=Date.parse(row.viewed_at||'');return Number.isFinite(t)&&t>=now-7*86400000&&t<=now;}).length;
+  const views30=views.filter(row=>{const t=Date.parse(row.viewed_at||'');return Number.isFinite(t)&&t>=now-30*86400000&&t<=now;}).length;
+  const barMax=Math.max(1,views7,views30);
+  const icon=(path)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+  const icons={
+   posts:icon('M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5'),
+   views:icon('M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'),
+   people:icon('M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M20 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75'),
+   reactions:icon('M7 10v11H4V10h3Zm0 0 5-8c1.5 0 2.5 1.2 2.2 2.7L13 10h5.5a2.5 2.5 0 0 1 2.4 3.2l-1.8 6A2.5 2.5 0 0 1 16.7 21H7'),
+   comments:icon('M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z'),
+   shares:icon('M12 16V3m-5 5 5-5 5 5 M4 14v6h16v-6')
+  };
+  const metrics=[
+   ['Publications',allPosts.length,icons.posts],
+   ['Vues totales',totalViews,icons.views],
+   ['Personnes touchées*',touched,icons.people],
+   ['Réactions',totalReactions,icons.reactions],
+   ['Commentaires',totalComments,icons.comments],
+   ['Partages',totalShares,icons.shares]
+  ];
+  const metricsHtml=metrics.map(([label,value,svg])=>'<div class="bci-metric-row"><span class="bci-metric-icon">'+svg+'</span><span class="bci-metric-label">'+label+'</span><strong class="bci-metric-value">'+value+'</strong></div>').join('');
+  const bestTitle=best?(String(best.post.content||'').trim().slice(0,54)|| (best.post.media_type==='video'?'Vidéo':best.post.media_type==='image'?'Photo':'Publication')):'Aucune publication';
+  const adviceFormat=[
+   {name:'vidéos',count:allPosts.filter(p=>p.media_type==='video').reduce((sum,p)=>sum+countFor(comments,p.id),0)},
+   {name:'photos',count:allPosts.filter(p=>p.media_type==='image').reduce((sum,p)=>sum+countFor(comments,p.id),0)},
+   {name:'publications textuelles',count:allPosts.filter(p=>!p.media_type||p.media_type==='text').reduce((sum,p)=>sum+countFor(comments,p.id),0)}
+  ].sort((a,b)=>b.count-a.count)[0];
+  const advice=allPosts.length<2||totalComments===0
+   ?'Publie plus de contenus pour recevoir des conseils.'
+   :'Tes '+adviceFormat.name+' suscitent le plus de commentaires ('+adviceFormat.count+'). Essaie de créer d’autres contenus dans ce format.';
+  const progress7=Math.round(views7/barMax*100),progress30=Math.round(views30/barMax*100);
+  box.innerHTML=
+   '<section class="bci-card bci-engagement"><div class="bci-ring" style="--bci-progress:'+engagement+'"><span>'+engagement+' %</span></div><p><strong>'+totalReactions+' réactions pour '+totalViews+' vues.</strong> Plus ce chiffre monte, plus ton audience réagit.</p></section>'+
+   '<section class="bci-card"><h3>Ton audience en chiffres</h3><div class="bci-metrics">'+metricsHtml+'</div></section>'+
+   '<div class="bci-highlights">'+
+    '<section class="bci-card bci-highlight"><h3>Meilleur jour</h3><strong>'+(bestDay<0?'—':weekdayNames[bestDay])+'</strong><span>'+plural(bestDayCount,'vue','vues')+'</span></section>'+
+    '<button type="button" class="bci-card bci-highlight bci-best-post" '+(best?'data-impact-post="'+escapeHTML(best.post.id)+'"':'disabled')+'><h3>Meilleure publication</h3><strong>'+escapeHTML(bestTitle)+'</strong><span>'+plural(best?.views||0,'vue','vues')+' · '+plural(best?.comments||0,'commentaire','commentaires')+'</span></button>'+
+   '</div>'+
+   '<section class="bci-card bci-recent"><h3>Activité récente</h3>'+
+    '<div class="bci-activity-row"><span>Vues sur 7 jours</span><strong>'+views7+'</strong></div><div class="bci-progress"><i style="width:'+progress7+'%"></i></div>'+
+    '<div class="bci-activity-row"><span>Vues sur 30 jours</span><strong>'+views30+'</strong></div><div class="bci-progress"><i style="width:'+progress30+'%"></i></div>'+
+   '</section>'+
+   '<section class="bci-card bci-advice"><h3><span class="bci-bulb">'+icon('M9 18h6 M10 22h4 M8.5 14.5a7 7 0 1 1 7 0c-.8.6-1.2 1.5-1.3 2.5h-4.4c-.1-1-.5-1.9-1.3-2.5Z')+'</span>Conseil</h3><p>'+escapeHTML(advice)+'</p><button type="button" id="bciAdvisorButton">Parler à Mon conseiller Bope</button></section>'+
+   '<p class="bci-footnote">* Personnes touchées = somme des personnes uniques pour chaque publication ; une même personne peut être comptée sur plusieurs publications.</p>';
+  const bestButton=box.querySelector('[data-impact-post]');
+  if(bestButton)bestButton.addEventListener('click',()=>window.bcOpenPerformancePost(best.post.id,{returnTab:'impact',period:'all'}));
+  const advisorButton=box.querySelector('#bciAdvisorButton');
+  if(advisorButton)advisorButton.addEventListener('click',()=>window.bcNavigate('advisor'));
+ }catch(error){
+  console.warn('BOPE IMPACT',error);
+  box.innerHTML='<div class="bci-card bci-error">Impossible de charger les statistiques pour le moment. Réessaie plus tard.</div>';
+ }
 }
 function bcRenderPerformance(period){
  const box=byId('bcPerformanceContent'),data=window.bcPerformanceDataset;
@@ -8754,7 +8804,7 @@ function bcRenderPerformance(period){
  const plural=(n,one,many)=>n+' '+(n===1?one:many);
  const ranked=posts.map(post=>{
   const pv=(post.bope_post_views||[]).filter(row=>inRange(row.viewed_at,currentStart,now+1));
-  const pr=(post.bope_post_reactions||[]).filter(row=>inRange(row.created_at,currentStart,now+1));
+  const pr=(post.bope_post_reactions||[]).filter(row=>row.reaction_type==='👍'&&inRange(row.created_at,currentStart,now+1));
   const pc=(post.bope_post_comments||[]).filter(row=>inRange(row.created_at,currentStart,now+1));
   const ps=(post.bope_post_shares||[]).filter(row=>inRange(row.created_at,currentStart,now+1));
   return {post,views:pv.length,people:new Set(pv.map(row=>row.viewer_id).filter(Boolean)).size,likes:pr.length,comments:pc.length,shares:ps.length};
@@ -8773,7 +8823,7 @@ async function bcLoadPerformance(){
  if(!box||!bcClient||!bcCurrentUser)return;
  box.innerHTML='<p class="bcp-loading">Chargement…</p>';
  try{
-  const {data:posts,error}=await bcClient.from('bope_posts').select('id,author_id,content,media_type,created_at,bope_post_views(viewer_id,viewed_at),bope_post_reactions(created_at),bope_post_comments(created_at),bope_post_shares(created_at)').eq('author_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(100);
+  const {data:posts,error}=await bcClient.from('bope_posts').select('id,author_id,content,media_type,created_at,bope_post_views(viewer_id,viewed_at),bope_post_reactions(reaction_type,created_at),bope_post_comments(created_at),bope_post_shares(created_at)').eq('author_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(100);
   if(error)throw error;
   if(!posts||!posts.length){window.bcPerformanceDataset={posts:[]};box.innerHTML='<div class="bcp-empty"><strong>Publie pour voir tes résultats</strong></div>';return;}
   window.bcPerformanceDataset={posts};
@@ -8797,7 +8847,7 @@ window.bcClosePerformancePost=function(fromHistory){
   requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'auto'}));
  }
 };
-window.bcOpenPerformancePost=async function(postId){
+window.bcOpenPerformancePost=async function(postId,options={}){
  if(!postId||!bcClient||!bcCurrentUser)return;
  const dataset=window.bcPerformanceDataset;
  const summary=(dataset?.posts||[]).find(post=>post.id===postId);
@@ -8815,8 +8865,8 @@ window.bcOpenPerformancePost=async function(postId){
  }
  const oldState=window.bcPerformancePostPage;
  const scrollY=oldState?.scrollY??(window.scrollY||document.documentElement.scrollTop||0);
- window.bcPerformancePostPage={postId,scrollY,period:window.bcPerformancePeriod||7};
- page.innerHTML='<button type="button" class="bcp-detail-back" id="bcpDetailBack">← Retour à Bope Performance</button><div class="bcp-detail-summary" id="bcpDetailSummary"><div class="bcp-detail-loading">Chargement des résultats…</div></div><div class="bcp-detail-post" id="bcpDetailPost"><div class="bcp-detail-loading">Chargement de la publication…</div></div>';
+ window.bcPerformancePostPage={postId,scrollY,period:options.period==='all'?'all':(window.bcPerformancePeriod||7),returnTab:options.returnTab==='impact'?'impact':'performance'};
+ page.innerHTML='<button type="button" class="bcp-detail-back" id="bcpDetailBack">← Retour à '+(window.bcPerformancePostPage.returnTab==='impact'?'Bope Impact':'Bope Performance')+'</button><div class="bcp-detail-summary" id="bcpDetailSummary"><div class="bcp-detail-loading">Chargement des résultats…</div></div><div class="bcp-detail-post" id="bcpDetailPost"><div class="bcp-detail-loading">Chargement de la publication…</div></div>';
  page.style.display='block';
  page.scrollTop=0;
  page.querySelector('#bcpDetailBack').addEventListener('click',()=>window.bcClosePerformancePost(false));
@@ -8856,7 +8906,7 @@ window.bcOpenPerformancePost=async function(postId){
   const statViews=recentViews.length;
   const statComments=recentComments.length;
   page.querySelector('#bcpDetailSummary').innerHTML=
-   '<h2>Résultats de cette publication</h2>'+
+   '<h2>Résultats de cette publication</h2><p class="bcp-detail-period-note">'+(period==='all'?'Chiffres cumulés depuis la publication.':'Chiffres des '+period+' derniers jours.')+'</p>'+
    '<div class="bcp-detail-stat-grid">'+
    '<div><strong>'+statViews+'</strong><span>Vues</span></div>'+
    '<div><strong>'+recentPeople+'</strong><span>Personnes touchées</span></div>'+
@@ -12427,5 +12477,62 @@ body:has(#bopeCreatorsPage.active) .box{display:none!important}
 @media(max-width:380px){
  #bopeCreatorsPage #bcPublicProfilePanel{padding-left:0!important;padding-right:0!important}
  #bopeCreatorsPage #bcPublicProfilePanel #bcPublicProfileHeader{padding-left:0!important;padding-right:0!important}
+}
+</style>
+<style id="bope-impact-dark-refresh-v1">
+#bopeCreatorsPage #bcImpactPanel.bci-page{
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ padding:10px 0 24px!important;margin:0!important;background:#0c0a18!important;color:#f5f1ff!important;text-align:left!important;
+}
+#bopeCreatorsPage #bcImpactPanel .bci-back{display:flex;align-items:center;min-height:38px;margin:0 0 12px;padding:5px 0;border:0;background:transparent;color:#e5dcf4;font-size:14px;font-weight:750}
+#bopeCreatorsPage #bcImpactPanel .bci-title{margin:0 0 4px;color:#fff;font-size:23px;font-weight:850}
+#bopeCreatorsPage #bcImpactPanel .bci-subtitle{margin:0 0 14px;color:#bdb3d0;font-size:13px;line-height:1.45}
+#bopeCreatorsPage #bcImpactPanel .bci-loading{padding:18px;text-align:center;color:#c9bfdc;font-size:13px}
+#bopeCreatorsPage #bcImpactPanel .bci-card{box-sizing:border-box;min-width:0;margin:0 0 11px;padding:13px;border:1px solid #302744;border-radius:14px;background:#1b1630;color:#f5f1ff}
+#bopeCreatorsPage #bcImpactPanel .bci-card h3{margin:0 0 11px;color:#fff;font-size:14px;font-weight:800}
+#bopeCreatorsPage #bcImpactPanel .bci-engagement{display:flex;align-items:center;gap:13px;min-height:108px}
+#bopeCreatorsPage #bcImpactPanel .bci-ring{--bci-progress:0;position:relative;display:grid;place-items:center;flex:0 0 78px;width:78px;height:78px;border-radius:50%;background:conic-gradient(#3b82f6 calc(var(--bci-progress)*1%),#39304f 0)}
+#bopeCreatorsPage #bcImpactPanel .bci-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#1b1630}
+#bopeCreatorsPage #bcImpactPanel .bci-ring span{position:relative;color:#fff;font-size:17px;font-weight:850}
+#bopeCreatorsPage #bcImpactPanel .bci-engagement p{min-width:0;margin:0;color:#c9bfdc;font-size:12px;line-height:1.5}
+#bopeCreatorsPage #bcImpactPanel .bci-engagement p strong{display:block;margin-bottom:3px;color:#fff;font-size:13px}
+#bopeCreatorsPage #bcImpactPanel .bci-metrics{display:flex;flex-direction:column}
+#bopeCreatorsPage #bcImpactPanel .bci-metric-row{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid #302744}
+#bopeCreatorsPage #bcImpactPanel .bci-metric-row:first-child{border-top:0}
+#bopeCreatorsPage #bcImpactPanel .bci-metric-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:9px;background:#100d20;color:#8db7ff}
+#bopeCreatorsPage #bcImpactPanel .bci-metric-icon svg,#bopeCreatorsPage #bcImpactPanel .bci-bulb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bopeCreatorsPage #bcImpactPanel .bci-metric-label{flex:1;min-width:0;color:#cfc6df;font-size:12px}
+#bopeCreatorsPage #bcImpactPanel .bci-metric-value{flex:0 0 auto;color:#fff;font-size:15px;font-weight:850;font-variant-numeric:tabular-nums}
+#bopeCreatorsPage #bcImpactPanel .bci-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#bopeCreatorsPage #bcImpactPanel .bci-highlight{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0;min-height:112px;margin:0;text-align:left}
+#bopeCreatorsPage #bcImpactPanel .bci-highlight h3{font-size:12px;margin:0 0 10px}
+#bopeCreatorsPage #bcImpactPanel .bci-highlight strong{display:-webkit-box;max-width:100%;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;color:#fff;font-size:14px;line-height:1.35}
+#bopeCreatorsPage #bcImpactPanel .bci-highlight span{margin-top:7px;color:#a99fbd;font-size:11px}
+#bopeCreatorsPage #bcImpactPanel .bci-best-post{width:100%;font:inherit;cursor:pointer}
+#bopeCreatorsPage #bcImpactPanel .bci-best-post:disabled{opacity:.7;cursor:default}
+#bopeCreatorsPage #bcImpactPanel .bci-activity-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0 6px;color:#cfc6df;font-size:12px}
+#bopeCreatorsPage #bcImpactPanel .bci-activity-row strong{color:#fff;font-size:14px;font-variant-numeric:tabular-nums}
+#bopeCreatorsPage #bcImpactPanel .bci-progress{height:7px;margin:0 0 12px;overflow:hidden;border-radius:8px;background:#39304f}
+#bopeCreatorsPage #bcImpactPanel .bci-progress:last-child{margin-bottom:0}
+#bopeCreatorsPage #bcImpactPanel .bci-progress i{display:block;height:100%;border-radius:8px;background:#3b82f6}
+#bopeCreatorsPage #bcImpactPanel .bci-advice h3{display:flex;align-items:center;gap:8px}
+#bopeCreatorsPage #bcImpactPanel .bci-bulb{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#100d20;color:#8db7ff}
+#bopeCreatorsPage #bcImpactPanel .bci-advice p{margin:0 0 12px;color:#d2c9e1;font-size:12px;line-height:1.5}
+#bopeCreatorsPage #bcImpactPanel .bci-advice button{width:100%;min-height:42px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:12px;font-weight:800}
+#bopeCreatorsPage #bcImpactPanel .bci-footnote{margin:2px 2px 0;color:#9489a8;font-size:10px;line-height:1.5}
+#bopeCreatorsPage #bcImpactPanel .bci-error{color:#ffb4b4}
+#bcPerformancePostPage .bcp-detail-period-note{margin:-5px 0 10px;color:#bdb3d0;font-size:10px;line-height:1.35}
+#bcPerformancePostPage .bc-feed-actions .bc-reel-action{white-space:nowrap!important;flex-wrap:nowrap!important;min-width:0!important}
+#bcPerformancePostPage .bc-feed-actions .bc-action-label{white-space:nowrap!important;font-size:10px!important}
+#bcPerformancePostPage .bc-post-menu{background:#10233a!important;border:1px solid #38516f!important;color:#edf3fb!important;box-shadow:0 8px 24px #0008!important}
+#bcPerformancePostPage .bc-post-menu button{background:transparent!important;color:#edf3fb!important}
+@media(max-width:380px){
+ #bopeCreatorsPage #bcImpactPanel .bci-page{padding-left:0!important;padding-right:0!important}
+ #bopeCreatorsPage #bcImpactPanel .bci-engagement{gap:10px;padding:11px}
+ #bopeCreatorsPage #bcImpactPanel .bci-ring{flex-basis:70px;width:70px;height:70px}
+ #bopeCreatorsPage #bcImpactPanel .bci-engagement p{font-size:11px}
+ #bopeCreatorsPage #bcImpactPanel .bci-highlight{padding:11px;min-height:116px}
+ #bopeCreatorsPage #bcImpactPanel .bci-highlight strong{font-size:12px}
+ #bcPerformancePostPage .bc-feed-actions .bc-action-label{font-size:9px!important}
 }
 </style>
