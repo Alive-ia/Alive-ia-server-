@@ -8773,7 +8773,7 @@ async function bcLoadPerformance(){
  if(!box||!bcClient||!bcCurrentUser)return;
  box.innerHTML='<p class="bcp-loading">Chargement…</p>';
  try{
-  const {data:posts,error}=await bcClient.from('bope_posts').select('id,content,media_type,created_at,bope_post_views(viewer_id,viewed_at),bope_post_reactions(created_at),bope_post_comments(created_at),bope_post_shares(created_at)').eq('author_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(100);
+  const {data:posts,error}=await bcClient.from('bope_posts').select('id,author_id,content,media_type,created_at,bope_post_views(viewer_id,viewed_at),bope_post_reactions(created_at),bope_post_comments(created_at),bope_post_shares(created_at)').eq('author_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(100);
   if(error)throw error;
   if(!posts||!posts.length){window.bcPerformanceDataset={posts:[]};box.innerHTML='<div class="bcp-empty"><strong>Publie pour voir tes résultats</strong></div>';return;}
   window.bcPerformanceDataset={posts};
