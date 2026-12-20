@@ -9133,7 +9133,9 @@ window.bcCloseBlockedUsers=function(){
   if(reselectingHome){
    window.bcScrollFeedTop();
    Promise.resolve().then(async()=>{
-    await window.bcLoadPosts(true);
+    window.bcFeedProgressStart();
+    try{await window.bcLoadPosts(true);}
+    finally{window.bcFeedProgressEnd();}
     const badge=byId('bcFeedNavBadge');if(badge){badge.textContent='';badge.style.display='none';}
     const refreshBadge=byId('bcFeedRefreshBadge');if(refreshBadge){refreshBadge.textContent='';refreshBadge.style.display='none';}
    });
@@ -9409,14 +9411,28 @@ window.bcCloseBlockedUsers=function(){
   if(bcFeedPollTimer)clearInterval(bcFeedPollTimer);
   bcFeedPollTimer=setInterval(()=>window.bcCheckForNewPosts(),30000);
  };
+ window.bcFeedProgressStart=function(){
+  let bar=byId('bcFeedLoadingBar');
+  if(!bar){bar=document.createElement('div');bar.id='bcFeedLoadingBar';bar.setAttribute('aria-hidden','true');bar.innerHTML='<span></span>';document.body.appendChild(bar);}
+  const nav=document.querySelector('#bopeCreatorsPage .bc-main-nav');
+  const rect=nav?nav.getBoundingClientRect():{bottom:0,left:0,width:window.innerWidth};
+  bar.style.top=Math.max(0,rect.bottom)+'px';bar.style.left=Math.max(0,rect.left)+'px';bar.style.width=Math.max(0,rect.width)+'px';
+  bar.classList.remove('is-done');bar.classList.add('is-loading');
+ };
+ window.bcFeedProgressEnd=function(){
+  const bar=byId('bcFeedLoadingBar');if(!bar)return;
+  bar.classList.remove('is-loading');bar.classList.add('is-done');
+  setTimeout(()=>{if(bar.classList.contains('is-done'))bar.classList.remove('is-done');},220);
+ };
  window.bcRefreshFeed=async function(){
   if(!bcCurrentUser||!bcClient)return;
   const button=byId('bcFeedRefresh'),icon=byId('bcFeedRefreshIcon');if(button){button.disabled=true;if(icon)icon.textContent='…';}
+  window.bcFeedProgressStart();
   try{
    await Promise.all([window.bcLoadPosts(true),window.bcLoadStories()]);
    if(byId('bcPostStatus'))byId('bcPostStatus').textContent='Fil actualisé : les publications les plus récentes sont affichées.';
   }catch(err){if(byId('bcPostStatus'))byId('bcPostStatus').textContent='Impossible d’actualiser le fil. Réessaie.';}
-  finally{if(button){button.disabled=false;if(icon)icon.textContent='↻';}}
+  finally{window.bcFeedProgressEnd();if(button){button.disabled=false;if(icon)icon.textContent='↻';}}
  };
   (function(){
    const page=byId('bopeCreatorsPage');if(!page)return;
@@ -11314,6 +11330,14 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) .bc-conversation-empty{background:#1B1630!important;color:#AEB2C0!important}
 </style>
 
+<style id="bc-feed-loading-progress-style">
+#bcFeedLoadingBar{position:fixed;z-index:10071;height:3px;overflow:hidden;pointer-events:none;background:transparent;opacity:0;transition:opacity .18s ease}
+#bcFeedLoadingBar.is-loading{opacity:1}
+#bcFeedLoadingBar span{display:block;width:0;height:3px;background:var(--bope-blue,#1259C3);box-shadow:0 0 5px rgba(18,89,195,.45);transition:width .18s ease}
+#bcFeedLoadingBar.is-loading span{width:86%;transition:width 2.2s cubic-bezier(.18,.62,.35,1)}
+#bcFeedLoadingBar.is-done{opacity:0}
+#bcFeedLoadingBar.is-done span{width:100%}
+</style>
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
 #bopeSportsPage .bs-wrap{background:radial-gradient(ellipse at 50% -12%,#145b32 0%,#0a2e1a 48%,#061d11 100%);padding-top:12px}
