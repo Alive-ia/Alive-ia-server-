@@ -7951,7 +7951,13 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    row.dataset.search=(person.display_name||'Utilisateur BOPE')+' '+(person.username||'');
    const avatar=document.createElement('span');avatar.className='bc-conversation-avatar';
    if(person.avatar_url){const img=document.createElement('img');img.src=person.avatar_url;img.alt='';img.loading='lazy';img.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover';avatar.appendChild(img);}
-   else{avatar.textContent=(person.display_name||'BO').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();}
+    else{
+     avatar.textContent=(person.display_name||'BO').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+     const avatarColors=['#0D4598','#563A8A','#176B68','#8A4B2A','#714B83','#365B83','#805B20','#356B45'];
+     let avatarHash=0;for(const char of String(person.id||person.username||person.display_name||''))avatarHash=(avatarHash*31+char.charCodeAt(0))|0;
+     avatar.style.setProperty('background-color',avatarColors[Math.abs(avatarHash)%avatarColors.length],'important');
+     avatar.style.setProperty('color','#FFFFFF','important');
+    }
    const info=document.createElement('span');info.className='bc-conversation-info';
    const name=document.createElement('strong');name.className='bc-conversation-name';name.textContent=person.display_name||'Utilisateur BOPE';
    const preview=document.createElement('small');preview.className='bc-conversation-preview';
@@ -11275,6 +11281,24 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
  #bopeCreatorsPage #bcPublicProfilePanel .bc-profile-info strong{font-size:17px}
  #bopeCreatorsPage #bcPublicProfilePanel #bcPublicMessageButton{padding:8px 10px!important}
 }
+</style>
+
+
+<style id="bc-conversation-list-card-theme">
+/* BOPE SOCIAL — thème sombre limité à la liste des discussions. */
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen){min-height:100vh!important;background:#1B1630!important;color:#FFFFFF!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationTools{background:#1B1630!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) .bc-conversation-search{background:#1B1630!important;border:1px solid #120F22!important;color:#AEB2C0!important;box-shadow:none!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) .bc-conversation-search span{color:#AEB2C0!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationSearch{background:transparent!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;caret-color:#FFFFFF!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationSearch::placeholder{color:#AEB2C0!important;-webkit-text-fill-color:#AEB2C0!important;opacity:1!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationList{min-height:calc(100vh - 190px)!important;background:#1B1630!important;color:#FFFFFF!important;border:0!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationList .bc-conversation-row,
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationList .bc-conversation-row.bc-conversation-unread-row{background:#1B1630!important;color:#FFFFFF!important;border:0!important;border-bottom:1px solid #120F22!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) .bc-conversation-name{color:#FFFFFF!important;font-weight:800!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) .bc-conversation-preview{color:#AEB2C0!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) .bc-conversation-avatar{color:#FFFFFF!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) .bc-conversation-empty{background:#1B1630!important;color:#AEB2C0!important}
 </style>
 
 </body><style id="bope-sports-competition-design">
