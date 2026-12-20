@@ -6979,12 +6979,12 @@ async function bcCallAlertAdmin(payload){
   if(pe){box.textContent='Impossible de charger les contacts : '+pe.message;return;}
   box.replaceChildren();
   (people||[]).forEach(person=>{
-   const row=document.createElement('button');row.type='button';row.style.cssText='width:100%;display:flex;align-items:center;gap:10px;padding:11px 5px;border:0;border-bottom:1px solid #eaecf0;background:#fff;text-align:left';
-   const avatar=document.createElement('img');avatar.src=person.avatar_url||'';avatar.style.cssText='width:46px;height:46px;border-radius:50%;object-fit:cover;background:#e7efff';
+   const row=document.createElement('button');row.type='button';row.style.cssText='width:100%;display:flex;align-items:center;gap:10px;padding:11px 5px;border:0;border-bottom:1px solid #0C0A18;background:#1B1630;color:#FFFFFF;text-align:left';
+   const avatar=document.createElement('img');avatar.src=person.avatar_url||'';avatar.style.cssText='width:46px;height:46px;border-radius:50%;object-fit:cover;background:#0D4598';
    const info=document.createElement('span');info.style.cssText='display:block;flex:1;min-width:0';
-   const name=document.createElement('strong');name.textContent=person.display_name||'Utilisateur BOPE';name.style.cssText='display:block;color:#1d2939;font-size:14px';
-   const handle=document.createElement('small');handle.textContent='@'+(person.username||'utilisateur');handle.style.color='#667085';info.append(name,handle);
-   const arrow=document.createElement('span');arrow.textContent='›';arrow.style.cssText='font-size:24px;color:#1877f2';
+   const name=document.createElement('strong');name.textContent=person.display_name||'Utilisateur BOPE';name.style.cssText='display:block;color:#FFFFFF;font-size:14px';
+   const handle=document.createElement('small');handle.textContent='@'+(person.username||'utilisateur');handle.style.color='#AEB2C0';info.append(name,handle);
+   const arrow=document.createElement('span');arrow.textContent='›';arrow.style.cssText='font-size:24px;color:#6EA8FF';
    row.append(avatar,info,arrow);row.onclick=()=>window.bcOpenConversation(person);box.appendChild(row);
   });
  };
