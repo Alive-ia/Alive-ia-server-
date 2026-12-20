@@ -9915,3 +9915,123 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
   box-shadow:0 3px 7px #F28C2840!important;
 }
 </style>
+
+
+<style id="bope-social-messaging-blue-brand">
+:root{
+  --bope-blue:#1259C3;
+  --bope-blue-dark:#0D4598;
+  --bope-blue-soft:#E7F1FF;
+  --bope-blue-accent:#6EA8FF;
+  --bg:#0C0A18;
+  --card:#1B1630;
+  --text:#FFFFFF;
+  --text-muted:#AEB2C0;
+  --danger:#FF6B78;
+}
+/* BOPE SOCIAL — couleurs de la messagerie uniquement */
+#bopeCreatorsPage #bcMessagesPanel{
+  background:var(--bg)!important;
+  color:var(--text)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-msg-title,
+#bopeCreatorsPage #bcMessagesPanel .bc-chat-head{
+  background:var(--bope-blue)!important;
+  color:var(--text)!important;
+  border-color:var(--bope-blue)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-msg-title{padding:14px 12px!important;border-radius:12px 12px 0 0!important}
+#bopeCreatorsPage #bcMessagesPanel .bc-msg-subtitle{color:var(--text-muted)!important}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList,
+#bopeCreatorsPage #bcMessagesPanel #bcConversationView,
+#bopeCreatorsPage #bcMessagesPanel #bcChatMessages,
+#bopeCreatorsPage #bcMessagesPanel #bcMessageActionMenu,
+#bopeCreatorsPage #bcMessagesPanel #bcMessageSelectionBar{
+  background:var(--bg)!important;
+  color:var(--text)!important;
+  border-color:var(--card)!important;
+  box-shadow:none!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList>button{
+  min-height:68px!important;
+  background:var(--card)!important;
+  color:var(--text)!important;
+  border-bottom:1px solid var(--bg)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList>button strong,
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList>button small{
+  color:var(--text)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList>button small{opacity:1!important;color:var(--text-muted)!important}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList>button.unread,
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList>button.is-unread{
+  background:var(--card)!important;
+  box-shadow:inset 4px 0 var(--bope-blue)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList>button.unread::after,
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList>button.is-unread::after{
+  content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--bope-blue-accent);
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-chat-head{
+  min-height:64px!important;
+  border-bottom:1px solid var(--bope-blue-dark)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-chat-head *,
+#bopeCreatorsPage #bcMessagesPanel .bc-chat-head .bc-chat-status{
+  color:var(--text)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-chat-back,
+#bopeCreatorsPage #bcMessagesPanel .bc-chat-head-actions button{
+  min-width:44px!important;min-height:44px!important;
+  color:var(--text)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcChatMessages{
+  background:var(--bg)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcChatMessages .bc-message-line[style*="justify-content:flex-start"] .bc-message-bubble{
+  background:var(--card)!important;color:var(--text)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcChatMessages .bc-message-line[style*="justify-content:flex-end"] .bc-message-bubble{
+  background:var(--bope-blue)!important;color:var(--text)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcChatMessages .bc-message-bubble.bc-voice-sent{
+  background:var(--bope-blue)!important;color:var(--text)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcChatMessages .bc-message-bubble:not(.bc-voice-sent):has(.bc-voice-player){
+  background:var(--card)!important;color:var(--text)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel .bc-voice-waveform i{background:var(--text-muted)!important}
+#bopeCreatorsPage #bcMessagesPanel #bcChatForm{
+  background:var(--card)!important;border-top:1px solid var(--bg)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcChatInput{
+  background:var(--bg)!important;color:var(--text)!important;
+  border:1px solid var(--card)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcChatInput::placeholder{color:var(--text-muted)!important}
+#bopeCreatorsPage #bcMessagesPanel #bcChatForm button{
+  min-width:44px!important;min-height:44px!important;
+  color:var(--bope-blue-accent)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcMessageActionMenu,
+#bopeCreatorsPage #bcMessagesPanel #bcMessageSelectionBar{
+  background:var(--card)!important;color:var(--text)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel #bcMessageActionMenu strong,
+#bopeCreatorsPage #bcMessagesPanel #bcMessageActionMenu button,
+#bopeCreatorsPage #bcMessagesPanel #bcMessageSelectionBar button{
+  color:var(--text)!important;background:var(--bg)!important;border-color:var(--text-muted)!important;
+  min-height:44px!important;
+}
+#bopeCreatorsPage #bcMessagesPanel button:active{
+  background:var(--bope-blue-dark)!important;color:var(--text)!important;
+}
+#bopeCreatorsPage #bcMessagesPanel a{color:var(--bope-blue-accent)!important}
+#bopeCreatorsPage #bcMessagesPanel .bc-msg-title,
+#bopeCreatorsPage #bcMessagesPanel .bc-chat-head,
+#bopeCreatorsPage #bcMessagesPanel #bcConversationList>button,
+#bopeCreatorsPage #bcMessagesPanel #bcConversationView,
+#bopeCreatorsPage #bcMessagesPanel #bcChatMessages,
+#bopeCreatorsPage #bcMessagesPanel #bcChatForm{box-sizing:border-box!important}
+</style>
+
