@@ -11295,8 +11295,12 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationList{min-height:calc(100vh - 190px)!important;background:#1B1630!important;color:#FFFFFF!important;border:0!important}
 #bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationList .bc-conversation-row,
 #bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationList .bc-conversation-row.bc-conversation-unread-row{background:#1B1630!important;color:#FFFFFF!important;border:0!important;border-bottom:1px solid #120F22!important}
-#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) .bc-conversation-name{color:#FFFFFF!important;font-weight:800!important}
-#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) .bc-conversation-preview{color:#AEB2C0!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationList .bc-conversation-name{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-size:15px!important;font-weight:800!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationList .bc-conversation-preview{color:#AEB2C0!important;-webkit-text-fill-color:#AEB2C0!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationList .bc-conversation-meta,
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationList .bc-conversation-meta *{color:#AEB2C0!important;-webkit-text-fill-color:#AEB2C0!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationList .bc-conversation-row{color:#FFFFFF!important}
+#bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) #bcConversationList .bc-conversation-row *:not(.bc-conversation-preview):not(.bc-conversation-meta){color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
 #bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) .bc-conversation-avatar{color:#FFFFFF!important}
 #bopeCreatorsPage #bcMessagesPanel:not(.bc-chat-fullscreen) .bc-conversation-empty{background:#1B1630!important;color:#AEB2C0!important}
 </style>
