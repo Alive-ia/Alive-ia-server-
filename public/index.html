@@ -5186,6 +5186,7 @@ function applyDRoute(route){
      <p class="bc-post-status" id="bcPostStatus">Texte, photo ou vidéo • 50 Mo maximum pour un média.</p>
     </div>
     <div id="bcPostsList"></div>
+    <button type="button" id="bcLoadMorePosts" style="display:none;width:100%;min-height:44px;margin:12px 0 22px;border:1px solid #315b91;border-radius:10px;background:#172944;color:#fff;font-weight:700">Charger les anciennes publications</button>
     <div class="bc-feed-placeholder" id="bcPostsEmpty">
      <div class="bc-empty-icon">🇨🇩</div>
      <strong>Bienvenue dans ton fil BOPE !</strong>
@@ -6487,8 +6488,8 @@ function applyDRoute(route){
   button.addEventListener('click',()=>{if(typeof window.openBopeStickerPickerForComment!=='function'){alert('BOPE STICKERS est momentanément indisponible.');return;}window.openBopeStickerPickerForComment(item=>{if(item.type==='emoji'){const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+item.emoji+input.value.slice(end);input.focus();const pos=start+item.emoji.length;input.setSelectionRange(pos,pos);return;}pending={url:item.url,name:item.name};preview.src=item.url;preview.alt=item.name;preview.title=item.name;preview.classList.add('show');});});
   return {button,preview,getContent(){const text=input.value.trim();if(!pending)return text;return BC_STICKER_COMMENT_PREFIX+JSON.stringify(pending)+(text?'\n'+text:'');},clear(){pending=null;preview.removeAttribute('src');preview.classList.remove('show');}};
  }
- function bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts,targetList,focusOptions){
-  const list=targetList||byId('bcPostsList');list.replaceChildren();
+ function bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts,targetList,focusOptions,appendExisting=false){
+  const list=targetList||byId('bcPostsList');if(!appendExisting)list.replaceChildren();
   if(!targetList)byId('bcPostsEmpty').style.display=posts.length?'none':'block';
   posts.forEach(post=>{
    const card=document.createElement('article');card.className='bc-post-card';card.dataset.postId=post.id;card.dataset.createdAt=post.created_at||'';card.style.position='relative';
@@ -6508,7 +6509,7 @@ function applyDRoute(route){
    let media=null;
    if(post.media_url){
     if(post.media_type==='video'){
-     card.classList.add('has-video-post');const frame=document.createElement('div');frame.className='bc-post-video-frame';media=document.createElement('video');media.playsInline=true;media.preload='metadata';media.src=post.media_url;media.controls=false;media.setAttribute('controlsList','nodownload noplaybackrate');media.className='bc-post-media';
+     card.classList.add('has-video-post');const frame=document.createElement('div');frame.className='bc-post-video-frame';media=document.createElement('video');media.playsInline=true;media.preload='none';media.src=post.media_url;media.controls=false;media.setAttribute('controlsList','nodownload noplaybackrate');media.className='bc-post-media';
      const play=document.createElement('button');play.type='button';play.className='bc-post-video-play';play.textContent='▶';play.setAttribute('aria-label','Lire la vidéo');
      const duration=document.createElement('small');duration.className='bc-post-video-duration';duration.textContent='0:00';
      const formatVideoTime=t=>{if(!Number.isFinite(t)||t<0)return '0:00';const seconds=Math.floor(t);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
@@ -6522,8 +6523,7 @@ function applyDRoute(route){
      media.addEventListener('click',toggleVideo);play.addEventListener('click',toggleVideo);frame.classList.add('is-paused');frame.append(media,play,duration);card.appendChild(frame);
      {const videoDownload=document.createElement('button');videoDownload.type='button';videoDownload.className='bc-video-download-button';videoDownload.textContent='⬇ Télécharger';videoDownload.style.cssText='display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;margin:8px 0 4px;padding:8px 12px;border:1px solid #344967;border-radius:9px;background:#14243d;color:#e7efff;font-size:13px;font-weight:700;cursor:pointer';
      const formatDownloadSize=bytes=>bytes<1024?bytes+' o':bytes<1048576?(bytes/1024).toFixed(0)+' Ko':bytes<1073741824?(bytes/1048576).toFixed(1)+' Mo':(bytes/1073741824).toFixed(2)+' Go';
-     fetch(post.media_url,{method:'HEAD',mode:'cors',credentials:'omit'}).then(response=>{if(!response.ok)return;const length=Number(response.headers.get('content-length'));if(Number.isFinite(length)&&length>0)videoDownload.textContent='⬇ Télécharger · '+formatDownloadSize(length);}).catch(()=>{});
-     videoDownload.addEventListener('click',async()=>{videoDownload.disabled=true;videoDownload.textContent='Téléchargement…';try{const blob=await bcDownloadBlobWithProgress(post.media_url,{classList:{add(){},remove(){}},setAttribute(){},textContent:''});if(!blob.size)throw new Error('Fichier vide');const objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');const extension=(blob.type.split('/')[1]||'mp4').split(';')[0].replace('quicktime','mov');link.href=objectUrl;link.download='bope-video-'+post.id+'.'+extension;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);}catch(error){alert('Impossible de télécharger cette vidéo. Vérifie ta connexion puis réessaie.');}finally{videoDownload.disabled=false;videoDownload.textContent='⬇ Télécharger';fetch(post.media_url,{method:'HEAD',mode:'cors',credentials:'omit'}).then(response=>{const length=Number(response.headers.get('content-length'));if(response.ok&&Number.isFinite(length)&&length>0)videoDownload.textContent='⬇ Télécharger · '+formatDownloadSize(length);}).catch(()=>{});}});
+     videoDownload.addEventListener('click',async()=>{videoDownload.disabled=true;videoDownload.textContent='Téléchargement…';try{const blob=await bcDownloadBlobWithProgress(post.media_url,{classList:{add(){},remove(){}},setAttribute(){},textContent:''});if(!blob.size)throw new Error('Fichier vide');const objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');const extension=(blob.type.split('/')[1]||'mp4').split(';')[0].replace('quicktime','mov');link.href=objectUrl;link.download='bope-video-'+post.id+'.'+extension;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);}catch(error){alert('Impossible de télécharger cette vidéo. Vérifie ta connexion puis réessaie.');}finally{videoDownload.disabled=false;videoDownload.textContent='⬇ Télécharger';}});
      card.appendChild(videoDownload);}
      if('IntersectionObserver' in window){const videoVisibilityObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.target===media&&(!entry.isIntersecting||entry.intersectionRatio<0.5))media.pause();});},{threshold:[0,0.5,1]});videoVisibilityObserver.observe(frame);}
     }else{media=document.createElement('img');media.alt='Photo publiée sur BOPE';media.className='bc-post-media';media.loading='lazy';media.decoding='async';media.src=post.media_url;if(postSticker){const frame=document.createElement('div');frame.style.cssText='position:relative;width:calc(100% + 22px);margin:8px -11px 0;overflow:hidden;background:#111';media.style.cssText='display:block;width:100%;max-height:520px;margin:0;object-fit:contain';const overlay=document.createElement('img');overlay.src=postSticker.url;overlay.alt=postSticker.name;overlay.loading='lazy';overlay.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(28%,112px);height:auto;max-height:32%;object-fit:contain;filter:drop-shadow(0 2px 5px #0009);pointer-events:none';frame.append(media,overlay);card.appendChild(frame);}else card.appendChild(media);}
@@ -6768,6 +6768,7 @@ function applyDRoute(route){
   });
  }
  window.bcSetFeedMode=function(){window.bcLoadPosts(true);};
+ const bcLoadMoreButton=byId('bcLoadMorePosts');if(bcLoadMoreButton)bcLoadMoreButton.addEventListener('click',()=>window.bcLoadPosts(false,true));
 
  window.bcOpenNotificationPost=async function(notification,actorProfile){
   if(!bcClient||!bcCurrentUser||!notification||!notification.post_id)return;
@@ -6812,8 +6813,13 @@ function applyDRoute(route){
   });
   page.scrollTop=0;
  };
- window.bcLoadPosts=async function(markSeen=false){
-  if(!bcClient)return;
+ const BC_FEED_PAGE_SIZE=20;
+ let bcFeedPageOffset=0,bcFeedHasMore=false,bcFeedPageBusy=false;
+ window.bcLoadPosts=async function(markSeen=false,appendPage=false){
+  if(!bcClient||bcFeedPageBusy)return;
+  if(!appendPage){bcFeedPageOffset=0;bcFeedHasMore=false;}
+  bcFeedPageBusy=true;
+  const moreButton=byId('bcLoadMorePosts');if(moreButton){moreButton.disabled=true;moreButton.textContent='Chargement…';}
   const sharedParts=window.location.pathname.split('/').filter(Boolean);
   const sharedPostId=sharedParts.length===2&&sharedParts[0]==='publication'&&/^[0-9a-f-]{36}$/i.test(sharedParts[1])?sharedParts[1]:null;
   const mode='recent';
@@ -6824,9 +6830,10 @@ function applyDRoute(route){
   }
   let postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,created_at,profiles(display_name,username,avatar_url)').order('created_at',{ascending:false});
   if(sharedPostId)postsQuery=postsQuery.eq('id',sharedPostId);
-  else postsQuery=postsQuery.limit(1000);
+  else postsQuery=postsQuery.range(appendPage?bcFeedPageOffset:0,(appendPage?bcFeedPageOffset:0)+BC_FEED_PAGE_SIZE-1);
   const {data,error}=await postsQuery;
-  if(error){byId('bcPostStatus').textContent='Impossible de charger les publications : '+error.message;return;}
+  if(error){byId('bcPostStatus').textContent='Impossible de charger les publications : '+error.message;bcFeedPageBusy=false;if(moreButton){moreButton.disabled=false;moreButton.textContent='Réessayer';}return;}
+  if(!sharedPostId){bcFeedPageOffset=(appendPage?bcFeedPageOffset:0)+(data||[]).length;bcFeedHasMore=(data||[]).length===BC_FEED_PAGE_SIZE;}
   let posts=data||[];
   if(bcCurrentUser&&posts.length){
    const {data:feedbackRows,error:feedbackError}=await bcClient.from('bope_post_feedback').select('post_id,author_id,feedback_type').eq('user_id',bcCurrentUser.id);
@@ -6904,7 +6911,8 @@ function applyDRoute(route){
    const underexposedAuthorIds=Object.entries(authorStats).filter(([,v])=>v.posts<=3&&v.engagement<=2).map(([id])=>id);
    posts=engine.rankFeed(posts,{limit:30,discoveryRatio:0.2,interests,friendIds,underexposedAuthorIds,shownPostIds,excludedPostIds,hiddenAuthorIds,engagementByPost});
   }
-  bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts);bcRenderSharedPostCards(postShares,posts,shareProfiles);
+  bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts,undefined,undefined,appendPage);bcRenderSharedPostCards(postShares,posts,shareProfiles);
+  const loadMore=byId('bcLoadMorePosts');if(loadMore){loadMore.style.display=(!sharedPostId&&bcFeedHasMore)?'block':'none';loadMore.disabled=false;loadMore.textContent='Charger les anciennes publications';}
   const chronologicalList=byId('bcPostsList');if(chronologicalList){[...chronologicalList.children].sort((a,b)=>Date.parse(b.dataset.createdAt||'')-Date.parse(a.dataset.createdAt||'')).forEach(card=>chronologicalList.appendChild(card));}
   if(!sharedPostId&&mode==='personalized'&&bcCurrentUser&&posts.length){
    const feedType='personalized';
@@ -6929,6 +6937,7 @@ function applyDRoute(route){
   }else{
    byId('bcPostStatus').textContent='🕒 Fil chronologique : les publications les plus récentes en premier.';
   }
+  bcFeedPageBusy=false;
  };
  window.bcLoadAlertLists=async function(){
   const recentBox=byId('baRecentList'),mineBox=byId('baMyList');
