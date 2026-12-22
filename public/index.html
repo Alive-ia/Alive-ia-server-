@@ -7205,7 +7205,7 @@ async function bcCallAlertAdmin(payload){
   stories.forEach(story=>{story.profiles=profileMap[story.author_id]||null;});
   row.replaceChildren();delete row.dataset.error;const create=document.createElement('button');create.type='button';create.className='bc-story-card create';create.innerHTML='<span class="bc-story-create-art">＋</span><span class="bc-story-create-label">Créer une story</span>';create.onclick=()=>window.bcOpenStoryComposer();row.appendChild(create);
   const storiesByAuthor=new Map();stories.forEach(story=>{if(!storiesByAuthor.has(story.author_id))storiesByAuthor.set(story.author_id,[]);storiesByAuthor.get(story.author_id).push(story);});
-  storiesByAuthor.forEach(authorStories=>{const story=authorStories[0],card=document.createElement('button');card.type='button';card.className='bc-story-card';card.setAttribute('aria-label','Voir les '+authorStories.length+' stories de '+((story.profiles&&story.profiles.display_name)||'cet utilisateur'));card.onclick=()=>window.bcViewStoryGroup(authorStories);if(story.media_type==='video'){const video=document.createElement('video');video.src=story.media_url;video.muted=true;video.playsInline=true;video.preload='metadata';card.appendChild(video);}else{const img=document.createElement('img');img.src=story.media_url;img.alt='Story';card.appendChild(img);}const shade=document.createElement('span');shade.className='bc-story-shade';card.appendChild(shade);const note=document.createElement('span');note.className='bc-story-note';note.textContent='🇨🇩';card.appendChild(note);const name=document.createElement('span');name.className='bc-story-name';name.textContent=(story.profiles&&story.profiles.display_name)||'Utilisateur BOPE';card.appendChild(name);if(authorStories.length>1){const count=document.createElement('span');count.className='bc-story-count';count.textContent=String(authorStories.length);card.appendChild(count);}row.appendChild(card);});
+  storiesByAuthor.forEach(authorStories=>{const story=authorStories[0],card=document.createElement('button');card.type='button';card.className='bc-story-card';card.setAttribute('aria-label','Voir les '+authorStories.length+' stories de '+((story.profiles&&story.profiles.display_name)||'cet utilisateur'));card.onclick=()=>window.bcViewStoryGroup(authorStories);if(story.media_type==='video'){const video=document.createElement('video');video.src=story.media_url;video.muted=true;video.playsInline=true;video.preload='none';card.appendChild(video);}else{const img=document.createElement('img');img.src=story.media_url;img.alt='Story';card.appendChild(img);}const shade=document.createElement('span');shade.className='bc-story-shade';card.appendChild(shade);const note=document.createElement('span');note.className='bc-story-note';note.textContent='🇨🇩';card.appendChild(note);const name=document.createElement('span');name.className='bc-story-name';name.textContent=(story.profiles&&story.profiles.display_name)||'Utilisateur BOPE';card.appendChild(name);if(authorStories.length>1){const count=document.createElement('span');count.className='bc-story-count';count.textContent=String(authorStories.length);card.appendChild(count);}row.appendChild(card);});
  };
  window.bcOpenStoryComposer=function(){
   const modal=byId('bcStoryModal'),content=byId('bcStoryModalContent');if(!modal||!content)return;
@@ -9096,7 +9096,17 @@ window.bcCloseBlockedUsers=function(){
   });
  };
  window.bcMenuViewProfile=async function(){if(!bcCurrentUser){alert('Connecte-toi pour consulter ton profil.');return;}window.bcNavigate('menu');byId('bcProfileSection').style.display='none';await window.bcOpenPublicProfile(bcCurrentUser.id);};
+ let bcTabLoadQueue=Promise.resolve();
+ let bcTabLoadRequest=0;
+ function bcQueueTabLoad(request,loader){
+  bcTabLoadQueue=bcTabLoadQueue.catch(()=>{}).then(async()=>{
+   if(request!==bcTabLoadRequest)return;
+   try{await loader();}catch(error){console.warn('Chargement de l’onglet BOPE impossible :',error);}
+  });
+  return bcTabLoadQueue;
+ }
  window.bcNavigate=function(tab){
+  const tabLoadRequest=++bcTabLoadRequest;
   const reselectingHome=tab==='home'&&document.querySelector('#bopeCreatorsPage [data-bc-tab="home"]')?.classList.contains('active');
   if(tab==='impact'&&bcAccountType!=='professional'){window.bcNavigate('menu');return;}
   const tabs={
@@ -9133,15 +9143,26 @@ window.bcCloseBlockedUsers=function(){
   byId('bcPublicProfilePanel').style.display='none';
   byId('bcTabPanel').style.display=(tab==='menu'||tab==='home'||tab==='notifications'||tab==='friends'||tab==='myfriends'||tab==='groups'||tab==='messages'||tab==='videos'||tab==='performance')?'none':'block';
   byId('bcReelsPanel').style.display=tab==='videos'?'block':'none';
-  if(tab==='videos'){const reelsNav=document.querySelector('#bopeCreatorsPage .bc-main-nav');const reelsPanel=byId('bcReelsPanel');if(reelsNav&&reelsPanel)reelsPanel.style.top=Math.max(0,reelsNav.getBoundingClientRect().bottom)+'px';window.bcLoadReels();}
-  if(tab==='notifications')window.bcLoadNotifications();
-  if(tab==='messages')window.bcLoadConversations();
-  if(tab==='friends'){window.bcLoadFriends();window.bcLoadFriendSuggestions('permanent',true);byId('bcPeopleSearchInput').focus();}
-  if(tab==='myfriends')window.bcLoadFriends();
-  if(tab==='groups')window.bcLoadGroups();
-  if(tab==='performance')bcLoadPerformance();
-  if(tab==='advisor')bcLoadAdvisor();
-  if(tab==='impact')bcLoadImpact();
+  if(['videos','notifications','messages','friends','myfriends','groups','performance','advisor','impact'].includes(tab)){
+   bcQueueTabLoad(tabLoadRequest,async()=>{
+    if(tab==='videos'){
+     const reelsNav=document.querySelector('#bopeCreatorsPage .bc-main-nav');const reelsPanel=byId('bcReelsPanel');
+     if(reelsNav&&reelsPanel)reelsPanel.style.top=Math.max(0,reelsNav.getBoundingClientRect().bottom)+'px';
+     await window.bcLoadReels();
+    }else if(tab==='notifications')await window.bcLoadNotifications();
+    else if(tab==='messages')await window.bcLoadConversations();
+    else if(tab==='friends'){
+     await window.bcLoadFriends();
+     if(tabLoadRequest!==bcTabLoadRequest)return;
+     await window.bcLoadFriendSuggestions('permanent',true);
+     if(tabLoadRequest===bcTabLoadRequest)byId('bcPeopleSearchInput').focus();
+    }else if(tab==='myfriends')await window.bcLoadFriends();
+    else if(tab==='groups')await window.bcLoadGroups();
+    else if(tab==='performance')await bcLoadPerformance();
+    else if(tab==='advisor')await bcLoadAdvisor();
+    else if(tab==='impact')await bcLoadImpact();
+   });
+  }
   byId('bcPanelIcon').textContent=item.icon;
   byId('bcPanelTitle').textContent=item.title;
   byId('bcPanelText').textContent=item.text;
