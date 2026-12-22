@@ -6490,7 +6490,7 @@ function applyDRoute(route){
  }
  function bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts,targetList,focusOptions,appendExisting=false){
   const list=targetList||byId('bcPostsList');if(!appendExisting)list.replaceChildren();
-  if(!targetList)byId('bcPostsEmpty').style.display=posts.length?'none':'block';
+  if(!targetList&&!appendExisting)byId('bcPostsEmpty').style.display=posts.length?'none':'block';
   posts.forEach(post=>{
    const card=document.createElement('article');card.className='bc-post-card';card.dataset.postId=post.id;card.dataset.createdAt=post.created_at||'';card.style.position='relative';
    const head=document.createElement('div');head.className='bc-post-author';
@@ -6820,6 +6820,7 @@ function applyDRoute(route){
   if(!appendPage){bcFeedPageOffset=0;bcFeedHasMore=false;}
   bcFeedPageBusy=true;
   const moreButton=byId('bcLoadMorePosts');if(moreButton){moreButton.disabled=true;moreButton.textContent='Chargement…';}
+  try{
   const sharedParts=window.location.pathname.split('/').filter(Boolean);
   const sharedPostId=sharedParts.length===2&&sharedParts[0]==='publication'&&/^[0-9a-f-]{36}$/i.test(sharedParts[1])?sharedParts[1]:null;
   const mode='recent';
@@ -6937,7 +6938,14 @@ function applyDRoute(route){
   }else{
    byId('bcPostStatus').textContent='🕒 Fil chronologique : les publications les plus récentes en premier.';
   }
-  bcFeedPageBusy=false;
+  }catch(loadError){
+   console.warn('BOPE SOCIAL fil:',loadError);
+   const status=byId('bcPostStatus');if(status)status.textContent='Le fil n’a pas pu terminer le chargement. Réessaie.';
+   if(moreButton){moreButton.disabled=false;moreButton.textContent='Réessayer';}
+  }finally{
+   bcFeedPageBusy=false;
+   if(moreButton&&bcFeedHasMore){moreButton.disabled=false;moreButton.textContent='Charger les anciennes publications';}
+  }
  };
  window.bcLoadAlertLists=async function(){
   const recentBox=byId('baRecentList'),mineBox=byId('baMyList');
