@@ -6060,6 +6060,7 @@ function applyDRoute(route){
  let bcClient=null,bcReady=false,bcCurrentUser=null,bcAccountType='personal';
  // Accès limité au contexte BOPE SOCIAL pour les fonctions BOPE JOBS situées hors de cette portée.
  window.bjGetSocialContext=function(){return {client:bcClient,user:bcCurrentUser};};
+ const AUTO_REFRESH=false; // Mettre à true pour réactiver les vérifications automatiques
  let bcFeedNewestAt=null,bcFeedSeenIds=new Set(),bcFeedPollTimer=null,bcFeedPollBusy=false;
  const BC_SAVED_ACCOUNTS_KEY='bope_saved_account_sessions_v1';
  function bcReadSavedAccounts(){try{const v=JSON.parse(localStorage.getItem(BC_SAVED_ACCOUNTS_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return[];}}
@@ -6196,7 +6197,7 @@ function applyDRoute(route){
   window.bcLoadStories();
   window.bcLoadNotifications();
   if(bcNotificationTimer)clearInterval(bcNotificationTimer);
-  bcNotificationTimer=setInterval(()=>window.bcLoadNotifications(),30000);
+  if(AUTO_REFRESH)bcNotificationTimer=setInterval(()=>window.bcLoadNotifications(),30000);
   byId('bcAccountName').textContent=meta.display_name||meta.full_name||'Utilisateur BOPE';
   byId('bcAccountEmail').textContent=user.email||'';
   if(bcClient){
@@ -9409,7 +9410,7 @@ window.bcCloseBlockedUsers=function(){
  };
  window.bcStartFeedPolling=function(){
   if(bcFeedPollTimer)clearInterval(bcFeedPollTimer);
-  bcFeedPollTimer=setInterval(()=>window.bcCheckForNewPosts(),30000);
+  if(AUTO_REFRESH)bcFeedPollTimer=setInterval(()=>window.bcCheckForNewPosts(),30000);
  };
  window.bcFeedProgressStart=function(){
   let bar=byId('bcFeedLoadingBar');
