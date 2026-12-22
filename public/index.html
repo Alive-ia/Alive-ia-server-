@@ -6386,7 +6386,21 @@ function applyDRoute(route){
    add('Supprimer ma publication',async()=>{if(!confirm('Supprimer cette publication ?'))return;const {error}=await bcClient.from('bope_posts').delete().eq('id',post.id).eq('author_id',bcCurrentUser.id);if(error)throw error;await window.bcLoadPosts(true);});
   }
   menuWrap.append(menuButton,menu);head.appendChild(menuWrap);
-  document.addEventListener('click',event=>{if(!menuWrap.contains(event.target))closeMenu();});
+  // Un seul écouteur global ferme les menus de publications partagées.
+  // Évite d'ajouter un nouvel écouteur document pour chaque carte reconstruite.
+  if(!window.bcSharedPostMenuOutsideHandler){
+   window.bcSharedPostMenuOutsideHandler=event=>{
+    document.querySelectorAll('.bc-post-menu-wrap').forEach(wrap=>{
+     if(!wrap.contains(event.target)){
+      const currentMenu=wrap.querySelector('.bc-post-menu');
+      const currentButton=wrap.querySelector('.bc-post-menu-button');
+      if(currentMenu)currentMenu.hidden=true;
+      if(currentButton)currentButton.setAttribute('aria-expanded','false');
+     }
+    });
+   };
+   document.addEventListener('click',window.bcSharedPostMenuOutsideHandler);
+  }
  }
  function bcRenderSharedPostCards(shares,posts,shareProfiles){
   const list=byId('bcPostsList');if(!list||!shares||!shares.length)return;const postMap=new Map((posts||[]).map(post=>[post.id,post]));
