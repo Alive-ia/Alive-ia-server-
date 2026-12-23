@@ -9157,9 +9157,14 @@ window.bcCloseBlockedUsers=function(){
   });
  }
  window.bcNavigate=function(tab){
+  const navDiag=phase=>{try{window.BOPE_SOCIAL_DIAG?.write({type:'nav-step',tab,phase});}catch(_){}};
+  navDiag('enter');
   const tabLoadRequest=++bcTabLoadRequest;
+  navDiag('request-created');
   const reselectingHome=tab==='home'&&document.querySelector('#bopeCreatorsPage [data-bc-tab="home"]')?.classList.contains('active');
-  if(tab==='impact'&&bcAccountType!=='professional'){window.bcNavigate('menu');return;}
+  navDiag('home-state-checked');
+  if(tab==='impact'&&bcAccountType!=='professional'){navDiag('impact-redirect');window.bcNavigate('menu');return;}
+  navDiag('access-check-passed');
   const tabs={
    home:{icon:'🏠',title:'Accueil BOPE',text:'Ton fil d’actualité prendra place ici : publications, photos, vidéos et recommandations intelligentes.'},
    friends:{icon:'👥',title:'Amis et communautés',text:'Recherche des utilisateurs BOPE et envoie-leur une demande d’amitié.'},
@@ -9173,27 +9178,36 @@ window.bcCloseBlockedUsers=function(){
    advisor:{icon:'🧠',title:'MON CONSEILLER BOPE',text:'Reçois des recommandations personnalisées à partir des résultats réels de tes publications.'},
    impact:{icon:'🌟',title:'BOPE IMPACT',text:'Développe ton activité grâce aux analyses et conseils professionnels de BOPE.'}
   };
+  navDiag('tab-map-ready');
   const item=tabs[tab]||tabs.home;
+  navDiag('before-nav-buttons');
   document.querySelectorAll('#bopeCreatorsPage [data-bc-tab]').forEach(button=>{
    const active=button.dataset.bcTab===tab;
    button.classList.toggle('active',active);
    if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   });
+  navDiag('after-nav-buttons');
   byId('bcProfileSection').style.display=tab==='menu'?'block':'none';
   byId('bcPerformancePanel').style.display=tab==='performance'?'block':'none';
   byId('bcAdvisorPanel').style.display=tab==='advisor'?'block':'none';
   byId('bcImpactPanel').style.display=tab==='impact'?'block':'none';
+  navDiag('after-profile-panels');
   byId('bcFeedSection').classList.toggle('show',tab==='home');
+  navDiag('after-feed-panel');
   const onboardingPanel=byId('bcFriendOnboardingPanel');if(onboardingPanel)onboardingPanel.style.display='none';
   byId('bcNotificationsPanel').style.display=tab==='notifications'?'block':'none';
+  navDiag('after-notifications-panel');
   byId('bcMessagesPanel').style.display=tab==='messages'?'block':'none';
   byId('bcFriendsPanel').style.display=tab==='friends'?'block':'none';
   byId('bcMyFriendsPanel').style.display=tab==='myfriends'?'block':'none';
   byId('bcGroupsPanel').style.display=tab==='groups'?'block':'none';
+  navDiag('after-social-panels');
   byId('bcGroupDetailsPanel').style.display='none';
   byId('bcPublicProfilePanel').style.display='none';
   byId('bcTabPanel').style.display=(tab==='menu'||tab==='home'||tab==='notifications'||tab==='friends'||tab==='myfriends'||tab==='groups'||tab==='messages'||tab==='videos'||tab==='performance')?'none':'block';
   byId('bcReelsPanel').style.display=tab==='videos'?'block':'none';
+  navDiag('after-reels-panel');
+  navDiag('before-async-load-queue');
   if(['videos','notifications','messages','friends','myfriends','groups','performance','advisor','impact'].includes(tab)){
    bcRunTabLoad(tabLoadRequest,async()=>{
     if(tab==='videos'){
@@ -9214,9 +9228,12 @@ window.bcCloseBlockedUsers=function(){
     else if(tab==='impact')await bcLoadImpact();
    });
   }
+  navDiag('after-async-load-queue');
   byId('bcPanelIcon').textContent=item.icon;
   byId('bcPanelTitle').textContent=item.title;
   byId('bcPanelText').textContent=item.text;
+  navDiag('header-updated');
+  navDiag('before-home-refresh-check');
   if(reselectingHome){
    window.bcScrollFeedTop();
    Promise.resolve().then(async()=>{
@@ -9227,6 +9244,7 @@ window.bcCloseBlockedUsers=function(){
     const refreshBadge=byId('bcFeedRefreshBadge');if(refreshBadge){refreshBadge.textContent='';refreshBadge.style.display='none';}
    });
   }
+  navDiag('exit');
  };
  window.openBopeCreators=async function(){byId('bopeCreatorsPage').classList.remove('bjp-auth-modal');byId('bopeCreatorsPage').classList.add('active');document.body.style.overflow='hidden';bcShowForm('signup');await bcInit();};
  window.openBopeJobsAuth=async function(){const page=byId('bopeCreatorsPage');page.classList.add('active','bjp-auth-modal');document.body.style.overflow='hidden';bcShowForm('login');bcMessage('Connecte-toi à ton compte BOPE SOCIALE pour poursuivre la publication.');await bcInit();};
