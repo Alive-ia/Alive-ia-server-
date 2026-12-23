@@ -7349,20 +7349,23 @@ let bcNotificationTimer=null;
   });
  };
  window.bcLoadNotifications=async function(){
+  if(window.__bcNotifLoadInProgress)return;
+  window.__bcNotifLoadInProgress=true;
   window.__bcNotifLoadActive=(window.__bcNotifLoadActive||0)+1;
   const notifDiag=(phase,details={})=>{try{window.BOPE_SOCIAL_DIAG?.write({type:'notifications-load',phase,active:window.__bcNotifLoadActive,...details});}catch(_){}};
   notifDiag('start');
-  if(!bcClient||!bcCurrentUser){notifDiag('stop-no-session');window.__bcNotifLoadActive=Math.max(0,window.__bcNotifLoadActive-1);return;}
+  try{
+  if(!bcClient||!bcCurrentUser){notifDiag('stop-no-session');return;}
   notifDiag('before-notifications-query');
   const {data,error}=await bcClient.from('bope_notifications').select('id,actor_id,post_id,comment_id,notification_type,message,is_read,created_at,story_id,story_reply_id').eq('recipient_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(40);
   notifDiag('after-notifications-query',{count:(data||[]).length,error:!!error});
-  if(error){notifDiag('notifications-query-error');const box=byId('bcNotificationsList');if(box)box.textContent='Impossible de charger les notifications : '+error.message;notifDiag('finish-query-error');window.__bcNotifLoadActive=Math.max(0,window.__bcNotifLoadActive-1);return;}
+  if(error){notifDiag('notifications-query-error');const box=byId('bcNotificationsList');if(box)box.textContent='Impossible de charger les notifications : '+error.message;notifDiag('finish-query-error');return;}
   const items=data||[],unread=items.filter(n=>!n.is_read).length,badge=byId('bcNotificationBadge');
   if(badge){badge.textContent=unread>9?'9+':String(unread);badge.style.display=unread?'grid':'none';}
-  const box=byId('bcNotificationsList');if(!box){notifDiag('stop-no-list-box');window.__bcNotifLoadActive=Math.max(0,window.__bcNotifLoadActive-1);return;}box.replaceChildren();
+  const box=byId('bcNotificationsList');if(!box){notifDiag('stop-no-list-box');return;}box.replaceChildren();
   const makeSection=(title,id)=>{const section=document.createElement('section');section.className='bc-notification-group';section.id=id;const heading=document.createElement('div');heading.className='bc-notification-section-title';heading.textContent=title;const list=document.createElement('div');list.className='bc-notification-group-list';section.append(heading,list);box.appendChild(section);return list;};
   const allNotificationsList=makeSection('Notifications','bcNotificationAllSection');
-  if(!items.length){notifDiag('empty-list');box.replaceChildren();const empty=document.createElement('div');empty.className='bc-notification-empty';empty.textContent='Tu n’as pas encore de notification. Les demandes d’amitié, réactions, commentaires, partages et interactions avec les Stories apparaîtront ici.';box.appendChild(empty);notifDiag('finish-empty');window.__bcNotifLoadActive=Math.max(0,window.__bcNotifLoadActive-1);return;}
+  if(!items.length){notifDiag('empty-list');box.replaceChildren();const empty=document.createElement('div');empty.className='bc-notification-empty';empty.textContent='Tu n’as pas encore de notification. Les demandes d’amitié, réactions, commentaires, partages et interactions avec les Stories apparaîtront ici.';box.appendChild(empty);notifDiag('finish-empty');return;}
   const actorIds=[...new Set(items.map(n=>n.actor_id))];
   notifDiag('before-profiles-query',{actors:actorIds.length});
   const {data:profiles}=await bcClient.from('profiles').select('id,display_name,avatar_url').in('id',actorIds);
@@ -7425,7 +7428,13 @@ let bcNotificationTimer=null;
   });
   window.bcFilterNotifications(window.bcActiveNotificationFilter||'all');
   notifDiag('finish-render',{items:items.length});
-  window.__bcNotifLoadActive=Math.max(0,window.__bcNotifLoadActive-1);
+  }catch(error){
+   notifDiag('unexpected-error',{message:error?.message||String(error)});
+   console.error('Chargement des notifications BOPE :',error);
+  }finally{
+   window.__bcNotifLoadInProgress=false;
+   window.__bcNotifLoadActive=Math.max(0,(window.__bcNotifLoadActive||1)-1);
+  }
  };
  byId('bcPeopleSearchForm').addEventListener('submit',async e=>{
   e.preventDefault();
