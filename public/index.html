@@ -9113,14 +9113,14 @@ window.bcCloseBlockedUsers=function(){
   });
  };
  window.bcMenuViewProfile=async function(){if(!bcCurrentUser){alert('Connecte-toi pour consulter ton profil.');return;}window.bcNavigate('menu');byId('bcProfileSection').style.display='none';await window.bcOpenPublicProfile(bcCurrentUser.id);};
- let bcTabLoadQueue=Promise.resolve();
  let bcTabLoadRequest=0;
- function bcQueueTabLoad(request,loader){
-  bcTabLoadQueue=bcTabLoadQueue.catch(()=>{}).then(async()=>{
+ function bcRunTabLoad(request,loader){
+  // Chaque onglet démarre sans attendre le chargement réseau d'un autre onglet.
+  // Une requête lente ne doit pas retenir toute la navigation.
+  Promise.resolve().then(async()=>{
    if(request!==bcTabLoadRequest)return;
    try{await loader();}catch(error){console.warn('Chargement de l’onglet BOPE impossible :',error);}
   });
-  return bcTabLoadQueue;
  }
  window.bcNavigate=function(tab){
   const tabLoadRequest=++bcTabLoadRequest;
@@ -9161,7 +9161,7 @@ window.bcCloseBlockedUsers=function(){
   byId('bcTabPanel').style.display=(tab==='menu'||tab==='home'||tab==='notifications'||tab==='friends'||tab==='myfriends'||tab==='groups'||tab==='messages'||tab==='videos'||tab==='performance')?'none':'block';
   byId('bcReelsPanel').style.display=tab==='videos'?'block':'none';
   if(['videos','notifications','messages','friends','myfriends','groups','performance','advisor','impact'].includes(tab)){
-   bcQueueTabLoad(tabLoadRequest,async()=>{
+   bcRunTabLoad(tabLoadRequest,async()=>{
     if(tab==='videos'){
      const reelsNav=document.querySelector('#bopeCreatorsPage .bc-main-nav');const reelsPanel=byId('bcReelsPanel');
      if(reelsNav&&reelsPanel)reelsPanel.style.top=Math.max(0,reelsNav.getBoundingClientRect().bottom)+'px';
