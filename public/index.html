@@ -9113,6 +9113,40 @@ window.bcCloseBlockedUsers=function(){
   });
  };
  window.bcMenuViewProfile=async function(){if(!bcCurrentUser){alert('Connecte-toi pour consulter ton profil.');return;}window.bcNavigate('menu');byId('bcProfileSection').style.display='none';await window.bcOpenPublicProfile(bcCurrentUser.id);};
+
+ // Diagnostic temporaire BOPE SOCIAL : journal local des clics et des blocages du thread principal.
+ (function(){
+  const KEY='bope_social_nav_diag_v1';
+  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(_){return[]}};
+  const write=(entry)=>{try{const rows=read();rows.push({time:new Date().toISOString(),...entry});localStorage.setItem(KEY,JSON.stringify(rows.slice(-25)));}catch(_){}};
+  window.BOPE_SOCIAL_DIAG={read,write};
+  window.addEventListener('error',e=>write({type:'javascript-error',message:String(e.message||'Erreur'),source:e.filename||'',line:e.lineno||0}));
+  window.addEventListener('unhandledrejection',e=>write({type:'promise-error',message:String(e.reason?.message||e.reason||'Promesse rejetée')}));
+  if(window.PerformanceObserver){
+   try{const observer=new PerformanceObserver(list=>list.getEntries().forEach(entry=>write({type:'long-task',duration:Math.round(entry.duration),start:Math.round(entry.startTime)})));observer.observe({entryTypes:['longtask']});}catch(_){}
+  }
+  document.addEventListener('click',event=>{
+   const button=event.target.closest('#bopeCreatorsPage [data-bc-tab]');
+   if(!button)return;
+   const tab=button.dataset.bcTab||'inconnu',started=performance.now();
+   write({type:'nav-click',tab,phase:'capture'});
+   setTimeout(()=>write({type:'nav-click',tab,phase:'timer-1500ms',delay:Math.round(performance.now()-started)}),1500);
+   requestAnimationFrame(()=>write({type:'nav-click',tab,phase:'animation-frame',delay:Math.round(performance.now()-started)}));
+  },true);
+  const diagnosticButton=document.createElement('button');
+  diagnosticButton.type='button';diagnosticButton.textContent='Diagnostic BOPE';
+  diagnosticButton.setAttribute('aria-label','Afficher le diagnostic temporaire BOPE SOCIAL');
+  diagnosticButton.style.cssText='position:fixed;right:8px;bottom:8px;z-index:2147483000;padding:7px 10px;border:1px solid #6ea8ff;border-radius:9px;background:#1259C3;color:#fff;font:700 11px Arial;box-shadow:0 2px 8px #0006';
+  diagnosticButton.addEventListener('click',()=>{
+   const rows=read();
+   const summary=rows.slice(-12).map(x=>[x.time.slice(11,19),x.type,x.tab||'',x.phase||'',x.duration?' '+x.duration+'ms':'',x.message?' '+x.message:''].join('')).join('\\n');
+   alert('DIAGNOSTIC BOPE SOCIAL (12 derniers événements)\\n\\n'+(summary||'Aucun événement enregistré.'));
+  });
+  document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(diagnosticButton));
+  if(document.body)document.body.appendChild(diagnosticButton);
+  write({type:'diagnostic-ready',url:location.pathname});
+ })();
+
  let bcTabLoadRequest=0;
  function bcRunTabLoad(request,loader){
   // Chaque onglet démarre sans attendre le chargement réseau d'un autre onglet.
