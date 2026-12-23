@@ -9183,13 +9183,19 @@ window.bcCloseBlockedUsers=function(){
  })();
 
  let bcTabLoadRequest=0;
- function bcRunTabLoad(request,loader){
-  // Chaque onglet démarre sans attendre le chargement réseau d'un autre onglet.
-  // Une requête lente ne doit pas retenir toute la navigation.
-  Promise.resolve().then(async()=>{
+ const bcTabLoadPromises=new Map();
+ function bcRunTabLoad(request,tab,loader){
+  // Un même onglet ne doit pas lancer plusieurs chargements identiques en parallèle.
+  // Les changements visuels de navigation restent immédiats.
+  if(bcTabLoadPromises.has(tab))return bcTabLoadPromises.get(tab);
+  const task=Promise.resolve().then(async()=>{
    if(request!==bcTabLoadRequest)return;
    try{await loader();}catch(error){console.warn('Chargement de l’onglet BOPE impossible :',error);}
+  }).finally(()=>{
+   if(bcTabLoadPromises.get(tab)===task)bcTabLoadPromises.delete(tab);
   });
+  bcTabLoadPromises.set(tab,task);
+  return task;
  }
  window.bcNavigate=function(tab){
   const navDiag=phase=>{try{window.BOPE_SOCIAL_DIAG?.write({type:'nav-step',tab,phase});}catch(_){}};
@@ -9244,7 +9250,7 @@ window.bcCloseBlockedUsers=function(){
   navDiag('after-reels-panel');
   navDiag('before-async-load-queue');
   if(['videos','notifications','messages','friends','myfriends','groups','performance','advisor','impact'].includes(tab)){
-   bcRunTabLoad(tabLoadRequest,async()=>{
+   bcRunTabLoad(tabLoadRequest,tab,async()=>{
     if(tab==='videos'){
      const reelsNav=document.querySelector('#bopeCreatorsPage .bc-main-nav');const reelsPanel=byId('bcReelsPanel');
      if(reelsNav&&reelsPanel)reelsPanel.style.top=Math.max(0,reelsNav.getBoundingClientRect().bottom)+'px';
