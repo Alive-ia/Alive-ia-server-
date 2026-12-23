@@ -6488,11 +6488,24 @@ function applyDRoute(route){
   button.addEventListener('click',()=>{if(typeof window.openBopeStickerPickerForComment!=='function'){alert('BOPE STICKERS est momentanément indisponible.');return;}window.openBopeStickerPickerForComment(item=>{if(item.type==='emoji'){const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+item.emoji+input.value.slice(end);input.focus();const pos=start+item.emoji.length;input.setSelectionRange(pos,pos);return;}pending={url:item.url,name:item.name};preview.src=item.url;preview.alt=item.name;preview.title=item.name;preview.classList.add('show');});});
   return {button,preview,getContent(){const text=input.value.trim();if(!pending)return text;return BC_STICKER_COMMENT_PREFIX+JSON.stringify(pending)+(text?'\n'+text:'');},clear(){pending=null;preview.removeAttribute('src');preview.classList.remove('show');}};
  }
+ function bcDisposePostCards(container){
+  if(!container)return;
+  container.querySelectorAll('.bc-post-card').forEach(card=>{
+   card.querySelectorAll('video').forEach(video=>{try{video.pause();}catch(error){}});
+   if(typeof card.__bopeCleanup==='function'){
+    try{card.__bopeCleanup();}catch(error){console.warn('Nettoyage publication BOPE:',error);}
+    card.__bopeCleanup=null;
+   }
+  });
+ }
  function bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts,targetList,focusOptions,appendExisting=false){
-  const list=targetList||byId('bcPostsList');if(!appendExisting)list.replaceChildren();
+  const list=targetList||byId('bcPostsList');if(!list)return;
+  if(!appendExisting){bcDisposePostCards(list);list.replaceChildren();}
   if(!targetList&&!appendExisting)byId('bcPostsEmpty').style.display=posts.length?'none':'block';
   posts.forEach(post=>{
    const card=document.createElement('article');card.className='bc-post-card';card.dataset.postId=post.id;card.dataset.createdAt=post.created_at||'';card.style.position='relative';
+   const cardCleanups=[];
+   card.__bopeCleanup=()=>{while(cardCleanups.length){const cleanup=cardCleanups.pop();try{cleanup();}catch(error){console.warn('Nettoyage publication BOPE:',error);}}};
    const head=document.createElement('div');head.className='bc-post-author';
    if(post.profiles&&post.profiles.avatar_url){const avatar=document.createElement('img');avatar.className='bc-post-avatar';avatar.src=post.profiles.avatar_url;avatar.alt='';head.appendChild(avatar);}
    else{const avatar=document.createElement('div');avatar.className='bc-post-avatar bc-post-avatar-fallback';avatar.textContent=bcProfileInitials(post.profiles&&post.profiles.display_name);head.appendChild(avatar);}
@@ -6525,7 +6538,7 @@ function applyDRoute(route){
      const formatDownloadSize=bytes=>bytes<1024?bytes+' o':bytes<1048576?(bytes/1024).toFixed(0)+' Ko':bytes<1073741824?(bytes/1048576).toFixed(1)+' Mo':(bytes/1073741824).toFixed(2)+' Go';
      videoDownload.addEventListener('click',async()=>{videoDownload.disabled=true;videoDownload.textContent='Téléchargement…';try{const blob=await bcDownloadBlobWithProgress(post.media_url,{classList:{add(){},remove(){}},setAttribute(){},textContent:''});if(!blob.size)throw new Error('Fichier vide');const objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');const extension=(blob.type.split('/')[1]||'mp4').split(';')[0].replace('quicktime','mov');link.href=objectUrl;link.download='bope-video-'+post.id+'.'+extension;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);}catch(error){alert('Impossible de télécharger cette vidéo. Vérifie ta connexion puis réessaie.');}finally{videoDownload.disabled=false;videoDownload.textContent='⬇ Télécharger';}});
      card.appendChild(videoDownload);}
-     if('IntersectionObserver' in window){const videoVisibilityObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.target===media&&(!entry.isIntersecting||entry.intersectionRatio<0.5))media.pause();});},{threshold:[0,0.5,1]});videoVisibilityObserver.observe(frame);}
+     if('IntersectionObserver' in window){const videoVisibilityObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.target===media&&(!entry.isIntersecting||entry.intersectionRatio<0.5))media.pause();});},{threshold:[0,0.5,1]});videoVisibilityObserver.observe(frame);cardCleanups.push(()=>videoVisibilityObserver.disconnect());}
     }else{media=document.createElement('img');media.alt='Photo publiée sur BOPE';media.className='bc-post-media';media.loading='lazy';media.decoding='async';media.src=post.media_url;if(postSticker){const frame=document.createElement('div');frame.style.cssText='position:relative;width:calc(100% + 22px);margin:8px -11px 0;overflow:hidden;background:#111';media.style.cssText='display:block;width:100%;max-height:520px;margin:0;object-fit:contain';const overlay=document.createElement('img');overlay.src=postSticker.url;overlay.alt=postSticker.name;overlay.loading='lazy';overlay.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(28%,112px);height:auto;max-height:32%;object-fit:contain;filter:drop-shadow(0 2px 5px #0009);pointer-events:none';frame.append(media,overlay);card.appendChild(frame);}else card.appendChild(media);}
    }
    const postReactions=(reactions||[]).filter(row=>row.post_id===post.id);
@@ -6686,7 +6699,9 @@ function applyDRoute(route){
     }
     if(post.author_id===bcCurrentUser?.id)addMenuAction('Supprimer ma publication',async()=>{if(!confirm('Supprimer cette publication ?'))return;const {error}=await bcClient.from('bope_posts').delete().eq('id',post.id).eq('author_id',bcCurrentUser.id);if(error)alert('Suppression impossible : '+error.message);else await window.bcLoadPosts(true);});
     menuWrap.append(menuButton,menu);head.appendChild(menuWrap);
-    document.addEventListener('click',event=>{if(!menuWrap.contains(event.target))closeMenu();},{once:false});
+    const outsideMenuHandler=event=>{if(!menuWrap.contains(event.target))closeMenu();};
+    document.addEventListener('click',outsideMenuHandler);
+    cardCleanups.push(()=>document.removeEventListener('click',outsideMenuHandler));
    }
    if(focusOptions&&focusOptions.notificationPage&&focusOptions.openComments){
     // Dans la vue ouverte depuis une notification, les commentaires doivent suivre la publication dans le flux, pas flotter comme un tiroir Reel.
@@ -6711,7 +6726,7 @@ function applyDRoute(route){
      });
     }
     const tracker={
-     startedAt:0,timer:null,active:false,
+     startedAt:0,timer:null,active:false,disposed:false,
      async flush(){
       if(!this.startedAt)return;
       const seconds=Math.floor((Date.now()-this.startedAt)/1000);
@@ -6722,7 +6737,7 @@ function applyDRoute(route){
       }
      },
      start(){
-      if(this.active||document.hidden)return;
+      if(this.active||this.disposed||document.hidden)return;
       this.active=true;this.startedAt=Date.now();
       this.timer=setInterval(()=>this.flush(),5000);
      },
@@ -6730,6 +6745,11 @@ function applyDRoute(route){
       if(!this.active)return;
       this.active=false;if(this.timer)clearInterval(this.timer);this.timer=null;
       await this.flush();this.startedAt=0;
+     },
+     dispose(){
+      if(this.disposed)return;
+      this.disposed=true;
+      Promise.resolve(this.stop()).catch(error=>console.warn('Arrêt du suivi de lecture BOPE:',error)).finally(()=>{(window.BOPEReadTrackers||new Set()).delete(this);});
      }
     };
     window.BOPEReadTrackers.add(tracker);
@@ -6743,6 +6763,8 @@ function applyDRoute(route){
      });
     },{threshold:[0,0.05,0.1,0.2]});
     readObserver.observe(card);
+    cardCleanups.push(()=>readObserver.disconnect());
+    cardCleanups.push(()=>tracker.dispose());
     if(!window.bcRecordedPostViews.has(post.id)){
      let viewTimer=null,viewSent=false;
      const viewObserver=new IntersectionObserver(entries=>{
@@ -6751,7 +6773,7 @@ function applyDRoute(route){
        if(entry.isIntersecting&&entry.intersectionRatio>=0.6){
         if(!viewTimer)viewTimer=setTimeout(async()=>{
          viewTimer=null;
-         if(viewSent||window.bcRecordedPostViews.has(post.id))return;
+         if(!card.isConnected||viewSent||window.bcRecordedPostViews.has(post.id))return;
          viewSent=true;window.bcRecordedPostViews.add(post.id);
          try{
           const {error:viewError}=await bcClient.rpc('bope_record_post_view',{p_post_id:post.id});
@@ -6763,6 +6785,7 @@ function applyDRoute(route){
       });
      },{threshold:[0,0.6,1]});
      viewObserver.observe(card);
+     cardCleanups.push(()=>{if(viewTimer){clearTimeout(viewTimer);viewTimer=null;}viewObserver.disconnect();});
     }
    }
   });
@@ -6784,7 +6807,7 @@ function applyDRoute(route){
    notices.addEventListener('click',()=>{panel.style.display='none';window.bcNavigate('notifications');});
    bar.append(feed,notices);panel.append(bar,title,content);document.body.appendChild(panel);return panel;
   })();
-  const content=page.querySelector('#bcNotificationPostFocusContent');content.replaceChildren();
+  const content=page.querySelector('#bcNotificationPostFocusContent');bcDisposePostCards(content);content.replaceChildren();
   const loading=document.createElement('p');loading.textContent='Chargement de la publication…';loading.style.cssText='color:#dce8fa;text-align:center;padding:24px 8px';content.appendChild(loading);
   page.style.display='block';page.scrollTop=0;
   const {data:post,error:postError}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,created_at,profiles(display_name,username,avatar_url)').eq('id',notification.post_id).maybeSingle();
