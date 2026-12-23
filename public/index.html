@@ -9595,16 +9595,30 @@ window.bcCloseBlockedUsers=function(){
   })();
  (function(){
   const page=byId('bopeCreatorsPage'),tools=byId('bcFeedTools'),refresh=byId('bcFeedRefresh');if(!page||!tools||!refresh)return;
-  let scrollTimer=null;
+  let scrollTimer=null,updateRuns=0,observerRuns=0,totalDuration=0,maxDuration=0,totalExamined=0,maxExamined=0;
   const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
   const update=()=>{
+   const started=performance.now();updateRuns++;
+   let examined=0;
+   const finish=()=>{
+    const duration=performance.now()-started;
+    totalDuration+=duration;if(duration>maxDuration)maxDuration=duration;
+    totalExamined+=examined;if(examined>maxExamined)maxExamined=examined;
+   };
    const active=page.classList.contains('active')&&byId('bcAccountCard')?.classList.contains('show');
    const scrolled=page.scrollTop>260;
    tools.classList.toggle('show',!!active&&scrolled);
-   if(!active||!scrolled){refresh.classList.remove('is-obscured');return;}
+   if(!active||!scrolled){refresh.classList.remove('is-obscured');finish();return;}
    const target=refresh.getBoundingClientRect();
-   const collision=[...page.querySelectorAll('.bc-feed-actions,.bc-video-download-button,.bc-download-wrap,.bc-reel-actions')].some(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&overlaps(target,r);});
+   let collision=false;
+   const candidates=page.querySelectorAll('.bc-feed-actions,.bc-video-download-button,.bc-download-wrap,.bc-reel-actions');
+   for(const el of candidates){
+    examined++;
+    const rect=el.getBoundingClientRect();
+    if(rect.width>0&&rect.height>0&&overlaps(target,rect)){collision=true;break;}
+   }
    refresh.classList.toggle('is-obscured',collision);
+   finish();
   };
   page.addEventListener('scroll',()=>{
    tools.classList.add('is-scrolling');clearTimeout(scrollTimer);
@@ -9612,8 +9626,16 @@ window.bcCloseBlockedUsers=function(){
    update();
   },{passive:true});
   window.addEventListener('resize',update,{passive:true});
-  const observer=new MutationObserver(update);observer.observe(page,{attributes:true,attributeFilter:['class'],subtree:true});
+  const observer=new MutationObserver(()=>{observerRuns++;update();});
+  observer.observe(page,{attributes:true,attributeFilter:['class'],subtree:true});
   update();
+  window.setInterval(()=>{
+   try{
+    const metrics={type:'observer-metrics',updateRuns,observerRuns,totalDurationMs:Math.round(totalDuration),maxDurationMs:Math.round(maxDuration),totalElementsExamined:totalExamined,maxElementsExamined:maxExamined};
+    window.BOPE_SOCIAL_DIAG?.write(metrics);
+    updateRuns=0;observerRuns=0;totalDuration=0;maxDuration=0;totalExamined=0;maxExamined=0;
+   }catch(_){}
+  },10000);
  })();
  window.bcSignOut=function(){if(!bcClient)return;const modal=byId('bcSignOutConfirm');if(modal)modal.style.display='flex';};
  window.bcCancelSignOut=function(){const modal=byId('bcSignOutConfirm');if(modal)modal.style.display='none';};
