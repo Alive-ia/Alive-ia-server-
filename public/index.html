@@ -6724,7 +6724,7 @@ function applyDRoute(route){
       if(!this.startedAt)return;
       const seconds=Math.floor((Date.now()-this.startedAt)/1000);
       this.startedAt=Date.now();
-      if(seconds>0){
+      if(seconds>=5){
        const {error}=await bcClient.from('bope_post_read_time').insert({user_id:bcCurrentUser.id,post_id:post.id,read_seconds:Math.min(seconds,3600)});
        if(error)console.warn('Temps de lecture BOPE non enregistré:',error.message);
       }
@@ -6732,7 +6732,7 @@ function applyDRoute(route){
      start(){
       if(this.active||this.disposed||document.hidden)return;
       this.active=true;this.startedAt=Date.now();
-      this.timer=setInterval(()=>this.flush(),5000);
+      this.timer=setInterval(()=>this.flush(),30000);
      },
      async stop(){
       if(!this.active)return;
@@ -8149,6 +8149,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
  };
  window.bcLoadChatMessages=async function(forceBottom=false){
   if(!bcActiveChat||!bcClient||!bcCurrentUser)return;
+  const conversationView=byId('bcConversationView');if(!conversationView||conversationView.style.display==='none')return;
   const chatSnapshot=bcActiveChat,userSnapshot=bcCurrentUser,clientSnapshot=bcClient;
   const chatId=chatSnapshot.id,userId=userSnapshot.id;
   if(!chatId||!userId)return;
