@@ -1144,7 +1144,7 @@ body{background:#0A1628}
 body:has(#bopeCreatorsPage.active) .topbar .brand-mini{font-size:0!important}
 body:has(#bopeCreatorsPage.active) .topbar .brand-mini:after{content:"🇨🇩 BOPE SOCIAL";font-size:14px!important}
 body:has(#bopeCreatorsPage.active) #bopeSocialDiagnosticButton{bottom:calc(78px + env(safe-area-inset-bottom, 0px))!important}
-body:has(#bopeCreatorsPage.active) #bcProfileSection[style*="display: block"] ~ #bopeSocialDiagnosticButton{display:none!important}
+body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #bopeSocialDiagnosticButton{display:none!important}
 @media(max-width:380px){
  #bopeCreatorsPage .bc-main-nav button.active:after{background:#1259C3!important}
 }
