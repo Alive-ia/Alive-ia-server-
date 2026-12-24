@@ -8496,7 +8496,7 @@ window.bcLoadConversations=async function(){
   if(bcVoiceUrl){URL.revokeObjectURL(bcVoiceUrl);bcVoiceUrl=null;}
   bcVoiceStopStream();bcVoiceRecorder=null;bcVoiceChunks=[];bcVoiceBlob=null;bcVoiceElapsed=0;bcVoiceLocked=false;bcVoiceCancelled=false;bcVoicePointer=null;bcVoiceReleased=false;bcVoiceSendAfterStop=false;
   bcVoicePreview.pause();bcVoicePreview.removeAttribute('src');bcVoicePreview.load();bcVoicePreview.style.display='none';
-  bcVoiceComposer.style.display='none';bcVoiceButton.style.display='';bcVoiceButton.disabled=false;bcVoiceStatus.textContent='Enregistrement vocal';bcVoiceTimer.textContent='0:00';byId('bcVoicePauseButton').textContent='Ⅱ';byId('bcVoicePauseButton').disabled=false;byId('bcVoiceSendButton').disabled=false;bcVoiceButton.setAttribute('aria-label','Maintenir pour enregistrer un message vocal');bcUpdateComposerMode();
+  bcVoiceComposer.style.display='none';bcVoiceButton.classList.remove('bc-voice-pressing');bcVoiceButton.style.display='';bcVoiceButton.disabled=false;bcVoiceStatus.textContent='Enregistrement vocal';bcVoiceTimer.textContent='0:00';byId('bcVoicePauseButton').textContent='Ⅱ';byId('bcVoicePauseButton').disabled=false;byId('bcVoiceSendButton').disabled=false;bcVoiceButton.setAttribute('aria-label','Maintenir pour enregistrer un message vocal');bcUpdateComposerMode();
  }
  function bcVoiceShowPreview(blob){bcVoiceBlob=blob;bcVoiceUrl=URL.createObjectURL(blob);bcVoicePreview.src=bcVoiceUrl;bcVoicePreview.style.display='none';bcVoiceStatus.textContent='Prêt à envoyer';bcVoiceTimer.textContent=bcVoiceFormatTime(bcVoiceElapsed);byId('bcVoicePauseButton').disabled=true;byId('bcVoicePauseButton').textContent='Ⅱ';bcVoiceComposer.style.display='flex';bcVoiceButton.style.display='none';}
  async function bcVoiceStart(){
@@ -8530,7 +8530,7 @@ window.bcLoadConversations=async function(){
   try{bcVoiceRecorder.stop();}catch(e){bcVoiceReset();}
  }
  bcVoiceButton.addEventListener('pointerdown',async e=>{
-  if(bcVoiceBlob)return;e.preventDefault();bcVoiceCancelled=false;bcVoiceLocked=false;bcVoiceReleased=false;bcVoicePointer={id:e.pointerId,x:e.clientX,y:e.clientY};try{bcVoiceButton.setPointerCapture(e.pointerId);}catch(_){}
+  e.preventDefault();if(bcVoiceBlob){bcVoiceStatus.textContent='Envoie ou annule le vocal en attente';alert('Envoie ou annule le vocal en attente.');return;}bcVoiceButton.classList.add('bc-voice-pressing');bcVoiceCancelled=false;bcVoiceLocked=false;bcVoiceReleased=false;bcVoicePointer={id:e.pointerId,x:e.clientX,y:e.clientY};try{bcVoiceButton.setPointerCapture(e.pointerId);}catch(_){}
   await bcVoiceStart();
  });
  bcVoiceButton.addEventListener('pointermove',e=>{
@@ -8540,7 +8540,7 @@ window.bcLoadConversations=async function(){
   else if(dy<-65){bcVoiceLocked=true;bcVoicePointer=null;bcVoiceStatus.textContent='🔒 Enregistrement verrouillé';}
   else{bcVoiceCancelled=false;bcVoiceStatus.textContent='🔴 Enregistrement… glisse ↑ pour verrouiller';}
  });
- const bcVoicePointerEnd=e=>{if(!bcVoicePointer||e.pointerId!==bcVoicePointer.id)return;bcVoicePointer=null;bcVoiceReleased=true;if(bcVoiceRecorder&&bcVoiceRecorder.state!=='inactive')bcVoiceFinish(bcVoiceCancelled);};
+ const bcVoicePointerEnd=e=>{if(!bcVoicePointer||e.pointerId!==bcVoicePointer.id)return;bcVoicePointer=null;bcVoiceReleased=true;bcVoiceButton.classList.remove('bc-voice-pressing');if(bcVoiceRecorder&&bcVoiceRecorder.state!=='inactive')bcVoiceFinish(bcVoiceCancelled);};
  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>bcVoiceButton.addEventListener(type,bcVoicePointerEnd));
  byId('bcVoicePauseButton').addEventListener('click',()=>{
   if(!bcVoiceRecorder)return;
@@ -12987,4 +12987,7 @@ body:has(#bopeCreatorsPage.active) .box{display:none!important}
  display:inline!important;margin:0!important;padding:0!important;
  color:var(--text-muted,#AEB2C0)!important;font-size:10px!important;line-height:11px!important;
  white-space:nowrap!important;
-}</style>
+}/* Correctifs ciblés du bouton vocal et du diagnostic pendant une conversation. */
+body:has(#bopeCreatorsPage.bc-conversation-open) #bopeSocialDiagnosticButton{display:none!important;pointer-events:none!important}
+#bopeCreatorsPage #bcVoiceButton.bc-voice-pressing{background:#1259C3!important;color:#fff!important;box-shadow:0 0 0 4px rgba(110,168,255,.35)!important}
+</style>
