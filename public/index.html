@@ -8232,8 +8232,8 @@ window.bcLoadConversations=async function(){
     if(item.sender_id!==userId)return;
     const receipt=box.querySelector('.bc-message-receipt[data-message-id="'+item.id+'"]');
     if(!receipt)return;
-    receipt.textContent=item.read_at?'✓✓':'✓';
-    receipt.title=item.read_at?'Lu':'Envoyé';
+    receipt.textContent=String(item.media_type||'').startsWith('audio/')?(item.read_at?'✓✓':'✓'):(item.read_at?'✓✓':(item.delivered_at?'✓✓':'✓'));
+    receipt.title=String(item.media_type||'').startsWith('audio/')?(item.read_at?'Lu':'Envoyé'):(item.read_at?'Lu':(item.delivered_at?'Distribué':'Envoyé'));
     if(item.read_at)receipt.style.setProperty('color','#ff9800','important');
     else receipt.style.removeProperty('color');
    });
@@ -8386,8 +8386,8 @@ window.bcLoadConversations=async function(){
     if(sentByMe){
      const receipt=document.createElement('small');receipt.className='bc-message-receipt';
      receipt.dataset.messageId=msg.id;
-     receipt.textContent=msg.read_at?'✓✓':'✓';
-     receipt.title=msg.read_at?'Lu':'Envoyé';
+     receipt.textContent=isAudioMessage?(msg.read_at?'✓✓':'✓'):(msg.read_at?'✓✓':(msg.delivered_at?'✓✓':'✓'));
+     receipt.title=isAudioMessage?(msg.read_at?'Lu':'Envoyé'):(msg.read_at?'Lu':(msg.delivered_at?'Distribué':'Envoyé'));
      if(msg.read_at)receipt.style.setProperty('color','#ff9800','important');
      meta.appendChild(receipt);
     }
