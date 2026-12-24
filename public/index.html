@@ -9293,8 +9293,8 @@ window.bcCloseBlockedUsers=function(){
    });
   }
   navDiag('after-async-load-queue');setText('bcPanelIcon',item.icon);setText('bcPanelTitle',item.title);setText('bcPanelText',item.text);navDiag('header-updated');navDiag('before-home-refresh-check');
-  if(reselectingHome){try{window.bcScrollFeedTop();}catch(_){}Promise.resolve().then(async()=>{if(!isCurrent(tabLoadRequest))return;try{window.bcFeedProgressStart();}catch(_){}try{await window.bcLoadPosts(true);}catch(error){console.warn('Actualisation du fil BOPE impossible :',error);}finally{try{window.bcFeedProgressEnd();}catch(_){}}if(!isCurrent(tabLoadRequest))return;const badge=safeEl('bcFeedNavBadge');if(badge)try{badge.textContent='';badge.style.display='none';}catch(_){}const refreshBadge=safeEl('bcFeedRefreshBadge');if(refreshBadge)try{refreshBadge.textContent='';refreshBadge.style.display='none';}catch(_){}});}
-  navDiag('exit');
+  if(reselectingHome){try{window.bcScrollFeedTop();}catch(_){}const homeRefreshStartedAt=performance.now();Promise.resolve().then(async()=>{if(!isCurrent(tabLoadRequest))return;try{window.bcFeedProgressStart();}catch(_){}try{await window.bcLoadPosts(true);}catch(error){console.warn('Actualisation du fil BOPE impossible :',error);}finally{try{window.bcFeedProgressEnd();}catch(_){}try{window.BOPE_SOCIAL_DIAG?.write({type:'nav-step',tab,step:'file-requetes-asynchrones-accueil',durationMs:Number((performance.now()-homeRefreshStartedAt).toFixed(2))});}catch(_){}}if(!isCurrent(tabLoadRequest))return;const badge=safeEl('bcFeedNavBadge');if(badge)try{badge.textContent='';badge.style.display='none';}catch(_){}const refreshBadge=safeEl('bcFeedRefreshBadge');if(refreshBadge)try{refreshBadge.textContent='';refreshBadge.style.display='none';}catch(_){}});}
+  navDiag('after-home-refresh-check');navDiag('exit');
 }
  window.bcNavigate=function(tab){
   const safeEl=id=>{try{return document.getElementById(id)||null;}catch(_){return null;}};
