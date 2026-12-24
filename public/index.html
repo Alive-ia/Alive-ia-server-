@@ -8090,6 +8090,7 @@ window.bcLoadConversations=async function(){
   if(!ordered.length)box.innerHTML='<div class="bc-conversation-empty">Aucune discussion pour le moment</div>';
  };
  window.bcOpenConversation=async function(person,storyContext){
+  if(bcActiveChat&&bcActiveChat.id!==person.id)bcStopActiveVoice();
   if(bcChatRefreshTimer){clearInterval(bcChatRefreshTimer);bcChatRefreshTimer=null;}
   if(bcChatReadTimer){clearTimeout(bcChatReadTimer);bcChatReadTimer=null;}
   bcActiveChat=person;bcRenderedChatSignature='';const chatInput=byId('bcChatInput');if(chatInput)chatInput.blur();const socialBack=byId('bcChatBackSocial');if(socialBack)socialBack.style.display=bcJobsReturnContext?'inline-flex':'none';byId('bopeCreatorsPage').classList.add('bc-conversation-open');byId('bcMessagesPanel').classList.add('bc-chat-fullscreen');document.documentElement.style.overflow='hidden';byId('bcConversationView').style.display='flex';byId('bcChatName').textContent=person.display_name||'Utilisateur BOPE';byId('bcChatAvatar').src=person.avatar_url||'';
@@ -8133,7 +8134,8 @@ window.bcLoadConversations=async function(){
    const {error:sendError}=await bcClient.from('bope_messages').insert({sender_id:bcCurrentUser.id,recipient_id:userId,content:'[BOPE JOBS - '+category+']\n'+message});if(sendError)throw sendError;input.value='';await window.bcLoadChatMessages(true);
   };
   let bcActiveVoiceAudio=null;
-  function bcStopActiveVoice(){const audio=bcActiveVoiceAudio;bcActiveVoiceAudio=null;if(audio&&!audio.paused)audio.pause();}
+  function bcPauseOtherMedia(currentAudio){document.querySelectorAll('audio,video').forEach(media=>{if(media!==currentAudio&&!media.paused)media.pause();});}
+  function bcStopActiveVoice(){const audio=bcActiveVoiceAudio;bcActiveVoiceAudio=null;if(!audio)return;audio.pause();try{audio.currentTime=0;}catch(e){}audio.removeAttribute('src');audio.load();}
   window.bcCloseConversation=function(){bcStopActiveVoice();if(bcChatRefreshTimer){clearInterval(bcChatRefreshTimer);bcChatRefreshTimer=null;}if(bcChatReadTimer){clearTimeout(bcChatReadTimer);bcChatReadTimer=null;}bcActiveChat=null;byId('bopeCreatorsPage').classList.remove('bc-conversation-open');byId('bcMessagesPanel').classList.remove('bc-chat-fullscreen');document.documentElement.style.overflow='';const contextBox=byId('bcStoryReplyContext');if(contextBox){contextBox.replaceChildren();contextBox.style.display='none';}byId('bcConversationView').style.display='none';};
  window.bcHandleConversationBack=function(){if(bcJobsReturnContext){window.bcReturnToJobs();return;}window.bcCloseConversation();};
  window.bcReturnToJobs=function(){if(!bcJobsReturnContext)return;bcJobsReturnContext=null;window.bcCloseConversation();if(typeof window.closeBopeCreators==='function')window.closeBopeCreators();const modal=byId('bjWorkflowModal');if(modal)modal.style.display='none';if(typeof window.closeBopeJobs==='function')window.closeBopeJobs();if(typeof window.openBopeJobs==='function')window.openBopeJobs();document.body.style.overflow='';window.scrollTo(0,0);};
@@ -8230,8 +8232,8 @@ window.bcLoadConversations=async function(){
     if(item.sender_id!==userId)return;
     const receipt=box.querySelector('.bc-message-receipt[data-message-id="'+item.id+'"]');
     if(!receipt)return;
-    receipt.textContent=item.read_at?'✓✓':(item.delivered_at?'✓✓':'✓');
-    receipt.title=item.read_at?'Lu':(item.delivered_at?'Distribué':'Envoyé');
+    receipt.textContent=item.read_at?'✓✓':'✓';
+    receipt.title=item.read_at?'Lu':'Envoyé';
     if(item.read_at)receipt.style.setProperty('color','#ff9800','important');
     else receipt.style.removeProperty('color');
    });
@@ -8308,7 +8310,8 @@ window.bcLoadConversations=async function(){
        event.stopPropagation();
        if(play.disabled||audio.dataset.bcPlayPending==='1')return;
        if(!audio.paused){audio.pause();return;}
-       // Réserver immédiatement la lecture à ce vocal et arrêter le précédent.
+       // Une seule lecture média à la fois sur toute la page.
+       bcPauseOtherMedia(audio);
        if(bcActiveVoiceAudio&&bcActiveVoiceAudio!==audio)bcActiveVoiceAudio.pause();
        bcActiveVoiceAudio=audio;
        audio.dataset.bcPlayPending='1';
@@ -8325,6 +8328,7 @@ window.bcLoadConversations=async function(){
       });
       audio.addEventListener('play',()=>{
        if(bcActiveVoiceAudio!==audio){audio.pause();return;}
+       bcPauseOtherMedia(audio);
        play.textContent='…';
        play.setAttribute('aria-label','Chargement du vocal');
       });
@@ -8382,8 +8386,8 @@ window.bcLoadConversations=async function(){
     if(sentByMe){
      const receipt=document.createElement('small');receipt.className='bc-message-receipt';
      receipt.dataset.messageId=msg.id;
-     receipt.textContent=msg.read_at?'✓✓':(msg.delivered_at?'✓✓':'✓');
-     receipt.title=msg.read_at?'Lu':(msg.delivered_at?'Distribué':'Envoyé');
+     receipt.textContent=msg.read_at?'✓✓':'✓';
+     receipt.title=msg.read_at?'Lu':'Envoyé';
      if(msg.read_at)receipt.style.setProperty('color','#ff9800','important');
      meta.appendChild(receipt);
     }
@@ -12969,4 +12973,18 @@ body:has(#bopeCreatorsPage.active) .box{display:none!important}
 #bcImpactPostListPage .bci-list-empty{padding:24px 12px;border:1px solid #302744;border-radius:14px;background:#1b1630;text-align:center;color:#fff}
 #bcImpactPostListPage .bci-list-empty strong{display:block;font-size:14px}
 @media(max-width:380px){#bcImpactPostListPage{padding-left:8px!important;padding-right:8px!important}#bcImpactPostListPage .bci-post-row{gap:7px}#bcImpactPostListPage .bci-post-stats{gap:5px;font-size:9px}#bcImpactPostListPage .bci-post-stats svg{width:11px;height:11px}}
-.bci-post-thumb.is-text{padding:4px;text-align:center;font-size:9px;line-height:1.15;overflow-wrap:anywhere;}</style>
+.bci-post-thumb.is-text{padding:4px;text-align:center;font-size:9px;line-height:1.15;overflow-wrap:anywhere;}
+/* Pied vocal stable : heure toujours visible, coches uniquement pour les messages envoyés. */
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-footer{
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;
+ gap:4px!important;width:100%!important;height:auto!important;min-height:11px!important;
+ margin:3px 0 0!important;padding:0 2px 0 0!important;overflow:visible!important;
+ color:var(--text-muted,#AEB2C0)!important;font-size:10px!important;line-height:11px!important;
+ opacity:1!important;
+}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-footer .bc-message-time,
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcChatMessages .bc-voice-footer .bc-message-receipt{
+ display:inline!important;margin:0!important;padding:0!important;
+ color:var(--text-muted,#AEB2C0)!important;font-size:10px!important;line-height:11px!important;
+ white-space:nowrap!important;
+}</style>
