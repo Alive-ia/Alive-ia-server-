@@ -8539,6 +8539,13 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   if(bcReelsObserver){bcReelsObserver.disconnect();bcReelsObserver=null;}
   const list=byId('bcReelsList');
   if(list)list.querySelectorAll('video').forEach(video=>{try{video.pause();}catch(error){}});
+  const reelsList=byId('bcReelsList');
+  if(reelsList){
+   reelsList.querySelectorAll('video').forEach(video=>{
+    try{video.pause();video.removeAttribute('src');video.load();}catch(error){}
+   });
+   reelsList.replaceChildren();
+  }
  }
  window.bcLoadReels=async function(){
   const list=byId('bcReelsList');if(!list||!bcClient)return;
@@ -8547,7 +8554,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   if(bcReelsObserver){bcReelsObserver.disconnect();bcReelsObserver=null;}
   list.querySelectorAll('video').forEach(video=>{try{video.pause();}catch(error){}});
   list.innerHTML='<div class="bc-reel-empty">Chargement des vidéos…</div>';
-  const {data:posts,error}=await bcClient.from('bope_posts').select('id,content,media_url,media_type,allow_video_download,created_at,profiles(display_name,username,avatar_url)').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(50);
+  const {data:posts,error}=await bcClient.from('bope_posts').select('id,content,media_url,media_type,allow_video_download,created_at,profiles(display_name,username,avatar_url)').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(15);
   if(!isCurrentLoad())return;
   if(error){list.innerHTML='<div class="bc-reel-empty">Impossible de charger les vidéos : '+String(error.message||'erreur').replace(/[<>]/g,'')+'</div>';return;}
   if(!posts||!posts.length){list.innerHTML='<div class="bc-reel-empty"><div style="font-size:38px">🎬</div><strong>Aucun Reel pour le moment</strong><p>Les vidéos publiées dans le fil BOPE apparaîtront automatiquement ici.</p></div>';return;}
@@ -8577,7 +8584,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   list.replaceChildren();
   posts.forEach(post=>{
    const item=document.createElement('article');item.className='bc-reel-item';item.dataset.postId=post.id;
-   const video=document.createElement('video');video.className='bc-reel-main';video.src=post.media_url;video.playsInline=true;video.preload='none';video.controls=true;video.muted=!bcReelsSoundEnabled;video.setAttribute('controlsList','nodownload');video.addEventListener('loadedmetadata',()=>{video.style.objectFit=video.videoHeight>video.videoWidth?'cover':'contain';});
+   const video=document.createElement('video');video.className='bc-reel-main';video.dataset.src=post.media_url;video.src=post.media_url;video.playsInline=true;video.preload='none';video.controls=true;video.muted=!bcReelsSoundEnabled;video.setAttribute('controlsList','nodownload');video.addEventListener('loadedmetadata',()=>{video.style.objectFit=video.videoHeight>video.videoWidth?'cover':'contain';});
    const overlay=document.createElement('div');overlay.className='bc-reel-overlay';
    const caption=document.createElement('div');caption.className='bc-reel-caption';
    const author=document.createElement('strong');author.textContent=(post.profiles&&post.profiles.display_name)||'Utilisateur BOPE';
@@ -8727,8 +8734,8 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   if('IntersectionObserver' in window){
    bcReelsObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
      const video=entry.target.querySelector('.bc-reel-main');if(!video)return;
-     if(entry.isIntersecting&&entry.intersectionRatio>=0.7){list.querySelectorAll('.bc-reel-main').forEach(other=>{if(other!==video)other.pause();});video.muted=!bcReelsSoundEnabled;const play=video.play();if(play&&play.catch)play.catch(()=>{});}
-     else video.pause();
+     if(entry.isIntersecting&&entry.intersectionRatio>=0.7){list.querySelectorAll('.bc-reel-main').forEach(other=>{if(other!==video){other.pause();other.removeAttribute('src');other.load();}});video.muted=!bcReelsSoundEnabled;const play=video.play();if(play&&play.catch)play.catch(()=>{});}
+     else{video.pause();video.removeAttribute('src');video.load();}
     }),{root:list,threshold:[0,0.7,1]});
    list.querySelectorAll('.bc-reel-item').forEach(item=>bcReelsObserver.observe(item));
   }
