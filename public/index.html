@@ -12988,6 +12988,6 @@ body:has(#bopeCreatorsPage.active) .box{display:none!important}
  color:var(--text-muted,#AEB2C0)!important;font-size:10px!important;line-height:11px!important;
  white-space:nowrap!important;
 }/* Correctifs ciblés du bouton vocal et du diagnostic pendant une conversation. */
-body:has(#bopeCreatorsPage.bc-conversation-open) #bopeSocialDiagnosticButton{display:none!important;pointer-events:none!important}
-#bopeCreatorsPage #bcVoiceButton.bc-voice-pressing{background:#1259C3!important;color:#fff!important;box-shadow:0 0 0 4px rgba(110,168,255,.35)!important}
+body:has(#bopeCreatorsPage.bc-conversation-open) #bopeSocialDiagnosticButton,body:has(#bcMessagesPanel.bc-chat-fullscreen) #bopeSocialDiagnosticButton{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcVoiceButton.bc-voice-pressing{background:#1259C3!important;color:#fff!important;box-shadow:0 0 0 4px rgba(110,168,255,.35)!important;transform:scale(.94)!important}
 </style>
