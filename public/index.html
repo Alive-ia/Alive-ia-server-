@@ -9202,7 +9202,7 @@ window.bcCloseBlockedUsers=function(){
   diagnosticButton.style.cssText='position:fixed;right:8px;bottom:8px;z-index:2147483000;padding:7px 10px;border:1px solid #6ea8ff;border-radius:9px;background:#1259C3;color:#fff;font:700 11px Arial;box-shadow:0 2px 8px #0006';
   diagnosticButton.addEventListener('click',()=>{
    const rows=read();
-   const summary=rows.slice(-12).map(x=>{const metrics=x.type==='observer-metrics'?' updateRuns='+x.updateRuns+' observerRuns='+x.observerRuns+' maxDurationMs='+x.maxDurationMs+' totalElementsExamined='+x.totalElementsExamined+' déclenchements10s(scroll='+x.scrollCalls+', resize='+x.resizeCalls+', mutation='+x.mutationCalls+') sources='+((x.sourceSequence||[]).join(',')):'';return [x.time.slice(11,19),x.type,x.source?' source='+x.source:'',x.tab||'',x.phase||'',x.duration?' '+x.duration+'ms':'',metrics,x.message?' '+x.message:''].join('');}).join('\\n');
+   const summary=rows.slice(-12).map(x=>{const metrics=x.type==='observer-metrics'?' updateRuns='+x.updateRuns+' observerRuns='+x.observerRuns+' maxDurationMs='+x.maxDurationMs+' totalElementsExamined='+x.totalElementsExamined+' déclenchements10s(scroll='+x.scrollCalls+', resize='+x.resizeCalls+', mutation='+x.mutationCalls+') sources='+((x.sourceSequence||[]).join(','))+' updates='+((x.updateSources||[]).join(',')):'';return [x.time.slice(11,19),x.type,x.source?' source='+x.source:'',x.tab||'',x.phase||'',x.duration?' '+x.duration+'ms':'',metrics,x.message?' '+x.message:''].join('');}).join('\\n');
    alert('DIAGNOSTIC BOPE SOCIAL (12 derniers événements)\\n\\n'+(summary||'Aucun événement enregistré.'));
   });
   document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(diagnosticButton));
