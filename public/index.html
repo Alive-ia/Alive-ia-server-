@@ -11703,6 +11703,50 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bcFeedLoadingBar.is-done{opacity:0}
 #bcFeedLoadingBar.is-done span{width:100%}
 </style>
+
+<!-- BOPE SOCIAL: bouton micro bleu et repère visuel de verrouillage -->
+<style id="bc-voice-blue-mic-lock-marker">
+/* Bouton micro rond bleu BOPE ; le bouton Envoyer reste inchangé */
+#bcMessagesPanel #bcVoiceButton,
+#bopeCreatorsPage #bcMessagesPanel #bcVoiceButton{
+  background:#1259C3!important;
+  color:#FFFFFF!important;
+}
+#bcMessagesPanel #bcVoiceButton:active,
+#bopeCreatorsPage #bcMessagesPanel #bcVoiceButton:active{
+  background:#1259C3!important;
+}
+/* En plein écran, conserver exactement les dimensions du bouton Envoyer */
+#bcMessagesPanel.bc-chat-fullscreen #bcVoiceButton,
+#bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcVoiceButton{
+  flex:0 0 46px!important;
+  width:46px!important;
+  min-width:46px!important;
+  height:46px!important;
+  background:#1259C3!important;
+  color:#FFFFFF!important;
+}
+/* Repère décoratif : visible pendant le maintien et après verrouillage */
+#bcMessagesPanel .bc-voice-composer{
+  position:relative;
+}
+#bcMessagesPanel:has(#bcVoiceButton.bc-voice-pressing) .bc-voice-composer::before{
+  content:"🔒 ↑";
+  position:absolute;
+  right:18px;
+  top:-36px;
+  z-index:5;
+  padding:4px 9px;
+  border-radius:14px;
+  background:#20282b;
+  color:#FFFFFF;
+  font-size:15px;
+  font-weight:700;
+  line-height:1.3;
+  pointer-events:none;
+}
+</style>
+
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
 #bopeSportsPage .bs-wrap{background:radial-gradient(ellipse at 50% -12%,#145b32 0%,#0a2e1a 48%,#061d11 100%);padding-top:12px}
