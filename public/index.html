@@ -8499,6 +8499,7 @@ window.bcLoadConversations=async function(){
    alert('Envoi du fichier impossible : '+(err&&err.message?err.message:'Erreur inconnue'));
   }finally{bcSendMediaButton.disabled=false;bcSendMediaButton.textContent='➤';}
  }
+ let bcVoiceFinalizing=false;
  const bcVoiceButton=byId('bcVoiceButton'),bcVoiceComposer=byId('bcVoiceComposer'),bcVoiceStatus=byId('bcVoiceStatus'),bcVoiceTimer=byId('bcVoiceTimer'),bcVoicePreview=byId('bcVoicePreview');
  let bcVoiceRecorder=null,bcVoiceStream=null,bcVoiceChunks=[],bcVoiceBlob=null,bcVoiceUrl=null,bcVoiceStartedAt=0,bcVoiceElapsed=0,bcVoiceTimerId=null,bcVoiceLocked=false,bcVoiceCancelled=false,bcVoicePointer=null,bcVoiceReleased=false,bcVoiceSendAfterStop=false,bcVoiceAnalyser=null,bcVoiceAudioContext=null,bcVoiceWaveFrame=0;
  function bcVoiceFormatTime(seconds){const n=Math.max(0,Math.floor(seconds));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
@@ -8506,6 +8507,7 @@ window.bcLoadConversations=async function(){
  function bcVoiceStartLiveWave(){const wave=byId('bcVoiceLiveWaveform');if(!wave)return;wave.replaceChildren();for(let i=0;i<28;i++){const bar=document.createElement('i');wave.appendChild(bar);}try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx||!bcVoiceStream)return;bcVoiceAudioContext=new AudioCtx();bcVoiceAnalyser=bcVoiceAudioContext.createAnalyser();bcVoiceAnalyser.fftSize=256;bcVoiceAudioContext.createMediaStreamSource(bcVoiceStream).connect(bcVoiceAnalyser);const data=new Uint8Array(bcVoiceAnalyser.frequencyBinCount),bars=Array.from(wave.children);const draw=()=>{if(!bcVoiceAnalyser)return;bcVoiceAnalyser.getByteFrequencyData(data);bars.forEach((bar,i)=>{const bin=Math.min(data.length-1,Math.floor((i+1)*data.length/bars.length));bar.style.height=Math.round(6+(data[bin]/255)*27)+'px';});bcVoiceWaveFrame=requestAnimationFrame(draw);};if(bcVoiceAudioContext.state==='suspended')bcVoiceAudioContext.resume().catch(()=>{});draw();}catch(e){console.warn('Onde vocale BOPE indisponible',e);}}
  function bcVoiceStopStream(){bcVoiceStopLiveWave();if(bcVoiceStream){bcVoiceStream.getTracks().forEach(track=>track.stop());bcVoiceStream=null;}}
  function bcVoiceReset(){
+  bcVoiceFinalizing=false;
   if(bcVoiceTimerId){clearInterval(bcVoiceTimerId);bcVoiceTimerId=null;}
   if(bcVoiceUrl){URL.revokeObjectURL(bcVoiceUrl);bcVoiceUrl=null;}
   bcVoiceStopStream();bcVoiceRecorder=null;bcVoiceChunks=[];bcVoiceBlob=null;bcVoiceElapsed=0;bcVoiceLocked=false;bcVoiceCancelled=false;bcVoicePointer=null;bcVoiceReleased=false;bcVoiceSendAfterStop=false;
@@ -8513,7 +8515,20 @@ window.bcLoadConversations=async function(){
   byId('bcVoicePreviewPlay').style.display='none';byId('bcVoicePreviewPlay').textContent='▶';byId('bcVoicePauseButton').style.display=''; 
   bcVoiceComposer.style.display='none';bcVoiceButton.classList.remove('bc-voice-pressing');bcVoiceButton.style.display='';bcVoiceButton.disabled=false;bcVoiceStatus.textContent='Enregistrement vocal';bcVoiceTimer.textContent='0:00';byId('bcVoicePauseButton').textContent='Ⅱ';byId('bcVoicePauseButton').disabled=false;byId('bcVoiceSendButton').disabled=false;bcVoiceButton.setAttribute('aria-label','Maintenir pour enregistrer un message vocal');bcUpdateComposerMode();
  }
- function bcVoiceShowPreview(blob){bcVoiceBlob=blob;bcVoiceUrl=URL.createObjectURL(blob);bcVoicePreview.src=bcVoiceUrl;bcVoicePreview.style.display='none';bcVoiceStatus.textContent='Prêt à envoyer';bcVoiceTimer.textContent=bcVoiceFormatTime(bcVoiceElapsed);byId('bcVoicePauseButton').disabled=true;byId('bcVoicePauseButton').textContent='Ⅱ';byId('bcVoicePreviewPlay').style.display='grid';byId('bcVoicePreviewPlay').textContent='▶';bcVoiceComposer.style.display='flex';bcVoiceButton.style.display='none';}
+ function bcVoiceShowPreview(blob){
+  bcVoicePreview.pause();
+  if(bcVoiceUrl)URL.revokeObjectURL(bcVoiceUrl);
+  bcVoiceBlob=blob;bcVoiceUrl=URL.createObjectURL(blob);
+  bcVoicePreview.src=bcVoiceUrl;bcVoicePreview.style.display='none';
+  const paused=bcVoiceRecorder&&bcVoiceRecorder.state==='paused';
+  bcVoiceStatus.textContent=paused?'En pause':'Prêt à envoyer';
+  bcVoiceTimer.textContent=bcVoiceFormatTime(bcVoiceElapsed);
+  byId('bcVoicePauseButton').disabled=!paused;
+  byId('bcVoicePauseButton').textContent=paused?'Reprendre':'Ⅱ';
+  byId('bcVoicePreviewPlay').style.display='grid';
+  byId('bcVoicePreviewPlay').textContent='▶';
+  bcVoiceComposer.style.display='flex';bcVoiceButton.style.display='none';
+ }
  byId('bcVoicePreviewPlay').addEventListener('click',async()=>{
   if(!bcVoiceBlob)return;
   if(bcVoicePreview.paused){
@@ -8549,7 +8564,7 @@ window.bcLoadConversations=async function(){
     const blob=new Blob(bcVoiceChunks,{type});bcVoiceChunks=[];
     if(!blob.size||bcVoiceElapsed<1){bcVoiceReset();return;}
     bcVoiceShowPreview(blob);
-    if(bcVoiceSendAfterStop){bcVoiceSendAfterStop=false;setTimeout(()=>byId('bcVoiceSendButton').click(),0);}
+    if(bcVoiceSendAfterStop){bcVoiceSendAfterStop=false;bcVoiceFinalizing=false;byId('bcVoiceSendButton').disabled=false;setTimeout(()=>byId('bcVoiceSendButton').click(),0);}
    };
    bcVoiceRecorder.start(250);bcVoiceStartedAt=Date.now();bcVoiceComposer.style.display='flex';bcVoiceStatus.textContent='🔴 Enregistrement… glisse ↑ pour verrouiller';bcVoiceButton.style.display='none';bcVoiceStartLiveWave();
    byId('bcVoicePauseButton').disabled=false;byId('bcVoicePauseButton').textContent='Ⅱ';byId('bcVoiceSendButton').disabled=false;
@@ -8584,13 +8599,37 @@ window.bcLoadConversations=async function(){
  const bcVoicePointerEnd=e=>{if(!bcVoicePointer||e.pointerId!==bcVoicePointer.id)return;bcVoicePointer=null;bcVoiceReleased=true;bcVoiceButton.classList.remove('bc-voice-pressing');if(bcVoiceRecorder&&bcVoiceRecorder.state!=='inactive')bcVoiceFinish(bcVoiceCancelled);};
  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>bcVoiceButton.addEventListener(type,bcVoicePointerEnd));
  byId('bcVoicePauseButton').addEventListener('click',()=>{
-  if(!bcVoiceRecorder)return;
-  if(bcVoiceRecorder.state==='recording'){bcVoiceElapsed+=(Date.now()-bcVoiceStartedAt)/1000;bcVoiceRecorder.pause();byId('bcVoicePauseButton').textContent='▶';bcVoiceStatus.textContent='En pause';}
-  else if(bcVoiceRecorder.state==='paused'){bcVoiceStartedAt=Date.now();bcVoiceRecorder.resume();byId('bcVoicePauseButton').textContent='Ⅱ';bcVoiceStatus.textContent='🔴 Enregistrement verrouillé';}
+  const recorder=bcVoiceRecorder;
+  if(!recorder||bcVoiceFinalizing)return;
+  if(recorder.state==='recording'){
+   bcVoiceElapsed+=(Date.now()-bcVoiceStartedAt)/1000;
+   recorder.pause();
+   byId('bcVoicePauseButton').textContent='Reprendre';
+   bcVoiceStatus.textContent='En pause';
+   bcVoiceTimer.textContent=bcVoiceFormatTime(bcVoiceElapsed);
+   recorder.addEventListener('dataavailable',()=>{
+    if(bcVoiceRecorder!==recorder||recorder.state!=='paused'||bcVoiceFinalizing)return;
+    const type=recorder.mimeType||(bcVoiceChunks[0]&&bcVoiceChunks[0].type)||'audio/webm';
+    const preview=new Blob(bcVoiceChunks.slice(),{type});
+    if(preview.size)bcVoiceShowPreview(preview);
+   },{once:true});
+   recorder.requestData();
+  }else if(recorder.state==='paused'){
+   bcVoicePreview.pause();bcVoicePreview.removeAttribute('src');bcVoicePreview.load();
+   if(bcVoiceUrl){URL.revokeObjectURL(bcVoiceUrl);bcVoiceUrl=null;}
+   bcVoiceBlob=null;byId('bcVoicePreviewPlay').style.display='none';
+   bcVoiceStartedAt=Date.now();recorder.resume();
+   byId('bcVoicePauseButton').textContent='Ⅱ';
+   bcVoiceStatus.textContent='🔴 Enregistrement verrouillé';
+  }
  });
  byId('bcVoiceDiscardButton').addEventListener('click',()=>{if(bcVoiceRecorder&&bcVoiceRecorder.state!=='inactive'){bcVoiceCancelled=true;bcVoiceFinish(true);}else bcVoiceReset();});
  byId('bcVoiceSendButton').addEventListener('click',async()=>{
-  if(bcVoiceRecorder&&bcVoiceRecorder.state!=='inactive'){bcVoiceSendAfterStop=true;bcVoiceFinish(false);return;}
+  if(bcVoiceFinalizing)return;
+  if(bcVoiceRecorder&&bcVoiceRecorder.state!=='inactive'){
+   bcVoiceFinalizing=true;byId('bcVoiceSendButton').disabled=true;byId('bcVoicePauseButton').disabled=true;
+   bcVoicePreview.pause();bcVoiceSendAfterStop=true;bcVoiceFinish(false);return;
+  }
   if(!bcVoiceBlob||!bcActiveChat||!bcCurrentUser||!bcClient)return;
   if(!bcVoicePreview.paused){bcVoicePreview.pause();bcVoicePreview.currentTime=0;}
   const button=byId('bcVoiceSendButton');button.disabled=true;button.textContent='…';
