@@ -5826,8 +5826,8 @@ function applyDRoute(route){
  <div id="bcPermanentSuggestions" aria-live="polite"><p style="color:#d1dbea;font-size:13px">Chargement des suggestions…</p></div>
 </div>
    </section>
-   <section id="bcPeopleSearchPanel" class="bc-tab-panel" style="display:none;position:fixed;inset:0;z-index:10050;overflow-y:auto;background:#0C0A18;padding:16px 14px 28px;text-align:left">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+   <section id="bcPeopleSearchPanel" class="bc-tab-panel" style="display:none;position:fixed;inset:0;z-index:10080;overflow-y:auto;background:#0C0A18;padding:calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));text-align:left">
+    <div style="position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:0 0 10px;background:#0C0A18">
      <button type="button" id="bcPeopleSearchBack" aria-label="Retour" style="width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:0;border-radius:50%;background:#1B1630;color:#fff;font-size:23px">←</button>
      <form id="bcPeopleSearchForm" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;margin:0">
       <input id="bcPeopleSearchInput" type="search" maxlength="40" placeholder="Rechercher…" autocomplete="off" style="flex:1;min-width:0;border:1px solid #343044;border-radius:22px;padding:12px 15px;background:#1B1630;color:#fff;font-size:15px;outline:none">
@@ -7549,6 +7549,7 @@ let bcNotificationTimer=null;
   await window.bcSearchPeople(term);
  });
  bcPeopleSearchToggle.addEventListener('click',()=>{
+  byId('bopeCreatorsPage').classList.add('bc-people-search-open');
   byId('bcFriendsPanel').style.display='none';
   bcPeopleSearchPanel.style.display='block';
   bcPeopleSearchForm.style.display='flex';
@@ -7559,6 +7560,7 @@ let bcNotificationTimer=null;
   bcPeopleSearchRequest++;
   byId('bcPeopleResults').replaceChildren();
   bcPeopleSearchPanel.style.display='none';
+  byId('bopeCreatorsPage').classList.remove('bc-people-search-open');
   byId('bcFriendsPanel').style.display='block';
  });
  bcPeopleSearchForm.addEventListener('submit',()=>{
@@ -12827,6 +12829,10 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bopeCreatorsPage .bc-main-nav button{
   min-width:0!important;
   border-radius:0!important;
+}
+/* Recherche d'amis en plein écran : la navigation reste masquée */
+#bopeCreatorsPage.bc-people-search-open .bc-main-nav{
+  display:none!important;
 }
 </style>
 
