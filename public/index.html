@@ -8038,7 +8038,15 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    bcClient.from('bope_post_shares').select('id,post_id,user_id,comment,created_at').in('post_id',ids)
   ]);
   const reactions=reactionResult.data||[],comments=commentResult.data||[],shares=shareResult.data||[];
-  const commentProfiles={},shareCounts={} window.bcSearchPeople=async function(term){
+  const commentProfiles={},shareCounts={};
+  const commentAuthorIds=[...new Set(comments.map(row=>row.author_id).filter(Boolean))];
+  if(commentAuthorIds.length){
+   const {data:profiles}=await bcClient.from('profiles').select('id,display_name,avatar_url').in('id',commentAuthorIds);
+   (profiles||[]).forEach(profile=>commentProfiles[profile.id]=profile);
+  }
+  shares.forEach(row=>shareCounts[row.post_id]=(shareCounts[row.post_id]||0)+1);
+  bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts,list);
+ }; window.bcSearchPeople=async function(term){
   const box=byId('bcPeopleResults');
   const requestId=++bcPeopleSearchRequest;
   const safe=String(term||'').replace(/^@/,'').replace(/[%_]/g,' ').replace(/[(),]/g,' ').trim();
@@ -8084,12 +8092,6 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    row.append(avatar,info);
    row.addEventListener('click',()=>window.bcOpenPublicProfile(person.id));
    box.appendChild(row);
-  });
- };:bcCurrentUser.id,recipient_id:person.id,status:'pending'});
-    if(sendError){action.disabled=false;action.textContent='Ajouter';byId('bcAccountMessage').textContent=sendError.code==='23505'?'Une demande existe déjà.':'Envoi impossible : '+sendError.message;return;}
-    action.textContent='Demande envoyée';action.style.background='#eef2f6';action.style.color='#475467';
-   });}
-   actions.append(message,action);card.append(avatar,info,actions);box.appendChild(card);
   });
  };
  window.bcMarkAllNotificationsRead=async function(){
