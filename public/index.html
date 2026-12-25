@@ -858,7 +858,10 @@
 </style><style id="bope-voice-wave-refresh">
 #bcMessagesPanel #bcChatMessages .bc-voice-waveform{height:30px!important;gap:2px!important;justify-content:space-between!important}
 #bcMessagesPanel #bcChatMessages .bc-voice-waveform i{flex:1 1 4px!important;min-width:3px!important;max-width:5px!important;border-radius:2px!important;opacity:1!important}
-#bcMessagesPanel .bc-voice-composer{display:none;align-items:center;gap:10px;padding:10px 12px;background:#172127;border-top:1px solid #303b42;color:#fff;min-height:58px}
+#bcMessagesPanel .bc-voice-composer{display:none;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;background:#172127;border-top:1px solid #303b42;color:#fff;min-height:58px}
+#bcMessagesPanel .bc-voice-cancel-hint{flex:0 0 100%;order:10;margin-top:-7px;padding-left:8px;color:#AEB2C0;font-size:12px;line-height:1.2}
+#bcMessagesPanel .bc-voice-trash svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bcMessagesPanel .bc-voice-speed{flex:0 0 auto;min-width:34px;height:28px;padding:0 7px;border:0;border-radius:14px;background:#111827;color:#fff;font-size:11px;font-weight:700}
 #bcMessagesPanel .bc-voice-live-wave{display:flex;align-items:center;justify-content:space-between;gap:2px;flex:1;min-width:0;height:34px;overflow:hidden}
 #bcMessagesPanel .bc-voice-live-wave i{display:block;flex:1 1 4px;min-width:3px;max-width:6px;height:7px;border-radius:3px;background:#d9e0e3;transition:height .07s linear}
 #bcMessagesPanel .bc-voice-live-time{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#e6ecee}
@@ -5726,9 +5729,10 @@ function applyDRoute(route){
       <button type="button" id="bcSendMedia" aria-label="Envoyer le fichier" style="border:0;border-radius:50%;width:42px;height:42px;background:#25D366;color:#071b12;font-size:22px;font-weight:800">➤</button>
      </div>
      <div id="bcVoiceComposer" class="bc-voice-composer">
-      <button type="button" id="bcVoiceDiscardButton" aria-label="Supprimer l’enregistrement" class="bc-voice-action bc-voice-trash">▣</button>
+      <button type="button" id="bcVoiceDiscardButton" aria-label="Annuler l’enregistrement" class="bc-voice-action bc-voice-trash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7"/></svg></button>
       <div id="bcVoiceLiveWaveform" class="bc-voice-live-wave" aria-label="Niveau sonore"></div>
       <span id="bcVoiceTimer" class="bc-voice-live-time">0:00</span>
+      <small id="bcVoiceCancelHint" class="bc-voice-cancel-hint">Glisse pour annuler</small>
       <button type="button" id="bcVoicePauseButton" aria-label="Pause" class="bc-voice-action bc-voice-pause">Ⅱ</button>
       <button type="button" id="bcVoiceSendButton" aria-label="Envoyer le vocal" class="bc-voice-action bc-voice-send">➤</button>
       <audio id="bcVoicePreview" playsinline style="display:none"></audio>
@@ -8285,8 +8289,12 @@ window.bcLoadConversations=async function(){
       const waveform=document.createElement('div');waveform.className='bc-voice-waveform';waveform.setAttribute('role','slider');waveform.setAttribute('aria-label','Progression du message vocal');waveform.setAttribute('aria-valuemin','0');waveform.setAttribute('aria-valuemax',String(durationFallback||1));waveform.tabIndex=0;
       const durationLabel=document.createElement('small');durationLabel.className='bc-voice-duration';durationLabel.textContent=durationFallback?Math.floor(durationFallback/60)+':'+String(Math.floor(durationFallback%60)).padStart(2,'0'):'0:00';
       player.style.width='100%';player.style.maxWidth='100%';
-      player.append(play,waveform,durationLabel);body.appendChild(player);
+      const speed=document.createElement('button');speed.type='button';speed.className='bc-voice-speed';speed.textContent='1x';speed.setAttribute('aria-label','Vitesse de lecture');
+      const playbackSpeeds=[1,1.5,2];let playbackSpeedIndex=0;
+      speed.addEventListener('click',event=>{event.stopPropagation();playbackSpeedIndex=(playbackSpeedIndex+1)%playbackSpeeds.length;audio.playbackRate=playbackSpeeds[playbackSpeedIndex];speed.textContent=playbackSpeeds[playbackSpeedIndex]+'x';});
+      player.append(play,waveform,speed,durationLabel);body.appendChild(player);
       if(msg.sender_id===userId)bubble.classList.add('bc-voice-sent');
+      else audio.dataset.bcVoiceReceived='1';
       
       let realDuration=durationFallback;
       const fmt=t=>{t=Math.max(0,Math.floor(Number(t)||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
@@ -8299,7 +8307,7 @@ window.bcLoadConversations=async function(){
       const drawProgress=()=>{
        const ratio=realDuration>0?Math.min(1,audio.currentTime/realDuration):0;
        const bars=waveform.querySelectorAll('i');
-       bars.forEach((bar,index)=>{bar.style.background=(index+0.5)/Math.max(1,bars.length)<=ratio?'currentColor':'rgba(80,90,95,.32)';});
+       bars.forEach((bar,index)=>{bar.style.background=(index+0.5)/Math.max(1,bars.length)<=ratio?'#FFFFFF':'#6EA8FF';});
        waveform.setAttribute('aria-valuenow',String(Math.floor(audio.currentTime||0)));
        durationLabel.textContent=fmt(realDuration);
       };
@@ -8347,6 +8355,11 @@ window.bcLoadConversations=async function(){
        play.textContent='▶';
        play.setAttribute('aria-label','Lire le message vocal');
        if(bcActiveVoiceAudio===audio)bcActiveVoiceAudio=null;
+       if(audio.dataset.bcVoiceReceived==='1'){
+        const receivedVoices=Array.from(box.querySelectorAll('audio[data-bc-voice-received="1"]'));
+        const nextVoice=receivedVoices[receivedVoices.indexOf(audio)+1];
+        if(nextVoice){const nextPlay=nextVoice.parentElement?.querySelector('.bc-voice-play');if(nextPlay&&!nextPlay.disabled)nextPlay.click();}
+       }
       });
       audio.addEventListener('loadedmetadata',()=>{if(Number.isFinite(audio.duration)&&audio.duration>0)realDuration=audio.duration;drawProgress();});
       waveform.addEventListener('click',event=>{event.stopPropagation();if(realDuration>0){const rect=waveform.getBoundingClientRect();audio.currentTime=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width))*realDuration;}});
