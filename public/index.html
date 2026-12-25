@@ -871,6 +871,36 @@
 #bcMessagesPanel .bc-voice-send{background:#25D366;color:#071b12;font-size:21px}
 #bcMessagesPanel .bc-voice-action:disabled{opacity:.45}
 @media(max-width:380px){#bcMessagesPanel .bc-voice-composer{gap:7px;padding:9px 8px}#bcMessagesPanel .bc-voice-action{flex-basis:35px;width:35px;height:35px}}
+#bcMessagesPanel .bc-voice-preview-speed{display:none}
+#bcMessagesPanel .bc-voice-composer.is-paused-preview{
+ display:grid!important;
+ grid-template-columns:38px 38px minmax(0,1fr) auto 38px;
+ grid-template-rows:38px 38px;
+ align-items:center;
+ column-gap:7px;
+ row-gap:6px;
+}
+#bcMessagesPanel .bc-voice-composer.is-paused-preview #bcVoiceDiscardButton{grid-column:1;grid-row:1}
+#bcMessagesPanel .bc-voice-composer.is-paused-preview #bcVoicePreviewPlay{grid-column:2;grid-row:1}
+#bcMessagesPanel .bc-voice-composer.is-paused-preview .bc-voice-live-wave{grid-column:3;grid-row:1;width:100%}
+#bcMessagesPanel .bc-voice-composer.is-paused-preview #bcVoiceTimer{grid-column:4;grid-row:1}
+#bcMessagesPanel .bc-voice-composer.is-paused-preview #bcVoicePreviewSpeed{display:block!important;grid-column:5;grid-row:1}
+#bcMessagesPanel .bc-voice-composer.is-paused-preview #bcVoiceCancelHint{display:none!important}
+#bcMessagesPanel .bc-voice-composer.is-paused-preview #bcVoicePauseButton{
+ grid-column:1 / 5;grid-row:2;
+ width:100%;min-width:0;flex:1 1 auto;
+ height:38px;border-radius:12px;
+ font-size:14px;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis;
+}
+#bcMessagesPanel .bc-voice-composer.is-paused-preview #bcVoiceSendButton{grid-column:5;grid-row:2}
+@media(max-width:380px){
+ #bcMessagesPanel .bc-voice-composer.is-paused-preview{
+  grid-template-columns:35px 35px minmax(0,1fr) auto 35px;
+  column-gap:6px;row-gap:6px;
+ }
+ #bcMessagesPanel .bc-voice-composer.is-paused-preview #bcVoicePauseButton{font-size:13px}
+}
 </style>
 
 <style id="bope-feature-isolation">
@@ -5732,6 +5762,7 @@ function applyDRoute(route){
       <button type="button" id="bcVoiceDiscardButton" aria-label="Annuler l’enregistrement" class="bc-voice-action bc-voice-trash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7"/></svg></button>
       <div id="bcVoiceLiveWaveform" class="bc-voice-live-wave" aria-label="Niveau sonore"></div>
       <span id="bcVoiceTimer" class="bc-voice-live-time">0:00</span>
+      <button type="button" id="bcVoicePreviewSpeed" class="bc-voice-speed bc-voice-preview-speed" aria-label="Vitesse de préécoute" style="display:none">1x</button>
       <small id="bcVoiceCancelHint" class="bc-voice-cancel-hint">Glisse pour annuler</small>
       <button type="button" id="bcVoicePreviewPlay" aria-label="Écouter le vocal" class="bc-voice-action bc-voice-pause" style="display:none">▶</button>
       <button type="button" id="bcVoicePauseButton" aria-label="Pause" class="bc-voice-action bc-voice-pause">Ⅱ</button>
@@ -8512,7 +8543,8 @@ window.bcLoadConversations=async function(){
   if(bcVoiceUrl){URL.revokeObjectURL(bcVoiceUrl);bcVoiceUrl=null;}
   bcVoiceStopStream();bcVoiceRecorder=null;bcVoiceChunks=[];bcVoiceBlob=null;bcVoiceElapsed=0;bcVoiceLocked=false;bcVoiceCancelled=false;bcVoicePointer=null;bcVoiceReleased=false;bcVoiceSendAfterStop=false;
   bcVoicePreview.pause();bcVoicePreview.currentTime=0;bcVoicePreview.removeAttribute('src');bcVoicePreview.load();bcVoicePreview.style.display='none';
-  byId('bcVoicePreviewPlay').style.display='none';byId('bcVoicePreviewPlay').textContent='▶';byId('bcVoicePauseButton').style.display=''; 
+  byId('bcVoicePreviewPlay').style.display='none';byId('bcVoicePreviewPlay').textContent='▶';byId('bcVoicePauseButton').style.display='';
+  bcVoiceComposer.classList.remove('is-paused-preview');bcVoicePreview.playbackRate=1;byId('bcVoicePreviewSpeed').textContent='1x';
   bcVoiceComposer.style.display='none';bcVoiceButton.classList.remove('bc-voice-pressing');bcVoiceButton.style.display='';bcVoiceButton.disabled=false;bcVoiceStatus.textContent='Enregistrement vocal';bcVoiceTimer.textContent='0:00';byId('bcVoicePauseButton').textContent='Ⅱ';byId('bcVoicePauseButton').disabled=false;byId('bcVoiceSendButton').disabled=false;bcVoiceButton.setAttribute('aria-label','Maintenir pour enregistrer un message vocal');bcUpdateComposerMode();
  }
  function bcVoiceShowPreview(blob){
@@ -8521,6 +8553,7 @@ window.bcLoadConversations=async function(){
   bcVoiceBlob=blob;bcVoiceUrl=URL.createObjectURL(blob);
   bcVoicePreview.src=bcVoiceUrl;bcVoicePreview.style.display='none';
   const paused=bcVoiceRecorder&&bcVoiceRecorder.state==='paused';
+  bcVoiceComposer.classList.toggle('is-paused-preview',!!paused);bcVoicePreview.playbackRate=1;byId('bcVoicePreviewSpeed').textContent='1x';
   bcVoiceStatus.textContent=paused?'En pause':'Prêt à envoyer';
   bcVoiceTimer.textContent=bcVoiceFormatTime(bcVoiceElapsed);
   byId('bcVoicePauseButton').disabled=!paused;
@@ -8529,6 +8562,13 @@ window.bcLoadConversations=async function(){
   byId('bcVoicePreviewPlay').textContent='▶';
   bcVoiceComposer.style.display='flex';bcVoiceButton.style.display='none';
  }
+ byId('bcVoicePreviewSpeed').addEventListener('click',()=>{
+  const speeds=[1,1.5,2],button=byId('bcVoicePreviewSpeed');
+  const current=Number(bcVoicePreview.playbackRate)||1,index=speeds.indexOf(current);
+  const next=speeds[(index+1)%speeds.length];
+  bcVoicePreview.playbackRate=next;
+  button.textContent=next===1?'1x':next.toString().replace('.',',')+'x';
+ });
  byId('bcVoicePreviewPlay').addEventListener('click',async()=>{
   if(!bcVoiceBlob)return;
   if(bcVoicePreview.paused){
@@ -8618,6 +8658,7 @@ window.bcLoadConversations=async function(){
    bcVoicePreview.pause();bcVoicePreview.removeAttribute('src');bcVoicePreview.load();
    if(bcVoiceUrl){URL.revokeObjectURL(bcVoiceUrl);bcVoiceUrl=null;}
    bcVoiceBlob=null;byId('bcVoicePreviewPlay').style.display='none';
+   bcVoiceComposer.classList.remove('is-paused-preview');bcVoicePreview.playbackRate=1;byId('bcVoicePreviewSpeed').textContent='1x';
    bcVoiceStartedAt=Date.now();recorder.resume();
    byId('bcVoicePauseButton').textContent='Ⅱ';
    bcVoiceStatus.textContent='🔴 Enregistrement verrouillé';
