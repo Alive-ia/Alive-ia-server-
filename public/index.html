@@ -8549,7 +8549,7 @@ window.bcLoadConversations=async function(){
   bcVoicePreview.pause();bcVoicePreview.currentTime=0;bcVoicePreview.removeAttribute('src');bcVoicePreview.load();bcVoicePreview.style.display='none';
   byId('bcVoicePreviewPlay').style.display='none';byId('bcVoicePreviewPlay').textContent='▶';byId('bcVoicePauseButton').style.display='';
   bcVoiceComposer.classList.remove('is-paused-preview');bcVoicePreview.playbackRate=1;byId('bcVoicePreviewSpeed').textContent='1x';
-  bcVoiceComposer.style.display='none';bcVoiceButton.classList.remove('bc-voice-pressing');bcVoiceButton.style.display='';bcVoiceButton.disabled=false;bcVoiceStatus.textContent='Enregistrement vocal';bcVoiceTimer.textContent='0:00';byId('bcVoicePauseButton').textContent='Ⅱ';byId('bcVoicePauseButton').disabled=false;byId('bcVoiceSendButton').disabled=false;bcVoiceButton.setAttribute('aria-label','Maintenir pour enregistrer un message vocal');bcUpdateComposerMode();
+  bcVoiceComposer.style.display='none';bcVoiceComposer.style.setProperty('--bc-voice-lock-y','0px');bcVoiceButton.classList.remove('bc-voice-pressing');bcVoiceButton.style.display='';bcVoiceButton.disabled=false;bcVoiceStatus.textContent='Enregistrement vocal';bcVoiceTimer.textContent='0:00';byId('bcVoicePauseButton').textContent='Ⅱ';byId('bcVoicePauseButton').disabled=false;byId('bcVoiceSendButton').disabled=false;bcVoiceButton.setAttribute('aria-label','Maintenir pour enregistrer un message vocal');bcUpdateComposerMode();
  }
  function bcVoiceShowPreview(blob){
   bcVoicePreview.pause();
@@ -8624,6 +8624,7 @@ window.bcLoadConversations=async function(){
  bcVoiceButton.addEventListener('pointerdown',async e=>{
   e.preventDefault();
   bcVoiceButton.classList.add('bc-voice-pressing');
+  bcVoiceComposer.style.setProperty('--bc-voice-lock-y','0px');
   if(bcVoiceBlob){
    bcVoiceStatus.textContent='Un vocal est déjà en attente. Envoie-le ou supprime-le.';
    alert('Un vocal est déjà en attente. Envoie-le ou supprime-le.');
@@ -8636,11 +8637,11 @@ window.bcLoadConversations=async function(){
  bcVoiceButton.addEventListener('pointermove',e=>{
   if(!bcVoicePointer||e.pointerId!==bcVoicePointer.id||!bcVoiceRecorder||bcVoiceRecorder.state==='inactive'||bcVoiceLocked)return;
   const dx=e.clientX-bcVoicePointer.x,dy=e.clientY-bcVoicePointer.y;
-  if(dx<-85){bcVoiceStatus.textContent='Relâche pour annuler';bcVoiceCancelled=true;}
-  else if(dy<-65){bcVoiceLocked=true;bcVoicePointer=null;bcVoiceStatus.textContent='🔒 Enregistrement verrouillé';}
-  else{bcVoiceCancelled=false;bcVoiceStatus.textContent='🔴 Enregistrement… glisse ↑ pour verrouiller';}
+  if(dx<-85){bcVoiceComposer.style.setProperty('--bc-voice-lock-y','0px');bcVoiceStatus.textContent='Relâche pour annuler';bcVoiceCancelled=true;}
+  else if(dy<-65){bcVoiceComposer.style.setProperty('--bc-voice-lock-y','-65px');bcVoiceLocked=true;bcVoicePointer=null;bcVoiceStatus.textContent='🔒 Enregistrement verrouillé';}
+  else{bcVoiceComposer.style.setProperty('--bc-voice-lock-y',Math.max(-65,Math.min(0,dy))+'px');bcVoiceCancelled=false;bcVoiceStatus.textContent='🔴 Enregistrement… glisse ↑ pour verrouiller';}
  });
- const bcVoicePointerEnd=e=>{if(!bcVoicePointer||e.pointerId!==bcVoicePointer.id)return;bcVoicePointer=null;bcVoiceReleased=true;bcVoiceButton.classList.remove('bc-voice-pressing');if(bcVoiceRecorder&&bcVoiceRecorder.state!=='inactive')bcVoiceFinish(bcVoiceCancelled);};
+ const bcVoicePointerEnd=e=>{if(!bcVoicePointer||e.pointerId!==bcVoicePointer.id)return;bcVoicePointer=null;bcVoiceReleased=true;bcVoiceComposer.style.setProperty('--bc-voice-lock-y','0px');setTimeout(()=>bcVoiceButton.classList.remove('bc-voice-pressing'),120);if(bcVoiceRecorder&&bcVoiceRecorder.state!=='inactive')bcVoiceFinish(bcVoiceCancelled);};
  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>bcVoiceButton.addEventListener(type,bcVoicePointerEnd));
  byId('bcVoicePauseButton').addEventListener('click',()=>{
   const recorder=bcVoiceRecorder;
@@ -11735,6 +11736,9 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
   position:absolute;
   right:18px;
   top:-36px;
+  transform:translateY(var(--bc-voice-lock-y,0px));
+  transition:transform 40ms linear;
+  will-change:transform;
   z-index:5;
   padding:4px 9px;
   border-radius:14px;
