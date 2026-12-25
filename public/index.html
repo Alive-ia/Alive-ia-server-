@@ -5733,6 +5733,7 @@ function applyDRoute(route){
       <div id="bcVoiceLiveWaveform" class="bc-voice-live-wave" aria-label="Niveau sonore"></div>
       <span id="bcVoiceTimer" class="bc-voice-live-time">0:00</span>
       <small id="bcVoiceCancelHint" class="bc-voice-cancel-hint">Glisse pour annuler</small>
+      <button type="button" id="bcVoicePreviewPlay" aria-label="Écouter le vocal" class="bc-voice-action bc-voice-pause" style="display:none">▶</button>
       <button type="button" id="bcVoicePauseButton" aria-label="Pause" class="bc-voice-action bc-voice-pause">Ⅱ</button>
       <button type="button" id="bcVoiceSendButton" aria-label="Envoyer le vocal" class="bc-voice-action bc-voice-send">➤</button>
       <audio id="bcVoicePreview" playsinline style="display:none"></audio>
@@ -8508,10 +8509,29 @@ window.bcLoadConversations=async function(){
   if(bcVoiceTimerId){clearInterval(bcVoiceTimerId);bcVoiceTimerId=null;}
   if(bcVoiceUrl){URL.revokeObjectURL(bcVoiceUrl);bcVoiceUrl=null;}
   bcVoiceStopStream();bcVoiceRecorder=null;bcVoiceChunks=[];bcVoiceBlob=null;bcVoiceElapsed=0;bcVoiceLocked=false;bcVoiceCancelled=false;bcVoicePointer=null;bcVoiceReleased=false;bcVoiceSendAfterStop=false;
-  bcVoicePreview.pause();bcVoicePreview.removeAttribute('src');bcVoicePreview.load();bcVoicePreview.style.display='none';
+  bcVoicePreview.pause();bcVoicePreview.currentTime=0;bcVoicePreview.removeAttribute('src');bcVoicePreview.load();bcVoicePreview.style.display='none';
+  byId('bcVoicePreviewPlay').style.display='none';byId('bcVoicePreviewPlay').textContent='▶';byId('bcVoicePauseButton').style.display=''; 
   bcVoiceComposer.style.display='none';bcVoiceButton.classList.remove('bc-voice-pressing');bcVoiceButton.style.display='';bcVoiceButton.disabled=false;bcVoiceStatus.textContent='Enregistrement vocal';bcVoiceTimer.textContent='0:00';byId('bcVoicePauseButton').textContent='Ⅱ';byId('bcVoicePauseButton').disabled=false;byId('bcVoiceSendButton').disabled=false;bcVoiceButton.setAttribute('aria-label','Maintenir pour enregistrer un message vocal');bcUpdateComposerMode();
  }
- function bcVoiceShowPreview(blob){bcVoiceBlob=blob;bcVoiceUrl=URL.createObjectURL(blob);bcVoicePreview.src=bcVoiceUrl;bcVoicePreview.style.display='none';bcVoiceStatus.textContent='Prêt à envoyer';bcVoiceTimer.textContent=bcVoiceFormatTime(bcVoiceElapsed);byId('bcVoicePauseButton').disabled=true;byId('bcVoicePauseButton').textContent='Ⅱ';bcVoiceComposer.style.display='flex';bcVoiceButton.style.display='none';}
+ function bcVoiceShowPreview(blob){bcVoiceBlob=blob;bcVoiceUrl=URL.createObjectURL(blob);bcVoicePreview.src=bcVoiceUrl;bcVoicePreview.style.display='none';bcVoiceStatus.textContent='Prêt à envoyer';bcVoiceTimer.textContent=bcVoiceFormatTime(bcVoiceElapsed);byId('bcVoicePauseButton').disabled=true;byId('bcVoicePauseButton').textContent='Ⅱ';byId('bcVoicePreviewPlay').style.display='grid';byId('bcVoicePreviewPlay').textContent='▶';bcVoiceComposer.style.display='flex';bcVoiceButton.style.display='none';}
+ byId('bcVoicePreviewPlay').addEventListener('click',async()=>{
+  if(!bcVoiceBlob)return;
+  if(bcVoicePreview.paused){
+   if(bcVoicePreview.ended)bcVoicePreview.currentTime=0;
+   try{await bcVoicePreview.play();}catch(error){console.warn('Préécoute vocale BOPE:',error);}
+  }else bcVoicePreview.pause();
+ });
+ bcVoicePreview.addEventListener('play',()=>{byId('bcVoicePreviewPlay').textContent='❚❚';});
+ bcVoicePreview.addEventListener('pause',()=>{byId('bcVoicePreviewPlay').textContent='▶';});
+ bcVoicePreview.addEventListener('timeupdate',()=>{
+  if(!bcVoiceBlob)return;
+  const total=Number.isFinite(bcVoicePreview.duration)?bcVoicePreview.duration:bcVoiceElapsed;
+  bcVoiceTimer.textContent=bcVoiceFormatTime(Math.max(0,total-bcVoicePreview.currentTime));
+ });
+ bcVoicePreview.addEventListener('ended',()=>{
+  byId('bcVoicePreviewPlay').textContent='▶';
+  bcVoiceTimer.textContent=bcVoiceFormatTime(bcVoiceElapsed);
+ });
  async function bcVoiceStart(){
   if(!bcActiveChat||!bcClient||!bcCurrentUser){alert('Ouvre une conversation avant d’enregistrer.');return;}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){alert('Ton navigateur ne prend pas en charge l’enregistrement vocal. Essaie avec Chrome à jour.');return;}
@@ -8572,6 +8592,7 @@ window.bcLoadConversations=async function(){
  byId('bcVoiceSendButton').addEventListener('click',async()=>{
   if(bcVoiceRecorder&&bcVoiceRecorder.state!=='inactive'){bcVoiceSendAfterStop=true;bcVoiceFinish(false);return;}
   if(!bcVoiceBlob||!bcActiveChat||!bcCurrentUser||!bcClient)return;
+  if(!bcVoicePreview.paused){bcVoicePreview.pause();bcVoicePreview.currentTime=0;}
   const button=byId('bcVoiceSendButton');button.disabled=true;button.textContent='…';
   const chatId=bcActiveChat.id,senderId=bcCurrentUser.id,blob=bcVoiceBlob;
   const ext=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm';
