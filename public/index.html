@@ -5801,8 +5801,9 @@ function applyDRoute(route){
     </div>
    </section>
    <section id="bcFriendsPanel" class="bc-tab-panel" style="display:none;text-align:left">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">
-     <h3 style="margin:0;color:#1e3260">Trouver des amis</h3>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+     <button type="button" onclick="bcNavigate('home')" aria-label="Retour" style="width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:#252536;color:#fff;font-size:22px">←</button>
+     <h2 style="flex:1;margin:0;color:#fff;font-size:21px">Amis</h2>
      <button type="button" id="bcPeopleSearchToggle" aria-label="Ouvrir la recherche d’amis" title="Rechercher"
       style="display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:0;border-radius:50%;background:#1259C3;color:#fff">
       <svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round">
@@ -5810,17 +5811,18 @@ function applyDRoute(route){
       </svg>
      </button>
     </div>
-    <p style="margin:0 0 12px;color:#667085;font-size:13px">Recherche une personne par son nom ou son nom d’utilisateur BOPE.</p>
     <form id="bcPeopleSearchForm" style="display:none;gap:8px;margin-bottom:14px">
      <input id="bcPeopleSearchInput" type="search" maxlength="40" placeholder="Nom ou @utilisateur" autocomplete="off" style="flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:20px;padding:11px 14px;font-size:14px">
     </form>
     <div id="bcPeopleResults" aria-live="polite"><p style="color:#667085;font-size:13px">Entre un nom pour découvrir des utilisateurs BOPE.</p></div>
-    <div style="margin-bottom:14px">
-     <button type="button" onclick="bcNavigate('myfriends')" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;border:1px solid #263e5e;border-radius:13px;background:#10243d;color:#fff;text-align:left;font-size:15px;font-weight:800">
-      <span>👥 Mes amis</span><span aria-hidden="true" style="color:#8ebcff;font-size:20px">›</span>
-     </button>
+    <div role="tablist" aria-label="Sections des amis" style="display:flex;gap:8px;margin:0 0 18px">
+     <button type="button" role="tab" aria-selected="true" onclick="bcNavigate('friends')" style="flex:1;border:0;border-radius:22px;padding:10px 14px;background:#1259C3;color:#fff;font-size:13px;font-weight:800">Suggestions</button>
+     <button type="button" role="tab" aria-selected="false" onclick="bcNavigate('myfriends')" style="flex:1;border:0;border-radius:22px;padding:10px 14px;background:#292936;color:#d5d5df;font-size:13px;font-weight:800">Vos amis</button>
     </div>
-    <h4 style="margin:14px 0 10px;color:#fff;font-size:15px">📩 Demandes d’amitié reçues</h4>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 10px">
+     <h4 id="bcFriendRequestsTitle" style="margin:0;color:#fff;font-size:16px">Invitations (0)</h4>
+     <button type="button" onclick="document.getElementById('bcFriendRequestsList').scrollIntoView({behavior:'smooth',block:'start'})" style="border:0;background:transparent;color:#6EA8FF;font-size:13px;font-weight:800">Voir tout</button>
+    </div>
     <div id="bcFriendRequestsList" aria-live="polite" style="margin-bottom:14px"><p style="color:#d1dbea;font-size:13px">Chargement des demandes…</p></div>
     <div style="margin:4px 0 18px;padding:0;border:0;border-radius:0;background:transparent;color:inherit">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><h3 style="margin:0;color:#fff;font-size:16px">✨ Suggestions d’amis</h3><button type="button" onclick="bcLoadFriendSuggestions('permanent',true)" style="border:0;border-radius:16px;padding:7px 10px;background:#1877f2;color:#fff;font-size:11px;font-weight:700">Actualiser</button></div>
@@ -5829,9 +5831,16 @@ function applyDRoute(route){
 </div>
    </section>
    <section id="bcMyFriendsPanel" class="bc-tab-panel" style="display:none;text-align:left">
-    <button type="button" onclick="bcNavigate('friends')" style="border:0;border-radius:18px;padding:8px 13px;background:#172b45;color:#fff;font-weight:700;margin-bottom:14px">← Retour aux demandes</button>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+     <button type="button" onclick="bcNavigate('home')" aria-label="Retour" style="width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:#252536;color:#fff;font-size:22px">←</button>
+     <h2 style="flex:1;margin:0;color:#fff;font-size:21px">Amis</h2>
+    </div>
+    <div role="tablist" aria-label="Sections des amis" style="display:flex;gap:8px;margin:0 0 18px">
+     <button type="button" role="tab" aria-selected="false" onclick="bcNavigate('friends')" style="flex:1;border:0;border-radius:22px;padding:10px 14px;background:#292936;color:#d5d5df;font-size:13px;font-weight:800">Suggestions</button>
+     <button type="button" role="tab" aria-selected="true" onclick="bcNavigate('myfriends')" style="flex:1;border:0;border-radius:22px;padding:10px 14px;background:#1259C3;color:#fff;font-size:13px;font-weight:800">Vos amis</button>
+    </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
-     <h3 style="margin:0;color:#fff">👥 Mes amis</h3>
+     <h3 style="margin:0;color:#fff">Vos amis</h3>
      <span id="bcFriendsCount" style="border-radius:16px;padding:5px 10px;background:#17385c;color:#a9ceff;font-size:12px;font-weight:700">0 ami</span>
     </div>
     <div id="bcFriendsList" aria-live="polite" style="margin-bottom:20px">
@@ -7749,7 +7758,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
  rows.forEach(person=>{
   if(excluded.has(person.id)||bcFriendSuggestionIgnored.has(person.id))return;
   shown++;
-  const card=document.createElement('div');card.style.cssText='display:flex;align-items:center;gap:9px;padding:10px 9px;margin:7px 0;border:1px solid #263e5e;border-radius:12px;background:#132b49;color:#f4f7fb';
+  const card=document.createElement('div');card.style.cssText='display:flex;align-items:center;gap:9px;padding:12px;margin:8px 0;border:1px solid #303044;border-radius:14px;background:#1b1b2a;color:#fff';
   const avatar=person.avatar_url?document.createElement('img'):document.createElement('div');
   avatar.style.cssText='width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover;background:#e7efff;display:grid;place-items:center';
   if(person.avatar_url){avatar.src=person.avatar_url;avatar.alt='Photo de profil';}else avatar.textContent='👤';
@@ -7758,14 +7767,14 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   const username=document.createElement('small');username.textContent='@'+(person.username||'utilisateur');username.style.cssText='color:#c3d1e3;font-size:11px';
   info.append(name,username);
   const actions=document.createElement('div');actions.style.cssText='display:flex;flex-direction:column;gap:5px';
-  const add=document.createElement('button');add.type='button';add.textContent='Ajouter';add.style.cssText='border:0;border-radius:16px;padding:7px 10px;background:#1877f2;color:#fff;font-size:11px;font-weight:700';
+  const add=document.createElement('button');add.type='button';add.textContent='Ajouter';add.style.cssText='border:0;border-radius:18px;padding:8px 11px;background:#1259C3;color:#fff;font-size:12px;font-weight:800';
   add.addEventListener('click',async()=>{
    add.disabled=true;add.textContent='Envoi…';
    const {error:sendError}=await bcClient.from('bope_friend_requests').insert({sender_id:bcCurrentUser.id,recipient_id:person.id,status:'pending'});
    if(sendError){add.disabled=false;add.textContent='Ajouter';const note=document.createElement('small');note.textContent='Envoi impossible. Réessaie.';note.style.color='#b42318';actions.appendChild(note);return;}
    add.textContent='Demande envoyée';add.style.background='#e7f0ff';add.style.color='#1877f2';
   });
-  const ignore=document.createElement('button');ignore.type='button';ignore.textContent='Ignorer';ignore.style.cssText='border:1px solid #49617e;border-radius:16px;padding:6px 10px;background:#203a59;color:#e5edf7;font-size:11px;font-weight:700';
+  const ignore=document.createElement('button');ignore.type='button';ignore.textContent='Ignorer';ignore.style.cssText='border:0;border-radius:18px;padding:8px 11px;background:#343442;color:#fff;font-size:12px;font-weight:700';
   ignore.addEventListener('click',()=>{bcFriendSuggestionIgnored.add(person.id);card.remove();});
   actions.append(add,ignore);card.append(avatar,info,actions);box.appendChild(card);
  });
@@ -7788,6 +7797,8 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   else if(requestsBox){
    requestsBox.replaceChildren();
    const pending=requests||[];
+   const requestsTitle=byId('bcFriendRequestsTitle');
+   if(requestsTitle)requestsTitle.textContent='Invitations ('+pending.length+')';
    if(!pending.length){const empty=document.createElement('p');empty.textContent='Aucune demande d’amitié pour le moment.';empty.style.cssText='margin:0;padding:8px 0;color:#d1dbea;font-size:13px';requestsBox.appendChild(empty);}
    else{
     const {data:requestProfiles,error:requestProfilesError}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',pending.map(r=>r.sender_id));
@@ -7796,27 +7807,27 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
      const requestMap={};(requestProfiles||[]).forEach(p=>requestMap[p.id]=p);
      pending.forEach(request=>{
       const person=requestMap[request.sender_id]||{};
-      const row=document.createElement('div');row.dataset.friendRequestId=request.id;row.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.12)';
+      const row=document.createElement('div');row.dataset.friendRequestId=request.id;row.style.cssText='display:flex;align-items:center;gap:10px;padding:12px;margin:8px 0;border:1px solid #303044;border-radius:14px;background:#1b1b2a';
       const avatar=person.avatar_url?document.createElement('img'):document.createElement('div');
       avatar.style.cssText='width:48px;height:48px;flex:0 0 48px;border-radius:50%;object-fit:cover;background:#292342;display:grid;place-items:center';
       if(person.avatar_url){avatar.src=person.avatar_url;avatar.alt='Photo de profil';}else avatar.textContent='👤';
       const info=document.createElement('div');info.style.cssText='flex:1;min-width:0;color:#fff';
       const name=document.createElement('strong');name.textContent=person.display_name||'Utilisateur BOPE';name.style.cssText='display:block;font-size:14px';
-      const date=document.createElement('small');date.textContent=bcSafeDate(request.created_at);date.style.cssText='display:block;margin-top:4px;color:#c5bfd8;font-size:11px';
+      const date=document.createElement('small');date.textContent=bcSafeDate(request.created_at);date.style.cssText='display:block;margin-top:5px;color:#AEB2C0;font-size:12px';
       info.append(name,date);
       const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
-      const accept=document.createElement('button');accept.type='button';accept.textContent='Accepter';accept.style.cssText='border:0;border-radius:18px;padding:8px 11px;background:#1877f2;color:#fff;font-size:12px;font-weight:700';
-      const reject=document.createElement('button');reject.type='button';reject.textContent='Refuser';reject.style.cssText='border:1px solid #777;border-radius:18px;padding:8px 11px;background:#252525;color:#fff;font-size:12px';
+      const accept=document.createElement('button');accept.type='button';accept.textContent='Confirmer';accept.style.cssText='border:0;border-radius:18px;padding:9px 12px;background:#1259C3;color:#fff;font-size:12px;font-weight:800';
+      const reject=document.createElement('button');reject.type='button';reject.textContent='Supprimer';reject.style.cssText='border:0;border-radius:18px;padding:9px 12px;background:#343442;color:#fff;font-size:12px;font-weight:700';
       accept.addEventListener('click',async()=>{
        accept.disabled=true;reject.disabled=true;accept.textContent='…';
        const {error}=await bcClient.from('bope_friend_requests').update({status:'accepted'}).eq('id',request.id).eq('recipient_id',bcCurrentUser.id).eq('status','pending');
-       if(error){accept.disabled=false;reject.disabled=false;accept.textContent='Accepter';byId('bcAccountMessage').textContent='Impossible d’accepter : '+error.message;return;}
+       if(error){accept.disabled=false;reject.disabled=false;accept.textContent='Confirmer';byId('bcAccountMessage').textContent='Impossible d’accepter : '+error.message;return;}
        await window.bcLoadFriends();await window.bcLoadNotifications();
       });
       reject.addEventListener('click',async()=>{
        accept.disabled=true;reject.disabled=true;reject.textContent='…';
        const {error}=await bcClient.from('bope_friend_requests').update({status:'rejected'}).eq('id',request.id).eq('recipient_id',bcCurrentUser.id).eq('status','pending');
-       if(error){accept.disabled=false;reject.disabled=false;reject.textContent='Refuser';byId('bcAccountMessage').textContent='Impossible de refuser : '+error.message;return;}
+       if(error){accept.disabled=false;reject.disabled=false;reject.textContent='Supprimer';byId('bcAccountMessage').textContent='Impossible de refuser : '+error.message;return;}
        await window.bcLoadFriends();await window.bcLoadNotifications();
       });
       actions.append(accept,reject);row.append(avatar,info,actions);requestsBox.appendChild(row);
