@@ -8530,7 +8530,15 @@ window.bcLoadConversations=async function(){
   try{bcVoiceRecorder.stop();}catch(e){bcVoiceReset();}
  }
  bcVoiceButton.addEventListener('pointerdown',async e=>{
-  e.preventDefault();if(bcVoiceBlob){bcVoiceStatus.textContent='Envoie ou annule le vocal en attente';alert('Envoie ou annule le vocal en attente.');return;}bcVoiceButton.classList.add('bc-voice-pressing');bcVoiceCancelled=false;bcVoiceLocked=false;bcVoiceReleased=false;bcVoicePointer={id:e.pointerId,x:e.clientX,y:e.clientY};try{bcVoiceButton.setPointerCapture(e.pointerId);}catch(_){}
+  e.preventDefault();
+  bcVoiceButton.classList.add('bc-voice-pressing');
+  if(bcVoiceBlob){
+   bcVoiceStatus.textContent='Un vocal est déjà en attente. Envoie-le ou supprime-le.';
+   alert('Un vocal est déjà en attente. Envoie-le ou supprime-le.');
+   setTimeout(()=>bcVoiceButton.classList.remove('bc-voice-pressing'),180);
+   return;
+  }
+  bcVoiceCancelled=false;bcVoiceLocked=false;bcVoiceReleased=false;bcVoicePointer={id:e.pointerId,x:e.clientX,y:e.clientY};try{bcVoiceButton.setPointerCapture(e.pointerId);}catch(_){}
   await bcVoiceStart();
  });
  bcVoiceButton.addEventListener('pointermove',e=>{
