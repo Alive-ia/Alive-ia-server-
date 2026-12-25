@@ -5801,11 +5801,18 @@ function applyDRoute(route){
     </div>
    </section>
    <section id="bcFriendsPanel" class="bc-tab-panel" style="display:none;text-align:left">
-    <h3 style="margin:0 0 6px;color:#1e3260">🔎 Trouver des amis</h3>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">
+     <h3 style="margin:0;color:#1e3260">Trouver des amis</h3>
+     <button type="button" id="bcPeopleSearchToggle" aria-label="Ouvrir la recherche d’amis" title="Rechercher"
+      style="display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:0;border-radius:50%;background:#1259C3;color:#fff">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round">
+       <circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/>
+      </svg>
+     </button>
+    </div>
     <p style="margin:0 0 12px;color:#667085;font-size:13px">Recherche une personne par son nom ou son nom d’utilisateur BOPE.</p>
-    <form id="bcPeopleSearchForm" style="display:flex;gap:8px;margin-bottom:14px">
+    <form id="bcPeopleSearchForm" style="display:none;gap:8px;margin-bottom:14px">
      <input id="bcPeopleSearchInput" type="search" maxlength="40" placeholder="Nom ou @utilisateur" autocomplete="off" style="flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:20px;padding:11px 14px;font-size:14px">
-     <button type="submit" style="border:0;border-radius:20px;padding:0 17px;background:#1877f2;color:#fff;font-weight:700">Rechercher</button>
     </form>
     <div id="bcPeopleResults" aria-live="polite"><p style="color:#667085;font-size:13px">Entre un nom pour découvrir des utilisateurs BOPE.</p></div>
     <div style="margin-bottom:14px">
@@ -7516,6 +7523,35 @@ let bcNotificationTimer=null;
   const term=byId('bcPeopleSearchInput').value.trim().replace(/^@/,'');
   if(!term){byId('bcPeopleResults').textContent='Entre un nom ou un nom d’utilisateur.';return;}
   await window.bcSearchPeople(term);
+ });
+ const bcPeopleSearchForm=byId('bcPeopleSearchForm');
+ const bcPeopleSearchInput=byId('bcPeopleSearchInput');
+ const bcPeopleSearchToggle=byId('bcPeopleSearchToggle');
+ bcPeopleSearchToggle.addEventListener('click',()=>{
+  if(bcPeopleSearchForm.style.display==='none'){
+   bcPeopleSearchForm.style.display='flex';
+   bcPeopleSearchInput.focus();
+   return;
+  }
+  if(bcPeopleSearchInput.value.trim()&&bcPeopleSearchForm.dataset.searchSubmitted!=='true'){
+   bcPeopleSearchForm.requestSubmit();
+   return;
+  }
+  bcPeopleSearchForm.style.display='none';
+  bcPeopleSearchInput.blur();
+ });
+ bcPeopleSearchForm.addEventListener('submit',()=>{
+  bcPeopleSearchForm.dataset.searchSubmitted='true';
+ });
+ bcPeopleSearchInput.addEventListener('input',()=>{
+  bcPeopleSearchForm.dataset.searchSubmitted='false';
+ });
+ bcPeopleSearchInput.addEventListener('blur',()=>{
+  setTimeout(()=>{
+   if(!bcPeopleSearchInput.value.trim()){
+    bcPeopleSearchForm.style.display='none';
+   }
+  },0);
  });
  window.bcToggleGroupForm=function(show){
   const form=byId('bcCreateGroupForm');if(!form)return;
