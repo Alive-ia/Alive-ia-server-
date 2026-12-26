@@ -6710,7 +6710,7 @@ function applyDRoute(route){
      body.appendChild(replyButton);line.appendChild(body);commentsList.appendChild(line);
     });
    };
-    const updateCommentCount=()=>{comment.querySelector('.bc-action-label').textContent='Commenter'+(postComments.length?' · '+postComments.length:'');commentsTitle.textContent='Commentaires · '+postComments.length;};
+    const updateCommentCount=()=>{comment.querySelector('.bc-action-label').textContent='Commenter'+(postComments.length?' · '+postComments.length:'');commentsTitle.textContent='Commentaires · '+postComments.length;renderCommentsPreview();};
    const closeComments=()=>commentsPanel.classList.remove('is-open');
    const openComments=()=>{if(!bcCurrentUser){alert('Connecte-toi pour consulter et commenter.');return;}renderComments();commentsPanel.classList.add('is-open');commentsInput.focus();};
    commentsClose.addEventListener('click',closeComments);comment.addEventListener('click',openComments);
@@ -6815,7 +6815,14 @@ function applyDRoute(route){
     commentsPanel.style.cssText+=';position:relative;left:auto;right:auto;bottom:auto;z-index:1;width:100%;height:min(55vh,460px);max-height:460px;transform:none;transition:none;pointer-events:auto;border-radius:14px;margin-top:12px;box-shadow:none;';
     commentsPanel.classList.add('is-open');
    }
-   card.append(commentsPanel,sharePanel);list.appendChild(card);
+   const commentsPreview=document.createElement('div');commentsPreview.className='bc-comments-preview';
+   const renderCommentsPreview=()=>{
+    commentsPreview.replaceChildren();
+    postComments.slice(-2).forEach(row=>{const profile=(commentProfiles||{})[row.author_id]||{};const line=document.createElement('p');line.className='bc-comments-preview-line';const who=document.createElement('strong');who.textContent=profile.display_name||'Utilisateur BOPE';const text=document.createElement('span');text.textContent=' '+(row.content||'');line.append(who,text);commentsPreview.appendChild(line);});
+    if(postComments.length>2){const more=document.createElement('button');more.type='button';more.className='bc-comments-preview-more';more.textContent='Voir les '+(postComments.length-2)+' autres commentaires';more.addEventListener('click',()=>openComments());commentsPreview.appendChild(more);}
+   };
+   renderCommentsPreview();
+   card.append(commentsPreview,commentsPanel,sharePanel);list.appendChild(card);
    if(focusOptions&&focusOptions.openComments){
     if(bcCurrentUser)renderComments();
     if(focusOptions.notificationPage)commentsPanel.classList.add('is-open');
@@ -13544,4 +13551,11 @@ body:has(#bopeCreatorsPage.bc-conversation-open) #bopeSocialDiagnosticButton,bod
 <style id="bope-social-notif-badge">
 .bc-nav-icon{position:relative}
 .bc-nav-badge[hidden]{display:none!important}
+</style>
+<style id="bope-social-comments-preview">
+.bc-comments-preview{padding:2px 14px 8px;font-size:13px;color:#c5cde0}
+.bc-comments-preview-line{margin:4px 0;line-height:1.35;word-break:break-word}
+.bc-comments-preview-line strong{color:#fff;margin-right:4px}
+.bc-comments-preview-more{background:none;border:0;padding:4px 0;color:#6EA8FF;font-size:13px;font-weight:700;cursor:pointer}
+.bc-comments-preview:empty{display:none}
 </style>
