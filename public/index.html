@@ -13559,3 +13559,13 @@ body:has(#bopeCreatorsPage.bc-conversation-open) #bopeSocialDiagnosticButton,bod
 .bc-comments-preview-more{background:none;border:0;padding:4px 0;color:#6EA8FF;font-size:13px;font-weight:700;cursor:pointer}
 .bc-comments-preview:empty{display:none}
 </style>
+<style id="bope-social-comments-style">
+/* Les boutons flottants ne recouvrent plus « Envoyer » quand les commentaires sont ouverts */
+body:has(.bc-feed-comments-panel.is-open) #bcFeedTop,
+body:has(.bc-feed-comments-panel.is-open) #bcFeedRefresh{display:none!important}
+/* Panneau vide : hauteur réduite */
+.bc-feed-comments-panel:has(.bc-reel-comments-empty){height:auto;max-height:none}
+.bc-feed-comments-panel:has(.bc-reel-comments-empty) .bc-reel-comments-empty{padding:18px 14px}
+/* Envoyer en bleu BOPE */
+.bc-reel-comments-send{background:#1259C3!important}
+</style>
