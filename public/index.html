@@ -5224,6 +5224,7 @@ function applyDRoute(route){
     <div class="bc-story-modal" id="bcStoryModal" aria-hidden="true"><div class="bc-story-dialog"><button type="button" class="bc-story-close" onclick="bcCloseStoryModal()" aria-label="Fermer">✕</button><div id="bcStoryModalContent"></div></div></div>
     <div class="bc-feed-heading"><strong>Fil d’actualité</strong></div>
     <div class="bc-post-composer" id="bcPostComposer">
+     <div class="bc-post-fs-top"><button type="button" class="bc-post-fs-close" onclick="bcCloseComposer()" aria-label="Fermer">✕</button><button type="button" class="bc-post-fs-publish" onclick="document.getElementById('bcPostSubmit').click()">Publier</button></div>
      <h3 id="bcPostTitle">Créer une publication</h3>
      <textarea id="bcPostText" maxlength="5000" placeholder="À quoi penses-tu ?"></textarea>
      <div class="bc-post-style-box"><div class="bc-post-style-heading"><strong>🎨 Personnalise ta publication</strong><small>Choisis une couleur ou un motif</small></div><div class="bc-post-style-palette" id="bcPostStylePalette" role="group" aria-label="Couleur ou arrière-plan de la publication">
@@ -13500,4 +13501,17 @@ body:has(#bopeCreatorsPage.bc-conversation-open) #bopeSocialDiagnosticButton,bod
 #bopeCreatorsPage #bcMessagesPanel.bc-chat-fullscreen #bcVoiceButton.bc-voice-pressing{background:#1259C3!important;color:#fff!important;box-shadow:0 0 0 4px rgba(110,168,255,.35)!important;transform:scale(.94)!important}
 </style><style id="bope-social-profil-marge">
 #bopeCreatorsPage #bcPublicProfilePanel{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:0!important;padding-left:16px!important;padding-right:16px!important}
+</style>
+<style id="bope-social-composer-plein-ecran">
+@media (max-width:700px){
+ .bc-post-fs-top{display:none}
+ .bc-post-composer.show{position:fixed;inset:0;z-index:9500;display:flex!important;flex-direction:column;overflow-y:auto;margin:0!important;padding:0!important;border:0!important;background:#14172a!important;color:#f2f4fa!important}
+ .bc-post-composer.show .bc-post-fs-top{display:flex;align-items:center;gap:12px;height:56px;padding:0 14px;background:#1c2036;border-bottom:1px solid #2a2f4a;flex:none}
+ .bc-post-fs-close{width:36px;height:36px;border-radius:50%;border:0;background:#14172a;color:#f2f4fa;font-size:18px;cursor:pointer}
+ .bc-post-fs-publish{margin-left:auto;height:36px;padding:0 18px;border:0;border-radius:18px;background:#1259C3;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+ .bc-post-composer.show h3{margin:14px 14px 6px;font-size:17px;color:#f2f4fa}
+ .bc-post-composer.show textarea{flex:1 0 auto;min-height:200px;width:calc(100% - 28px);margin:0 14px;border-radius:14px;background:#1c2036;color:#f2f4fa;padding:14px;font-size:18px}
+ .bc-post-composer.show .bc-post-tools > .bc-post-cancel,.bc-post-composer.show .bc-post-tools > #bcPostSubmit{display:none!important}
+ .bc-post-composer.show .bc-post-tools{position:sticky;bottom:0;margin-top:auto;padding:10px 14px;background:#1c2036;border-top:1px solid #2a2f4a}
+}
 </style>
