@@ -8164,6 +8164,8 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    button.onclick=()=>window.bcSetPublicProfileTab(button.dataset.profileTab);
   });
   byId('bcPublicPostsLoadMore').onclick=()=>window.bcLoadPublicProfilePosts(true);
+  byId('bcPublicAvatar').onclick=()=>window.bcOpenPhotoViewer(profileId,'avatar',person.avatar_url||null);
+  byId('bcPublicCover').onclick=event=>{if(event.target.closest&&event.target.closest('button'))return;window.bcOpenPhotoViewer(profileId,'cover',person.cover_url||null);};
   await window.bcLoadPublicProfilePosts(false);
   if(profileOpenRequest!==bcPublicProfileOpenRequest)return;
  }; window.bcSearchPeople=async function(term){
@@ -9867,6 +9869,10 @@ window.bcCloseBlockedUsers=function(){
    if(coverFile)patch.cover_url=await uploadProfileImage(coverFile,'cover');
    const {error}=await bcClient.from('profiles').update(patch).eq('id',bcCurrentUser.id);
    if(error)throw error;
+   const photoRows=[];
+   if(patch.avatar_url)photoRows.push({profile_id:bcCurrentUser.id,kind:'avatar',photo_url:patch.avatar_url});
+   if(patch.cover_url)photoRows.push({profile_id:bcCurrentUser.id,kind:'cover',photo_url:patch.cover_url});
+   if(photoRows.length){const {error:historyError}=await bcClient.from('bope_profile_photos').insert(photoRows);if(historyError)console.warn('Historique des photos BOPE :',historyError.message);}
    byId('bcAvatarFile').value='';byId('bcCoverFile').value='';
    if(bcAvatarPreviewUrl){URL.revokeObjectURL(bcAvatarPreviewUrl);bcAvatarPreviewUrl=null;}
    if(bcCoverPreviewUrl){URL.revokeObjectURL(bcCoverPreviewUrl);bcCoverPreviewUrl=null;}
@@ -9886,6 +9892,45 @@ window.bcCloseBlockedUsers=function(){
  };
  window.bcChooseProfileImage=function(kind){
   const input=byId(kind==='avatar'?'bcAvatarFile':'bcCoverFile');if(input)input.click();
+ };
+ let bcPhotoViewerToken=0;
+ window.bcOpenPhotoViewer=async function(profileId,kind,fallbackUrl){
+  if(!profileId)return;
+  const isOwn=!!bcCurrentUser&&profileId===bcCurrentUser.id;
+  let viewer=byId('bcPhotoViewer');
+  if(!viewer){
+   viewer=document.createElement('div');viewer.id='bcPhotoViewer';viewer.hidden=true;viewer.setAttribute('role','dialog');viewer.setAttribute('aria-modal','true');
+   viewer.innerHTML='<div class="bcpv-top"><button type="button" class="bcpv-close" aria-label="Fermer">←</button><span class="bcpv-count"></span></div><div class="bcpv-stage"><img alt="" class="bcpv-img"></div><div class="bcpv-bottom"><button type="button" class="bcpv-prev" aria-label="Photo précédente">‹</button><button type="button" class="bcpv-edit" hidden>Modifier</button><button type="button" class="bcpv-next" aria-label="Photo suivante">›</button></div>';
+   document.body.appendChild(viewer);
+   viewer.querySelector('.bcpv-close').onclick=()=>window.bcClosePhotoViewer();
+   viewer.querySelector('.bcpv-prev').onclick=()=>viewer._go(-1);
+   viewer.querySelector('.bcpv-next').onclick=()=>viewer._go(1);
+   let swipeX=null;
+   viewer.addEventListener('touchstart',e=>{swipeX=e.touches[0].clientX;},{passive:true});
+   viewer.addEventListener('touchend',e=>{if(swipeX===null)return;const dx=e.changedTouches[0].clientX-swipeX;swipeX=null;if(Math.abs(dx)>50)viewer._go(dx<0?1:-1);},{passive:true});
+  }
+  const img=viewer.querySelector('.bcpv-img'),count=viewer.querySelector('.bcpv-count'),prev=viewer.querySelector('.bcpv-prev'),next=viewer.querySelector('.bcpv-next'),edit=viewer.querySelector('.bcpv-edit');
+  let photos=fallbackUrl?[fallbackUrl]:[],index=0;
+  const render=()=>{
+   if(!photos.length){img.removeAttribute('src');img.hidden=true;count.textContent='Aucune photo';}
+   else{img.hidden=false;img.src=photos[index];count.textContent=(index+1)+' / '+photos.length;}
+   prev.disabled=index<=0;next.disabled=index>=photos.length-1;
+  };
+  viewer._go=d=>{const n=index+d;if(n<0||n>=photos.length)return;index=n;render();};
+  edit.hidden=!isOwn;
+  edit.onclick=()=>{window.bcClosePhotoViewer();window.bcChooseProfileImage(kind);};
+  viewer.hidden=false;document.body.style.overflow='hidden';
+  render();
+  const token=++bcPhotoViewerToken;
+  const {data,error}=await bcClient.from('bope_profile_photos').select('photo_url').eq('profile_id',profileId).eq('kind',kind).order('created_at',{ascending:false}).limit(100);
+  if(token!==bcPhotoViewerToken||viewer.hidden)return;
+  if(error){console.warn('Historique des photos BOPE :',error.message);return;}
+  const urls=(data||[]).map(row=>row.photo_url).filter(Boolean);
+  if(urls.length){photos=urls;index=0;render();}
+ };
+ window.bcClosePhotoViewer=function(){
+  const viewer=byId('bcPhotoViewer');if(viewer)viewer.hidden=true;
+  bcPhotoViewerToken++;document.body.style.overflow='';
  };
  window.bcPreviewProfileImage=function(kind,file){
   if(!file)return;
@@ -11976,6 +12021,21 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bopeCreatorsPage #bcPublicProfilePanel .bc-public-profile-tabs button,#bopeCreatorsPage #bcPublicProfilePanel .bc-public-profile-tabs a{display:flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:46px!important;margin:0!important;padding:10px 3px!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:transparent!important;color:#aeb2c0!important;font:700 12px Arial,sans-serif!important;text-align:center!important;text-decoration:none!important}
 #bopeCreatorsPage #bcPublicProfilePanel .bc-public-profile-tabs button.active{border-bottom-color:#1259C3!important;color:#fff!important}
 @media(max-width:380px){#bopeCreatorsPage #bcPublicProfilePanel{padding:8px 16px 22px!important}#bopeCreatorsPage #bcPublicProfilePanel #bcPublicCover{height:164px!important}#bopeCreatorsPage #bcPublicProfilePanel .bc-self-avatar-wrap{width:104px!important;height:104px!important}#bopeCreatorsPage #bcPublicProfilePanel #bcPublicAvatar{width:104px!important;height:104px!important}#bopeCreatorsPage #bcPublicProfilePanel #bcPublicName{font-size:23px!important}}
+</style>
+<style id="bope-social-photo-viewer">
+#bcPublicAvatar,#bcPublicCover{cursor:pointer}
+#bcPhotoViewer{position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column}
+#bcPhotoViewer[hidden]{display:none}
+.bcpv-top{display:flex;align-items:center;gap:12px;padding:12px 14px;color:#fff}
+.bcpv-close{width:40px;height:40px;border:0;border-radius:50%;background:#1b1630;color:#fff;font-size:20px}
+.bcpv-count{font-weight:700;font-size:14px}
+.bcpv-stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 8px}
+.bcpv-img{max-width:100%;max-height:100%;object-fit:contain}
+.bcpv-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 22px}
+.bcpv-bottom button{border:0;border-radius:18px;background:#1b1630;color:#fff;font-size:18px;padding:8px 16px;min-width:48px}
+.bcpv-bottom button:disabled{opacity:.35}
+.bcpv-edit{font-size:14px!important;font-weight:700;background:#1259C3!important}
+.bcpv-edit[hidden]{display:none}
 </style>
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
