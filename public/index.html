@@ -5907,7 +5907,12 @@ function applyDRoute(route){
     </div>
    </section>
    <section id="bcPublicProfilePanel" class="bc-tab-panel" style="display:none;text-align:left">
-    <button id="bcPublicBackButton" type="button" onclick="bcNavigate('friends')" style="border:0;border-radius:18px;padding:8px 13px;background:#29213d;color:#f4efff;font-weight:700;margin-bottom:12px">← Retour</button>
+    <div id="bcPublicProfileTopbar" class="bc-public-topbar">
+     <button id="bcPublicBackButton" type="button" aria-label="Retour">←</button>
+     <strong id="bcPublicTopbarName">Profil BOPE</strong>
+     <button id="bcPublicProfileSearchButton" type="button" aria-label="Rechercher" onclick="bcOpenGlobalSearch()">⌕</button>
+     <button id="bcPublicProfileMoreButton" type="button" aria-label="Options" onclick="document.getElementById('bcPublicBlockButton').click()">⋯</button>
+    </div>
     <div id="bcPublicProfileHeader" class="bc-profile bc-self-profile" style="padding:12px;margin-bottom:14px">
      <div id="bcPublicCover" class="bc-profile-cover">
       <button id="bcCoverCameraButton" type="button" class="bc-self-camera bc-cover-camera" style="display:none" onclick="bcChooseProfileImage('cover')" aria-label="Modifier la couverture">📷</button>
@@ -5934,8 +5939,19 @@ function applyDRoute(route){
      <button id="bcPublicEditButton" type="button" class="bc-self-edit-button" style="display:none" onclick="bcToggleProfileEditor()">✏️ Modifier mon profil</button>
     </div>
     <div id="bcPublicProfileEditorHost"></div>
-    <h3 style="margin:0 0 10px;color:#fff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg><span>Publications</span></h3>
+    <div id="bcPublicProfileStats" class="bc-public-profile-stats"><span id="bcPublicPostsCount">Publications : …</span></div>
+    <nav id="bcPublicProfileTabs" class="bc-public-profile-tabs" aria-label="Publications du profil">
+     <button type="button" class="active" data-profile-tab="all">Tous</button>
+     <button type="button" data-profile-tab="photos">Photos</button>
+     <button type="button" data-profile-tab="reels">Reels</button>
+    </nav>
+    <section id="bcPublicFriendsSection" class="bc-public-friends-section">
+     <div class="bc-public-section-heading"><strong>Amis</strong><button id="bcPublicFriendsMore" type="button">Voir tout</button></div>
+     <div id="bcPublicFriendsList"><p>Chargement des amis…</p></div>
+    </section>
+    <h3 class="bc-public-posts-heading">Publications</h3>
     <div id="bcPublicPosts"><p style="color:#cfc5df;font-size:13px">Chargement des publications…</p></div>
+    <button id="bcPublicPostsLoadMore" type="button" style="display:none">Charger plus</button>
    </section>
    <div id="bcProfileSection" style="display:none">
     <main class="bc-menu-screen">
@@ -7558,6 +7574,7 @@ let bcNotificationTimer=null;
  byId('bcPeopleSearchBack').addEventListener('click',()=>{
   clearTimeout(bcPeopleSearchTimer);
   bcPeopleSearchRequest++;
+   bcPublicProfileReturnToSearch=false;
   byId('bcPeopleResults').replaceChildren();
   bcPeopleSearchPanel.style.display='none';
   byId('bopeCreatorsPage').classList.remove('bc-people-search-open');
@@ -7909,9 +7926,73 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   }
   button.disabled=false;
  };
- window.bcOpenPublicProfile=async function(profileId){
+ let bcPublicProfileReturnToSearch=false;
+ let bcPublicProfileCurrentId=null;
+ let bcPublicProfileCurrentTab='all';
+ let bcPublicProfileOffset=0;
+ let bcPublicProfileRequest=0;
+ let bcPublicProfileOpenRequest=0;
+ window.bcSetPublicProfileTab=function(tab){
+  if(!['all','photos','reels'].includes(tab)||!bcPublicProfileCurrentId)return;
+  bcPublicProfileCurrentTab=tab;bcPublicProfileOffset=0;
+  byId('bcPublicProfileTabs').querySelectorAll('button').forEach(button=>button.classList.toggle('active',button.dataset.profileTab===tab));
+  window.bcLoadPublicProfilePosts(false);
+ };
+ window.bcLoadPublicProfilePosts=async function(append){
+  if(!bcClient||!bcPublicProfileCurrentId)return;
+  const requestId=++bcPublicProfileRequest;
+  const profileId=bcPublicProfileCurrentId,tab=bcPublicProfileCurrentTab,offset=append?bcPublicProfileOffset:0;
+  const list=byId('bcPublicPosts'),more=byId('bcPublicPostsLoadMore');
+  more.disabled=true;more.textContent='Chargement…';
+  if(!append)list.textContent='Chargement des publications…';
+  let query=bcClient.from('bope_posts')
+   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,created_at,profiles(display_name,username,avatar_url)')
+   .eq('author_id',profileId);
+  if(tab==='reels')query=query.eq('media_type','video');
+  if(tab==='photos')query=query.not('media_url','is',null).neq('media_type','video');
+  const {data:posts,error}=await query.order('created_at',{ascending:false}).range(offset,offset+19);
+  if(requestId!==bcPublicProfileRequest)return;
+  if(error){
+   if(!append)list.textContent='Impossible de charger les publications.';
+   more.style.display='none';more.disabled=false;more.textContent='Charger plus';return;
+  }
+  if(!posts||!posts.length){
+   if(!append)list.textContent=tab==='all'?'Aucune publication pour le moment.':tab==='photos'?'Aucune photo pour le moment.':'Aucun Reel pour le moment.';
+   more.style.display='none';more.disabled=false;more.textContent='Charger plus';return;
+  }
+  const ids=posts.map(post=>post.id);
+  const [reactionResult,commentResult,shareResult]=await Promise.all([
+   bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').in('post_id',ids),
+   bcClient.from('bope_post_comments').select('id,post_id,author_id,content,created_at,updated_at,parent_comment_id').in('post_id',ids).order('created_at',{ascending:true}),
+   bcClient.from('bope_post_shares').select('id,post_id,user_id,comment,created_at').in('post_id',ids)
+  ]);
+  if(requestId!==bcPublicProfileRequest)return;
+  const reactions=reactionResult.data||[],comments=commentResult.data||[],shares=shareResult.data||[];
+  const commentProfiles={},shareCounts={};
+  const commentAuthorIds=[...new Set(comments.map(row=>row.author_id).filter(Boolean))];
+  if(commentAuthorIds.length){
+   const {data:profiles}=await bcClient.from('profiles').select('id,display_name,avatar_url').in('id',commentAuthorIds);
+   if(requestId!==bcPublicProfileRequest)return;
+   (profiles||[]).forEach(profile=>commentProfiles[profile.id]=profile);
+  }
+  shares.forEach(row=>shareCounts[row.post_id]=(shareCounts[row.post_id]||0)+1);
+  bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts,list,null,append);
+  bcPublicProfileOffset=offset+posts.length;
+  more.style.display=posts.length===20?'block':'none';
+  more.disabled=false;more.textContent='Charger plus';
+ }; window.bcOpenPublicProfile=async function(profileId){
   if(!bcClient||!profileId)return;
+  const profileOpenRequest=++bcPublicProfileOpenRequest;
+  bcPublicProfileRequest++;
+  bcPublicProfileCurrentId=profileId;bcPublicProfileCurrentTab='all';bcPublicProfileOffset=0;
+  byId('bcPublicPostsLoadMore').style.display='none';
+  byId('bcPublicProfileTabs').querySelectorAll('button').forEach(button=>button.classList.toggle('active',button.dataset.profileTab==='all'));
+  byId('bcPublicFriendsList').textContent='Chargement des amis…';
+  byId('bcPublicFriendsMore').style.display='none';
+  byId('bcPublicFriendsMore').disabled=false;
+  byId('bcPublicFriendsMore').textContent='Voir tout';
   byId('bcFriendsPanel').style.display='none';
+  byId('bcPeopleSearchPanel').style.display='none';
   byId('bcMyFriendsPanel').style.display='none';
   byId('bcTabPanel').style.display='none';
   byId('bcPublicProfilePanel').style.display='block';
@@ -7922,6 +8003,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   const {data:person,error}=await bcClient.from('profiles')
    .select('id,display_name,username,bio,avatar_url,cover_url,account_type,business_name,business_category,business_description')
    .eq('id',profileId).maybeSingle();
+  if(profileOpenRequest!==bcPublicProfileOpenRequest)return;
   if(error||!person){
    byId('bcPublicName').textContent='Profil indisponible';
    byId('bcPublicBio').textContent='Ce profil est introuvable.';
@@ -7949,6 +8031,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
      bcClient.from('bope_friend_requests').select('id').eq('sender_id',bcCurrentUser.id).eq('recipient_id',profileId).eq('status','pending').maybeSingle(),
      bcClient.from('bope_friend_requests').select('id').eq('sender_id',profileId).eq('recipient_id',bcCurrentUser.id).eq('status','pending').maybeSingle()
     ]);
+    if(profileOpenRequest!==bcPublicProfileOpenRequest)return;
     const alreadyFriends=(friendResult.data||[]).some(row=>(row.user_one===bcCurrentUser.id&&row.user_two===profileId)||(row.user_one===profileId&&row.user_two===bcCurrentUser.id));
     if(alreadyFriends){friendButton.textContent='✓ Amis';friendButton.disabled=true;}
     else if(sentResult.data){friendButton.textContent='Demande envoyée';friendButton.disabled=true;}
@@ -7958,6 +8041,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
      friendButton.onclick=async()=>{
       friendButton.disabled=true;friendButton.textContent='Envoi…';
       const {error:sendError}=await bcClient.from('bope_friend_requests').insert({sender_id:bcCurrentUser.id,recipient_id:profileId,status:'pending'});
+      if(profileOpenRequest!==bcPublicProfileOpenRequest)return;
       if(sendError){friendButton.disabled=false;friendButton.textContent=sendError.code==='23505'?'Demande déjà envoyée':'Réessayer';return;}
       friendButton.textContent='Demande envoyée';
      };
@@ -7969,6 +8053,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    blockButton.disabled=false;blockButton.textContent='Bloquer';blockButton.style.background='#8f2525';
    if(bcCurrentUser&&!isOwnProfile){
     const {data:existingBlock,error:blockCheckError}=await bcClient.from('bope_blocked_users').select('id').eq('blocker_id',bcCurrentUser.id).eq('blocked_id',profileId).maybeSingle();
+    if(profileOpenRequest!==bcPublicProfileOpenRequest)return;
     if(blockCheckError){blockButton.textContent='Blocage indisponible';blockButton.disabled=true;}
     else if(existingBlock){blockButton.textContent='✓ Débloquer';blockButton.style.background='#59417d';}
    }
@@ -7976,8 +8061,15 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
 
   const backButton=byId('bcPublicBackButton');
   if(backButton){
-   backButton.textContent=isOwnProfile?'← Retour au menu':'← Retour aux amis';
-   backButton.onclick=()=>window.bcNavigate(isOwnProfile?'menu':'friends');
+   backButton.onclick=()=>{
+    bcPublicProfileOpenRequest++;bcPublicProfileRequest++;
+    byId('bcPublicProfilePanel').style.display='none';
+    if(bcPublicProfileReturnToSearch){
+     byId('bcPeopleSearchPanel').style.display='block';
+     byId('bcFriendsPanel').style.display='none';
+     byId('bopeCreatorsPage').classList.add('bc-people-search-open');
+    }else window.bcNavigate(isOwnProfile?'menu':'friends');
+   };
   }
   ['bcCoverCameraButton','bcAvatarCameraButton','bcPublicEditButton'].forEach(id=>{
    const el=byId(id);if(el)el.style.display=isOwnProfile?'':'none';
@@ -7995,12 +8087,48 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
 
   const friendCount=byId('bcPublicFriendsCount');
   const friendsIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17 4.5a3.5 3.5 0 0 1 0 6.8"/></svg>';
-  if(friendCount){
-   friendCount.innerHTML=friendsIcon+'<span>Amis : …</span>';
-   const {data:friendLinks,error:friendErr}=await bcClient.from('bope_friendships').select('id').or('user_one.eq.'+profileId+',user_two.eq.'+profileId);
-   friendCount.innerHTML=friendsIcon+'<span>Amis : '+(!friendErr?(friendLinks||[]).length:'—')+'</span>';
-  }
-
+  const [postCountResult,publicFriendsResult]=await Promise.all([
+   bcClient.from('bope_posts').select('id',{count:'exact',head:true}).eq('author_id',profileId),
+   bcClient.rpc('bope_get_public_friends',{p_user_id:profileId,p_limit:50,p_offset:0})
+  ]);
+  if(profileOpenRequest!==bcPublicProfileOpenRequest)return;
+  const publicFriendRows=publicFriendsResult.data||[];
+  if(friendCount)friendCount.innerHTML=friendsIcon+'<span>Amis : '+(publicFriendsResult.error?'—':publicFriendRows.length===50?'50+':publicFriendRows.length)+'</span>';
+  byId('bcPublicPostsCount').textContent='Publications : '+(postCountResult.error?'—':postCountResult.count??0);
+  const friendsList=byId('bcPublicFriendsList');friendsList.replaceChildren();
+  const renderFriendRows=rows=>(rows||[]).forEach(person=>{
+   const row=document.createElement('button');row.type='button';row.className='bc-public-friend-row';
+   const avatar=document.createElement('img');avatar.src=person.avatar_url||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" rx="50" fill="#203650"/><text x="50" y="62" text-anchor="middle" font-size="38" font-family="Arial" font-weight="700" fill="#fff">'+bcProfileInitials(person.display_name)+'</text></svg>');avatar.alt='';avatar.loading='lazy';
+   avatar.onerror=function(){this.onerror=null;this.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" rx="50" fill="#203650"/><circle cx="50" cy="35" r="17" fill="#fff"/><path d="M17 91a33 33 0 0 1 66 0" fill="#fff"/></svg>');};
+   const identity=document.createElement('span');identity.className='bc-public-friend-identity';
+   const name=document.createElement('span');name.textContent=person.display_name||'Utilisateur BOPE';
+   const handle=document.createElement('small');handle.textContent='@'+(person.username||'utilisateur');
+   identity.append(name,handle);row.append(avatar,identity);
+   row.addEventListener('click',()=>window.bcOpenPublicProfile(person.id));friendsList.appendChild(row);
+  });
+  if(publicFriendsResult.error)friendsList.textContent='Impossible de charger les amis.';
+  else if(!publicFriendsResult.data?.length)friendsList.textContent='Aucun ami public à afficher.';
+  else renderFriendRows(publicFriendRows.slice(0,8));
+  let bcPublicFriendsOffset=50;
+  let bcPublicFriendsPreviewExpanded=false;
+  const friendsMore=byId('bcPublicFriendsMore');
+  friendsMore.style.display=publicFriendRows.length>8?'inline-flex':'none';
+  friendsMore.onclick=async()=>{
+   if(!bcPublicFriendsPreviewExpanded){
+    renderFriendRows(publicFriendRows.slice(8));
+    bcPublicFriendsPreviewExpanded=true;
+    friendsMore.textContent='Voir plus';
+    friendsMore.style.display=publicFriendRows.length===50?'inline-flex':'none';
+    return;
+   }
+   friendsMore.disabled=true;friendsMore.textContent='Chargement…';
+   const {data,error}=await bcClient.rpc('bope_get_public_friends',{p_user_id:profileId,p_limit:50,p_offset:bcPublicFriendsOffset});
+   if(profileOpenRequest!==bcPublicProfileOpenRequest){friendsMore.disabled=false;return;}
+   if(error){friendsMore.textContent='Réessayer';friendsMore.disabled=false;return;}
+   renderFriendRows(data);bcPublicFriendsOffset+=(data||[]).length;
+   friendsMore.style.display=(data||[]).length===50?'inline-flex':'none';
+   friendsMore.textContent='Voir plus';friendsMore.disabled=false;
+  };
   byId('bcPublicName').textContent=person.display_name||'Utilisateur BOPE';
   byId('bcPublicUsername').textContent='@'+(person.username||'utilisateur');
   const bio=byId('bcPublicBio');
@@ -8023,31 +8151,17 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    byId('bcPublicBusinessCategory').textContent=person.business_category||'';
    byId('bcPublicBusinessDescription').textContent=person.business_description||'';
   }
+  byId('bcPublicAvatar').onerror=function(){this.onerror=null;this.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" rx="50" fill="#203650"/><circle cx="50" cy="35" r="17" fill="#fff"/><path d="M17 91a33 33 0 0 1 66 0" fill="#fff"/></svg>');};
   byId('bcPublicAvatar').src=person.avatar_url||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" rx="50" fill="#203650"/><text x="50" y="62" text-anchor="middle" font-size="38" font-family="Arial" font-weight="700" fill="#fff">'+bcProfileInitials(person.display_name)+'</text></svg>');
   byId('bcPublicCover').style.backgroundImage=person.cover_url?'url("'+person.cover_url.replace(/"/g,'%22')+'")':'';
 
-  // Réutilise le moteur de rendu du fil : actions, menu, vidéos et téléchargements identiques.
-  const {data:posts,error:postsError}=await bcClient.from('bope_posts')
-   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,created_at,profiles(display_name,username,avatar_url)')
-   .eq('author_id',profileId).order('created_at',{ascending:false}).limit(50);
-  const list=byId('bcPublicPosts');list.replaceChildren();
-  if(postsError){list.textContent='Impossible de charger les publications.';return;}
-  if(!posts||!posts.length){list.textContent='Aucune publication pour le moment.';return;}
-  const ids=posts.map(post=>post.id);
-  const [reactionResult,commentResult,shareResult]=await Promise.all([
-   bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').in('post_id',ids),
-   bcClient.from('bope_post_comments').select('id,post_id,author_id,content,created_at,updated_at,parent_comment_id').in('post_id',ids).order('created_at',{ascending:true}),
-   bcClient.from('bope_post_shares').select('id,post_id,user_id,comment,created_at').in('post_id',ids)
-  ]);
-  const reactions=reactionResult.data||[],comments=commentResult.data||[],shares=shareResult.data||[];
-  const commentProfiles={},shareCounts={};
-  const commentAuthorIds=[...new Set(comments.map(row=>row.author_id).filter(Boolean))];
-  if(commentAuthorIds.length){
-   const {data:profiles}=await bcClient.from('profiles').select('id,display_name,avatar_url').in('id',commentAuthorIds);
-   (profiles||[]).forEach(profile=>commentProfiles[profile.id]=profile);
-  }
-  shares.forEach(row=>shareCounts[row.post_id]=(shareCounts[row.post_id]||0)+1);
-  bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts,list);
+  byId('bcPublicTopbarName').textContent=person.display_name||'Profil BOPE';
+  byId('bcPublicProfileTabs').querySelectorAll('button').forEach(button=>{
+   button.onclick=()=>window.bcSetPublicProfileTab(button.dataset.profileTab);
+  });
+  byId('bcPublicPostsLoadMore').onclick=()=>window.bcLoadPublicProfilePosts(true);
+  await window.bcLoadPublicProfilePosts(false);
+  if(profileOpenRequest!==bcPublicProfileOpenRequest)return;
  }; window.bcSearchPeople=async function(term){
   const box=byId('bcPeopleResults');
   const requestId=++bcPeopleSearchRequest;
@@ -8092,7 +8206,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    addHighlightedText(handle,'@'+(person.username||'utilisateur'));
    info.append(name,handle);
    row.append(avatar,info);
-   row.addEventListener('click',()=>window.bcOpenPublicProfile(person.id));
+   row.addEventListener('click',()=>{bcPublicProfileReturnToSearch=true;window.bcOpenPublicProfile(person.id);});
    box.appendChild(row);
   });
  };
@@ -9528,6 +9642,7 @@ window.bcCloseBlockedUsers=function(){
   const safeEl=id=>{try{return document.getElementById(id)||null;}catch(_){return null;}};
   const setDisplay=(id,value)=>{const el=safeEl(id);if(el)try{el.style.display=value;}catch(_){}};
   if(!bcAllowedNavigationTabs.has(tab))return;
+  if(tab==='menu'||tab==='friends')bcPublicProfileReturnToSearch=false;
   if(tab==='impact'&&bcAccountType!=='professional')tab='menu';
   if(bcNavigationDispatching){bcQueuedNavigation=tab;return;}
   bcNavigationDispatching=true;
@@ -11733,6 +11848,25 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 #bopeCreatorsPage #bcPublicProfilePanel #bcLegacyProfileEditor select{background:#13243b!important;color:#fff!important;border:1px solid #46536b!important}
 #bopeCreatorsPage #bcPublicProfilePanel #bcPublicPosts .bc-post-card{background:#1b1630;color:#f3f0fa;border:1px solid #302744}
 #bopeCreatorsPage #bcPublicProfilePanel #bcPublicPosts .bc-post-card p{color:#f3f0fa}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-topbar{display:flex;align-items:center;gap:9px;position:sticky;top:0;z-index:5;padding:8px 0 12px;background:#0c0a18}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-topbar button{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:50%;background:#1b1630;color:#fff;font-size:22px}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-topbar strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-size:17px}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-profile-stats{margin:0 0 10px;color:#fff;font-size:13px}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-profile-tabs{display:flex;gap:5px;margin:0 0 14px;border-bottom:1px solid #302744}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-profile-tabs button{flex:1;padding:11px 6px;border:0;border-bottom:3px solid transparent;background:transparent;color:#aeb2c0;font-weight:700}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-profile-tabs button.active{border-bottom-color:#1259C3;color:#fff}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-friends-section{margin:0 0 18px;padding:12px;border:1px solid #302744;border-radius:14px;background:#1b1630}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#fff}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-section-heading button{border:0;background:transparent;color:#6ea8ff;font-weight:700}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicFriendsList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-friend-row{display:flex;align-items:center;gap:8px;min-width:0;padding:7px;border:1px solid #302744;border-radius:10px;background:#29213d;color:#fff;text-align:left}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-friend-row img{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;background:#1b1630}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-friend-identity{display:flex;flex-direction:column;min-width:0;gap:3px;overflow-wrap:anywhere}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-friend-identity small{color:#aeb2c0;font-size:11px}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicFriendButton{background:#1259C3!important;border:0!important;color:#fff!important}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicMessageButton{background:#29213d!important;border:1px solid #1259C3!important;color:#fff!important}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-posts-heading{margin:0 0 10px;color:#fff}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicPostsLoadMore{display:block;width:100%;margin:12px 0;padding:12px;border:1px solid #302744;border-radius:12px;background:#1b1630;color:#fff;font-weight:700}
 @media(max-width:380px){
  #bopeCreatorsPage #bcPublicProfilePanel #bcPublicCover{height:116px}
  #bopeCreatorsPage #bcPublicProfilePanel .bc-profile-head{gap:8px}
