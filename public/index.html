@@ -5921,14 +5921,17 @@ function applyDRoute(route){
       <div class="bc-profile-info">
        <span class="bc-self-avatar-wrap"><img id="bcPublicAvatar" class="bc-profile-avatar" src="" alt="Photo de profil"><button id="bcAvatarCameraButton" type="button" class="bc-self-camera bc-avatar-camera" style="display:none" onclick="bcChooseProfileImage('avatar')" aria-label="Modifier la photo de profil">📷</button></span>
        <strong id="bcPublicName">Utilisateur BOPE</strong><span id="bcPublicUsername" class="bc-handle">@utilisateur</span>
+       <span id="bcPublicFriendsCount">👥 Amis : …</span>
       </div>
       <span id="bcPublicType" class="bc-small">Compte personnel</span>
+      <div class="bc-public-actions">
       <button id="bcPublicMessageButton" type="button" onclick="bcMessagePublicProfile()" style="border:0;border-radius:18px;padding:9px 13px;background:#59417d;color:#fff;font-size:12px;font-weight:700;margin-top:8px">💬 Envoyer un message</button>
       <button id="bcPublicFriendButton" type="button" style="display:none;border:1px solid #655080;border-radius:11px;padding:9px 13px;background:#29213d;color:#fff;font-size:12px;font-weight:750;margin:8px 6px 0 0">＋ Ajouter en ami</button>
+      </div>
       <button id="bcPublicBlockButton" type="button" onclick="bcToggleBlockPublicPerson()" style="display:none;border:0;border-radius:18px;padding:9px 13px;background:#8f2525;color:#fff;font-size:12px;font-weight:700;margin:8px 0 0 6px">🚫 Bloquer</button>
      </div>
      <div id="bcPublicIdentityMeta" class="bc-public-identity-meta">
-      <span id="bcPublicFriendsCount">👥 Amis : …</span><span id="bcPublicEmail" style="display:none"></span>
+      <span id="bcPublicEmail" style="display:none"></span>
      </div>
      <p id="bcPublicBio" class="bc-muted" style="margin:10px 0 0">Aucune présentation pour le moment.</p>
      <div id="bcPublicBusinessInfo" style="display:none;margin-top:10px;padding:10px;border-radius:10px;background:#29213d;color:#f4efff">
@@ -5941,9 +5944,10 @@ function applyDRoute(route){
     <div id="bcPublicProfileEditorHost"></div>
     <div id="bcPublicProfileStats" class="bc-public-profile-stats"><span id="bcPublicPostsCount">Publications : …</span></div>
     <nav id="bcPublicProfileTabs" class="bc-public-profile-tabs" aria-label="Publications du profil">
-     <button type="button" class="active" data-profile-tab="all">Tous</button>
+     <button type="button" class="active" data-profile-tab="all">Publications</button>
      <button type="button" data-profile-tab="photos">Photos</button>
      <button type="button" data-profile-tab="reels">Reels</button>
+     <a href="#bcPublicFriendsSection">Amis</a>
     </nav>
     <section id="bcPublicFriendsSection" class="bc-public-friends-section">
      <div class="bc-public-section-heading"><strong>Amis</strong><button id="bcPublicFriendsMore" type="button">Voir tout</button></div>
@@ -11952,6 +11956,27 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 }
 </style>
 
+<style id="bope-social-public-profile-facebook">
+#bopeCreatorsPage #bcPublicProfilePanel{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:0!important;padding:8px 16px 24px!important}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicProfileHeader{width:100%!important;margin:0 0 16px!important;padding:0 0 12px!important}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicCover{height:184px!important;margin:0!important;border:0!important;border-radius:12px!important}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-profile-head{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;margin:0!important}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-profile-info{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;width:100%!important}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-self-avatar-wrap{position:relative!important;z-index:2!important;display:block!important;width:116px!important;height:116px!important;margin:-58px 0 0 0!important}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicAvatar{display:block!important;width:116px!important;height:116px!important;border:4px solid #0c0a18!important;border-radius:50%!important;object-fit:cover!important}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicName{margin:2px 0 0!important;font-size:25px!important;line-height:1.2!important;font-weight:850!important}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicUsername{margin:0!important;color:#aeb2c0!important;font-size:14px!important}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicFriendsCount{display:inline-flex!important;align-items:center!important;gap:6px!important;min-height:0!important;margin:2px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#6ea8ff!important;font-size:13px!important;font-weight:750!important}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicType{margin:2px 0 0!important}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-actions{display:flex!important;align-items:stretch!important;gap:8px!important;width:100%!important;margin:2px 0 0!important}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-actions #bcPublicFriendButton,#bopeCreatorsPage #bcPublicProfilePanel .bc-public-actions #bcPublicMessageButton{flex:1 1 0!important;width:0!important;min-width:0!important;min-height:42px!important;margin:0!important;padding:9px 5px!important;justify-content:center!important;text-align:center!important;white-space:nowrap!important;font-size:12px!important}
+#bopeCreatorsPage #bcPublicProfilePanel #bcPublicBlockButton{align-self:flex-start!important;margin:0!important}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-identity-meta{display:none!important}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-profile-tabs{display:flex!important;align-items:stretch!important;gap:0!important;width:100%!important;margin:0 0 14px!important;border-bottom:1px solid #302744!important}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-profile-tabs button,#bopeCreatorsPage #bcPublicProfilePanel .bc-public-profile-tabs a{display:flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:46px!important;margin:0!important;padding:10px 3px!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:transparent!important;color:#aeb2c0!important;font:700 12px Arial,sans-serif!important;text-align:center!important;text-decoration:none!important}
+#bopeCreatorsPage #bcPublicProfilePanel .bc-public-profile-tabs button.active{border-bottom-color:#1259C3!important;color:#fff!important}
+@media(max-width:380px){#bopeCreatorsPage #bcPublicProfilePanel{padding:8px 16px 22px!important}#bopeCreatorsPage #bcPublicProfilePanel #bcPublicCover{height:164px!important}#bopeCreatorsPage #bcPublicProfilePanel .bc-self-avatar-wrap{width:104px!important;height:104px!important}#bopeCreatorsPage #bcPublicProfilePanel #bcPublicAvatar{width:104px!important;height:104px!important}#bopeCreatorsPage #bcPublicProfilePanel #bcPublicName{font-size:23px!important}}
+</style>
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
 #bopeSportsPage .bs-wrap{background:radial-gradient(ellipse at 50% -12%,#145b32 0%,#0a2e1a 48%,#061d11 100%);padding-top:12px}
