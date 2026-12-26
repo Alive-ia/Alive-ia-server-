@@ -6966,8 +6966,18 @@ function applyDRoute(route){
   if(error){byId('bcPostStatus').textContent='Impossible de charger les publications : '+error.message;bcFeedPageBusy=false;if(moreButton){moreButton.disabled=false;moreButton.textContent='Réessayer';}return;}
   if(!sharedPostId){bcFeedPageOffset=(appendPage?bcFeedPageOffset:0)+(data||[]).length;bcFeedHasMore=(data||[]).length===BC_FEED_PAGE_SIZE;}
   let posts=data||[];
-  if(bcCurrentUser&&posts.length){
-   const {data:feedbackRows,error:feedbackError}=await bcClient.from('bope_post_feedback').select('post_id,author_id,feedback_type').eq('user_id',bcCurrentUser.id);
+  // Étape 1 (vitesse) : les requêtes indépendantes partent en parallèle au lieu de se suivre.
+  const requestedPostIds=posts.map(p=>p.id);
+  const [feedbackResponse,dataResponse]=await Promise.all([
+   bcCurrentUser&&posts.length?bcClient.from('bope_post_feedback').select('post_id,author_id,feedback_type').eq('user_id',bcCurrentUser.id):Promise.resolve(null),
+   requestedPostIds.length?Promise.all([
+    bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').in('post_id',requestedPostIds),
+    bcClient.from('bope_post_comments').select('id,post_id,author_id,content,created_at,updated_at').in('post_id',requestedPostIds).order('created_at',{ascending:true}),
+    bcClient.from('bope_post_shares').select('id,post_id,user_id,comment,created_at').in('post_id',requestedPostIds).order('created_at',{ascending:false})
+   ]):Promise.resolve(null)
+  ]);
+  if(feedbackResponse){
+   const {data:feedbackRows,error:feedbackError}=feedbackResponse;
    if(!feedbackError){
     const hiddenPostIds=new Set((feedbackRows||[]).filter(row=>row.feedback_type==='not_interested').map(row=>row.post_id).filter(Boolean));
     const hiddenAuthorIds=new Set((feedbackRows||[]).filter(row=>row.feedback_type==='less_from_author').map(row=>row.author_id).filter(Boolean));
@@ -6976,15 +6986,30 @@ function applyDRoute(route){
   }
   let ids=posts.map(p=>p.id),alreadyShownPostIds=new Set();
   let reactions=[],comments=[],commentProfiles={},postShares=[],shareProfiles={},shareCounts={};
-  if(ids.length){
-   const {data:reactionData,error:reactionError}=await bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').in('post_id',ids);
-   if(reactionError){byId('bcPostStatus').textContent='Réactions indisponibles : '+reactionError.message;}else reactions=reactionData||[];
-   const {data:commentData,error:commentError}=await bcClient.from('bope_post_comments').select('id,post_id,author_id,content,created_at,updated_at').in('post_id',ids).order('created_at',{ascending:true});
+  if(ids.length&&dataResponse){
+   const idSet=new Set(ids);
+   const [reactionResponse,commentResponse,shareResponse]=dataResponse;
+   const {data:reactionData,error:reactionError}=reactionResponse;
+   if(reactionError){byId('bcPostStatus').textContent='Réactions indisponibles : '+reactionError.message;}else reactions=(reactionData||[]).filter(r=>idSet.has(r.post_id));
+   const {data:commentData,error:commentError}=commentResponse;
    if(commentError){byId('bcPostStatus').textContent='Commentaires indisponibles : '+commentError.message;}
-   else{comments=commentData||[];const authorIds=[...new Set(comments.map(c=>c.author_id))];if(authorIds.length){const {data:profiles,error:profilesError}=await bcClient.from('profiles').select('id,display_name,avatar_url').in('id',authorIds);if(profilesError){byId('bcPostStatus').textContent='Profils des commentateurs indisponibles : '+profilesError.message;}else(profiles||[]).forEach(p=>{commentProfiles[p.id]=p;});}}
-   const {data:shareRows,error:shareError}=await bcClient.from('bope_post_shares').select('id,post_id,user_id,comment,created_at').in('post_id',ids).order('created_at',{ascending:false});
+   else comments=(commentData||[]).filter(c=>idSet.has(c.post_id));
+   const {data:shareRows,error:shareError}=shareResponse;
    if(shareError)byId('bcPostStatus').textContent='Repartages momentanément indisponibles : '+shareError.message;
-   else{postShares=shareRows||[];postShares.forEach(row=>{shareCounts[row.post_id]=(shareCounts[row.post_id]||0)+1;});const sharerIds=[...new Set(postShares.map(row=>row.user_id))];if(sharerIds.length){const {data:profiles,error:pe}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',sharerIds);if(!pe)(profiles||[]).forEach(p=>{shareProfiles[p.id]=p;});}}
+   else postShares=(shareRows||[]).filter(row=>idSet.has(row.post_id));
+   postShares.forEach(row=>{shareCounts[row.post_id]=(shareCounts[row.post_id]||0)+1;});
+   // Profils des commentateurs et des repartageurs : chargés ensemble, une fois leurs ids connus.
+   const commentAuthorIds=[...new Set(comments.map(c=>c.author_id))];
+   const sharerIds=[...new Set(postShares.map(row=>row.user_id))];
+   const [authorProfilesResponse,sharerProfilesResponse]=await Promise.all([
+    commentAuthorIds.length?bcClient.from('profiles').select('id,display_name,avatar_url').in('id',commentAuthorIds):Promise.resolve(null),
+    sharerIds.length?bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',sharerIds):Promise.resolve(null)
+   ]);
+   if(authorProfilesResponse){
+    const {data:profiles,error:profilesError}=authorProfilesResponse;
+    if(profilesError){byId('bcPostStatus').textContent='Profils des commentateurs indisponibles : '+profilesError.message;}else(profiles||[]).forEach(p=>{commentProfiles[p.id]=p;});
+   }
+   if(sharerProfilesResponse){const {data:profiles,error:pe}=sharerProfilesResponse;if(!pe)(profiles||[]).forEach(p=>{shareProfiles[p.id]=p;});}
   }
   if(!sharedPostId&&mode==='personalized'&&engine&&bcCurrentUser){
    const since=new Date(Date.now()-24*60*60*1000).toISOString();
