@@ -7335,6 +7335,24 @@ async function bcCallAlertAdmin(payload){
    status.textContent=error.message||'Une erreur est survenue pendant la publication.';
   }finally{button.disabled=false;button.textContent='🚨 Publier une alerte';}
  };
+  async function bcCompressPostImage(file){
+  try{
+   if(!file||file.size<=300*1024)return file;
+   const bitmap=await createImageBitmap(file);
+   let maxSide=1080,quality=.82,blob=null;
+   for(let attempt=0;attempt<4;attempt++){
+    const ratio=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
+    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+    blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
+    if(blob&&blob.size<=300*1024)break;
+    maxSide=Math.max(640,Math.round(maxSide*.85));quality=Math.max(.6,quality-.06);
+   }
+   bitmap.close?.();
+   if(!blob||blob.type!=='image/webp'||blob.size>=file.size)return file;
+   return new File([blob],'post-'+Date.now()+'.webp',{type:'image/webp'});
+  }catch(error){console.warn('Compression photo BOPE:',error);return file;}
+ }
  window.bcPublishPost=async function(){
   if(!bcClient||!bcCurrentUser){byId('bcPostStatus').textContent='Connecte-toi pour publier.';return;}
   const content=byId('bcPostText').value.trim(),file=byId('bcPostFile').files[0],sticker=bcPendingPostSticker;
@@ -7350,9 +7368,10 @@ async function bcCallAlertAdmin(payload){
    if(file){
     byId('bcPostStatus').textContent='⏳ Envoi de ton média en cours… garde BOPE ouvert quelques instants.';
     media_type=file.type.startsWith('video/')?'video':'image';
-    const ext=(file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'')||'file';
+    const uploadFile=media_type==='image'?await bcCompressPostImage(file):file;
+    const ext=uploadFile===file?((file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'')||'file'):'webp';
     const path=bcCurrentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
-    const {error:uploadError}=await bcClient.storage.from('bope-posts').upload(path,file,{upsert:false,contentType:file.type});
+    const {error:uploadError}=await bcClient.storage.from('bope-posts').upload(path,uploadFile,{upsert:false,contentType:uploadFile.type});
     if(uploadError)throw new Error('Envoi du média impossible : '+uploadError.message);
     media_url=bcClient.storage.from('bope-posts').getPublicUrl(path).data.publicUrl;
    }
