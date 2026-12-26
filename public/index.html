@@ -6302,6 +6302,7 @@ function applyDRoute(route){
   window.bcLoadNotifications();
   if(bcNotificationTimer)clearInterval(bcNotificationTimer);
   if(AUTO_REFRESH)bcNotificationTimer=setInterval(()=>window.bcLoadNotifications(),30000);
+  window.bcStartNotifRealtime&&window.bcStartNotifRealtime();
   byId('bcAccountName').textContent=meta.display_name||meta.full_name||'Utilisateur BOPE';
   byId('bcAccountEmail').textContent=user.email||'';
   if(bcClient){
@@ -7509,6 +7510,14 @@ let bcNotificationTimer=null;
    const visible=rows.filter(row=>row.style.display!=='none');
    section.style.display=visible.length?'':'none';
   });
+ };
+ window.bcStartNotifRealtime=function(){
+  // Temps réel : recharge les notifications dès qu'une nouvelle arrive. Sans effet tant que la table n'est pas publiée en temps réel ; le rafraîchissement de 30 s reste en secours.
+  try{
+   if(!bcClient||!bcCurrentUser)return;
+   if(window.bcNotifChannel)bcClient.removeChannel(window.bcNotifChannel);
+   window.bcNotifChannel=bcClient.channel('bope-notifs-'+bcCurrentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'bope_notifications',filter:'recipient_id=eq.'+bcCurrentUser.id},()=>{window.bcLoadNotifications();}).subscribe();
+  }catch(error){console.warn('Temps réel notifications indisponible :',error);}
  };
  window.bcRefreshNotifBadge=async function(){
   const badge=byId('bcNavNotifBadge');
