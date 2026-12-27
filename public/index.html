@@ -6711,8 +6711,10 @@ function applyDRoute(route){
     });
    };
     const updateCommentCount=()=>{comment.querySelector('.bc-action-label').textContent='Commenter'+(postComments.length?' · '+postComments.length:'');commentsTitle.textContent='Commentaires · '+postComments.length;renderCommentsPreview();};
-   const closeComments=()=>commentsPanel.classList.remove('is-open');
-   const openComments=()=>{if(!bcCurrentUser){alert('Connecte-toi pour consulter et commenter.');return;}renderComments();commentsPanel.classList.add('is-open');commentsInput.focus();};
+   // Sur téléphone, les commentaires s'ouvrent comme une page : le panneau est déplacé à la racine de la page, puis remis à sa place à la fermeture.
+   const commentsHome={parent:null,next:null};
+   const closeComments=()=>{commentsPanel.classList.remove('is-open');if(commentsHome.parent&&commentsPanel.parentNode===document.body){commentsHome.parent.insertBefore(commentsPanel,commentsHome.next);commentsHome.parent=null;commentsHome.next=null;}};
+   const openComments=()=>{if(!bcCurrentUser){alert('Connecte-toi pour consulter et commenter.');return;}renderComments();if(window.matchMedia('(max-width:700px)').matches&&commentsPanel.parentNode!==document.body){commentsHome.parent=commentsPanel.parentNode;commentsHome.next=commentsPanel.nextSibling;document.body.appendChild(commentsPanel);}commentsPanel.classList.add('is-open');commentsInput.focus();};
    commentsClose.addEventListener('click',closeComments);comment.addEventListener('click',openComments);
    let commentTouchStartY=null;
    commentsHead.addEventListener('touchstart',event=>{commentTouchStartY=event.touches[0]?.clientY??null;},{passive:true});
@@ -13587,7 +13589,7 @@ body:has(.bc-feed-comments-panel.is-open) #bcFeedRefresh{display:none!important}
 .bc-feed-comments-panel .bc-reel-comments-input{height:44px;min-height:44px;padding:11px 14px;font-size:14px;overflow:hidden}
 /* Sur téléphone : panneau de commentaires en plein écran */
 @media (max-width:700px){
- .bc-feed-comments-panel.is-open{position:fixed;inset:0;z-index:9400;height:100dvh;max-height:none;margin:0;border-radius:0;border:0}
+ .bc-feed-comments-panel.is-open{position:fixed;inset:0;z-index:9400;display:flex;flex-direction:column;height:100dvh;max-height:none;margin:0;border-radius:0;border:0;background:#101827}
 }
 </style>
 
