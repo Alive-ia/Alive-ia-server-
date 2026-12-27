@@ -6703,7 +6703,7 @@ function applyDRoute(route){
      const body=document.createElement('div');body.className='bc-reel-comment-body';
      const authorName=document.createElement('strong');authorName.textContent=profile.display_name||'Utilisateur BOPE';
      const content=document.createElement('p');bcRenderCommentContent(content,row.content||'');
-     const date=document.createElement('small');date.className='bc-reel-comment-time';date.textContent=bcRelativeTime(row.created_at);
+     const date=document.createElement('small');date.className='bc-reel-comment-time';date.textContent=bcSafeDate(row.created_at);
      body.append(authorName,content,date);
      const replyButton=document.createElement('button');replyButton.type='button';replyButton.className='bc-comment-reply-button';replyButton.textContent='Répondre';
      replyButton.addEventListener('click',()=>{replyingToComment=row;commentsInput.placeholder='Répondre à '+(profile.display_name||'cet utilisateur')+'…';commentsInput.setAttribute('aria-label',commentsInput.placeholder);commentsInput.focus();});
@@ -6711,10 +6711,8 @@ function applyDRoute(route){
     });
    };
     const updateCommentCount=()=>{comment.querySelector('.bc-action-label').textContent='Commenter'+(postComments.length?' · '+postComments.length:'');commentsTitle.textContent='Commentaires · '+postComments.length;renderCommentsPreview();};
-   // Sur téléphone, les commentaires s'ouvrent comme une page : le panneau est déplacé à la racine de la page, puis remis à sa place à la fermeture.
-   const commentsHome={parent:null,next:null};
-   const closeComments=()=>{commentsPanel.classList.remove('is-open');if(commentsHome.parent&&commentsPanel.parentNode===document.body){commentsHome.parent.insertBefore(commentsPanel,commentsHome.next);commentsHome.parent=null;commentsHome.next=null;}};
-   const openComments=()=>{if(!bcCurrentUser){alert('Connecte-toi pour consulter et commenter.');return;}renderComments();if(window.matchMedia('(max-width:700px)').matches&&commentsPanel.parentNode!==document.body){commentsHome.parent=commentsPanel.parentNode;commentsHome.next=commentsPanel.nextSibling;document.body.appendChild(commentsPanel);}commentsPanel.classList.add('is-open');if(!window.matchMedia('(max-width:700px)').matches)commentsInput.focus();window.scrollTo(0,0);};
+   const closeComments=()=>commentsPanel.classList.remove('is-open');
+   const openComments=()=>{if(!bcCurrentUser){alert('Connecte-toi pour consulter et commenter.');return;}renderComments();commentsPanel.classList.add('is-open');commentsInput.focus();};
    commentsClose.addEventListener('click',closeComments);comment.addEventListener('click',openComments);
    let commentTouchStartY=null;
    commentsHead.addEventListener('touchstart',event=>{commentTouchStartY=event.touches[0]?.clientY??null;},{passive:true});
@@ -6820,8 +6818,8 @@ function applyDRoute(route){
    const commentsPreview=document.createElement('div');commentsPreview.className='bc-comments-preview';
    const renderCommentsPreview=()=>{
     commentsPreview.replaceChildren();
-    [...postComments].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).slice(-2).forEach(row=>{const profile=(commentProfiles||{})[row.author_id]||{};const line=document.createElement('p');line.className='bc-comments-preview-line';const who=document.createElement('strong');who.textContent=profile.display_name||'Utilisateur BOPE';const text=document.createElement('span');text.textContent=' '+(row.content||'');line.append(who,text);commentsPreview.appendChild(line);});
-    if(postComments.length>2){const more=document.createElement('button');more.type='button';more.className='bc-comments-preview-more';const restCount=postComments.length-2;more.textContent=restCount===1?'Voir le 1 autre commentaire':'Voir les '+restCount+' autres commentaires';more.addEventListener('click',()=>openComments());commentsPreview.appendChild(more);}
+    postComments.slice(-2).forEach(row=>{const profile=(commentProfiles||{})[row.author_id]||{};const line=document.createElement('p');line.className='bc-comments-preview-line';const who=document.createElement('strong');who.textContent=profile.display_name||'Utilisateur BOPE';const text=document.createElement('span');text.textContent=' '+(row.content||'');line.append(who,text);commentsPreview.appendChild(line);});
+    if(postComments.length>2){const more=document.createElement('button');more.type='button';more.className='bc-comments-preview-more';more.textContent='Voir les '+(postComments.length-2)+' autres commentaires';more.addEventListener('click',()=>openComments());commentsPreview.appendChild(more);}
    };
    renderCommentsPreview();
    card.append(commentsPreview,commentsPanel,sharePanel);list.appendChild(card);
@@ -7520,20 +7518,7 @@ let bcNotificationTimer=null;
    section.style.display=visible.length?'':'none';
   });
  };
- function bcRelativeTime(value){
-  const d=new Date(value);
-  if(Number.isNaN(d.getTime()))return '';
-  const seconds=Math.max(0,Math.round((Date.now()-d.getTime())/1000));
-  if(seconds<60)return "À l'instant";
-  const minutes=Math.round(seconds/60);
-  if(minutes<60)return 'Il y a '+minutes+' min';
-  const hours=Math.round(minutes/60);
-  if(hours<24)return 'Il y a '+hours+' h';
-  const days=Math.round(hours/24);
-  if(days<7)return 'Il y a '+days+' j';
-  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
-}
-window.bcStartNotifRealtime=function(){
+ window.bcStartNotifRealtime=function(){
   // Temps réel : recharge les notifications dès qu'une nouvelle arrive. Sans effet tant que la table n'est pas publiée en temps réel ; le rafraîchissement de 30 s reste en secours.
   try{
    if(!bcClient||!bcCurrentUser)return;
@@ -9104,7 +9089,7 @@ window.bcLoadConversations=async function(){
      const body=document.createElement('div');body.className='bc-reel-comment-body';
      const authorName=document.createElement('strong');authorName.textContent=profile.display_name||'Utilisateur BOPE';
      const content=document.createElement('p');bcRenderCommentContent(content,row.content||'');
-     const date=document.createElement('small');date.className='bc-reel-comment-time';date.textContent=bcRelativeTime(row.created_at);
+     const date=document.createElement('small');date.className='bc-reel-comment-time';date.textContent=bcSafeDate(row.created_at);
      body.append(authorName,content,date);line.appendChild(body);commentsList.appendChild(line);
     });
    };
@@ -13584,12 +13569,3 @@ body:has(.bc-feed-comments-panel.is-open) #bcFeedRefresh{display:none!important}
 /* Envoyer en bleu BOPE */
 .bc-reel-comments-send{background:#1259C3!important}
 </style>
-<style id="bope-social-comments-finition">
-/* Champ de saisie : une seule ligne bien visible */
-.bc-feed-comments-panel .bc-reel-comments-input{height:44px;min-height:44px;padding:11px 14px;font-size:14px;overflow:hidden}
-/* Sur téléphone : panneau de commentaires en plein écran */
-@media (max-width:700px){
- .bc-feed-comments-panel.is-open{position:fixed;inset:0;z-index:9400;display:flex;flex-direction:column;height:100dvh;max-height:none;margin:0;border-radius:0;border:0;background:#101827}
-}
-</style>
-
