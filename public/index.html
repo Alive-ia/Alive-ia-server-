@@ -6662,7 +6662,7 @@ async function bcSendVoice(postId,blob,dur,ext,parentId){
 }
 function bcBuildAudioEl(row){
  const wrap=document.createElement('div');wrap.className='bc-cmt-voice';
- const a=document.createElement('audio');a.controls=true;a.preload='none';
+ const a=document.createElement('audio');a.controls=true;a.preload='metadata';
  a.src=bcClient.storage.from(BC_VOICE_BUCKET).getPublicUrl(row.audio_path).data.publicUrl;
  wrap.appendChild(a);return wrap;
 }
