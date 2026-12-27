@@ -6619,7 +6619,7 @@ function bcCmtRelTime(value){
  const d=Math.round(h/24);if(d<7)return 'Il y a '+d+' j';
  return bcSafeDate(value);
 }
-const BC_VOICE_ENABLED=false;
+const BC_VOICE_ENABLED=true;
 const BC_VCOLS=BC_VOICE_ENABLED?',audio_path,audio_duration_seconds':'';
 const BC_VOICE_BUCKET='bope-comment-audio';
 let bcVoiceRec=null;
