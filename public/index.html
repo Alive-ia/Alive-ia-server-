@@ -5763,6 +5763,7 @@ function applyDRoute(route){
 .bc-story-sticker-tools button{background:#1b2440!important;color:#fff!important;border:1px solid #2c3656!important;border-radius:14px!important;padding:10px 14px!important}
 .bc-story-sticker-tools label{flex:1;display:flex;align-items:center;gap:10px;margin:0!important;border:1px solid #2c3656;background:#1b2440;border-radius:14px;padding:10px 14px;font-size:14px!important;font-weight:400!important;color:#c9d2e6}
 .bc-story-sticker-tools label input{flex:1;min-width:0}
+#bopeCreatorsPage .bc-story-delete{background:transparent!important;color:#ff6b6b!important;border:1.5px solid #e04848!important;margin-top:8px}
 #bopeCreatorsPage .bc-story-reaction{background:transparent!important;border:1px solid transparent!important;color:inherit!important;box-shadow:none!important;cursor:pointer;}
 #bopeCreatorsPage .bc-story-reaction:active{border-color:#c62828!important;}
 #bopeCreatorsPage .bc-story-more,#bopeCreatorsPage .bc-story-send{background:transparent!important;color:#c62828!important;border:1px solid #c62828!important;box-shadow:none!important;}
@@ -7794,6 +7795,7 @@ async function bcCallAlertAdmin(payload){
   if(window.bcLoadNotifications)window.bcLoadNotifications();
  };
  window.bcLoadStoryViews=async function(story,container){
+  container.replaceChildren();
   const {data,error}=await bcClient.from('bope_story_views').select('viewer_id,viewed_at').eq('story_id',story.id).order('viewed_at',{ascending:false});
   if(error){container.textContent='Impossible de charger les vues : '+error.message;return;}
   const views=data||[];const count=document.createElement('strong');count.textContent='👁️ '+views.length+' vue'+(views.length>1?'s':'');container.appendChild(count);
@@ -7801,9 +7803,12 @@ async function bcCallAlertAdmin(payload){
   const ids=[...new Set(views.map(v=>v.viewer_id))];
   const {data:profiles}=await bcClient.from('profiles').select('id,display_name,avatar_url').in('id',ids);
   const map={};(profiles||[]).forEach(p=>map[p.id]=p);
-  views.forEach(view=>{const p=map[view.viewer_id]||{},line=document.createElement('div');line.style.cssText='display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid #eee';
-   if(p.avatar_url){const img=document.createElement('img');img.src=p.avatar_url;img.alt='';img.style.cssText='width:32px;height:32px;border-radius:50%;object-fit:cover';line.appendChild(img);}
-   const name=document.createElement('span');name.textContent=(p.display_name||'Utilisateur BOPE')+' • '+bcSafeDate(view.viewed_at);name.style.fontSize='12px';line.appendChild(name);container.appendChild(line);
+  views.forEach(view=>{const p=map[view.viewer_id]||{},line=document.createElement('div');line.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #322d50';
+   const pname=p.display_name||'Utilisateur BOPE';
+   if(p.avatar_url){const img=document.createElement('img');img.src=p.avatar_url;img.alt='';img.style.cssText='width:32px;height:32px;border-radius:50%;object-fit:cover;flex:0 0 32px';line.appendChild(img);}
+   else{const av=document.createElement('span');av.textContent=pname.trim().charAt(0).toUpperCase()||'?';av.style.cssText='width:32px;height:32px;border-radius:50%;background:#1259C3;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:0 0 32px;color:#fff';line.appendChild(av);}
+   const name=document.createElement('span');name.textContent=pname;name.style.cssText='flex:1;font-size:14px;font-weight:700;color:#fff';line.appendChild(name);
+   const when=document.createElement('span');when.textContent=bcSafeDate(view.viewed_at);when.style.cssText='font-size:12px;color:#aab3c8';line.appendChild(when);container.appendChild(line);
   });
  };
  window.bcViewStory=function(story){
@@ -7834,8 +7839,8 @@ async function bcCallAlertAdmin(payload){
    const status=document.createElement('small');status.id='bcStoryInteractionStatus';status.style.cssText='display:block;margin-top:8px;color:#9f2626';interactions.appendChild(status);content.appendChild(interactions);
   }
   if(isOwner){
-   const views=document.createElement('div');views.style.cssText='margin:12px 0;padding:12px;border-radius:12px;background:#f7f7f8;font-size:13px';views.textContent='Chargement des vues…';content.appendChild(views);window.bcLoadStoryViews(story,views);
-   const del=document.createElement('button');del.type='button';del.className='bc-story-submit';del.textContent='Supprimer ma Story';del.onclick=async()=>{if(!confirm('Supprimer cette Story ?'))return;const {error}=await bcClient.from('bope_stories').delete().eq('id',story.id);if(error){alert('Suppression impossible : '+error.message);return;}window.bcCloseStoryModal();await window.bcLoadStories();};content.appendChild(del);
+   const views=document.createElement('div');views.style.cssText='margin:12px 0;padding:12px 14px;border-radius:16px;background:#262241;color:#fff;font-size:13px';views.textContent='Chargement des vues…';content.appendChild(views);window.bcLoadStoryViews(story,views);
+   const del=document.createElement('button');del.type='button';del.className='bc-story-submit bc-story-delete';del.textContent='Supprimer ma Story';del.onclick=async()=>{if(!confirm('Supprimer cette Story ?'))return;const {error}=await bcClient.from('bope_stories').delete().eq('id',story.id);if(error){alert('Suppression impossible : '+error.message);return;}window.bcCloseStoryModal();await window.bcLoadStories();};content.appendChild(del);
   }
   modal.classList.add('show');modal.setAttribute('aria-hidden','false');
  };
