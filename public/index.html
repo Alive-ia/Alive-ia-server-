@@ -6608,6 +6608,8 @@ async function bcToggleCmtLike(commentId){
   const {error}=await q;if(error)throw error;return true;
  }catch(e){window.bcCmtLikes[commentId]=cur;return false;}
 }
+function bcCmtIsTop(list,c){return !c.parent_comment_id||!list.some(p=>p.id===c.parent_comment_id);}
+function bcCmtRoot(list,c){let x=c;const seen={};while(!bcCmtIsTop(list,x)&&!seen[x.id]){seen[x.id]=true;x=list.find(p=>p.id===x.parent_comment_id);}return x;}
 function bcCmtRelTime(value){
  const t=new Date(value).getTime();if(!t)return bcSafeDate(value);
  const s=Math.max(0,Math.round((Date.now()-t)/1000));
@@ -6745,7 +6747,7 @@ function bcCreateCommentStickerControl(input){
    const renderComments=(target=commentsList)=>{
     target.replaceChildren();
     if(!postComments.length){const empty=document.createElement('div');empty.className='bc-reel-comments-empty';empty.textContent='Aucun commentaire pour le moment. Sois le premier à commenter !';target.appendChild(empty);return;}
-    [...postComments].reverse().forEach(row=>{
+    const buildRow=(row)=>{
      const profile=(commentProfiles||{})[row.author_id]||{};
      const line=document.createElement('div');line.className='bc-reel-comment-row';line.dataset.commentId=row.id||'';
      if(focusOptions&&focusOptions.commentId===row.id){line.style.cssText='outline:2px solid #F28C28;background:#203653;border-radius:12px;padding:8px;margin:5px 0';}
@@ -6760,8 +6762,21 @@ function bcCreateCommentStickerControl(input){
      const replyButton=document.createElement('button');replyButton.type='button';replyButton.className='bc-comment-reply-button';replyButton.textContent='Répondre';
      replyButton.addEventListener('click',()=>{replyingToComment=row;commentsInput.placeholder='Répondre à '+(profile.display_name||'cet utilisateur')+'…';commentsInput.setAttribute('aria-label',commentsInput.placeholder);if(ownsCmtPage()){const s=window.bcCmtPage;s.input.placeholder=commentsInput.placeholder;s.input.focus();}else commentsInput.focus();});
      if(target!==commentsList&&!window.bcCmtLikesOff&&row.id){const lk=window.bcCmtLikes[row.id]||{count:0,mine:false};const likeBtn=document.createElement('button');likeBtn.type='button';likeBtn.className='bc-cmt-like'+(lk.mine?' is-on':'');likeBtn.textContent=(lk.mine?"J'aimé":"J'aime")+(lk.count?' · '+lk.count:'');likeBtn.addEventListener('click',async()=>{likeBtn.disabled=true;await bcToggleCmtLike(row.id);likeBtn.disabled=false;renderComments(target);});(date.parentNode||body).appendChild(likeBtn);}
-     (date.parentNode||body).appendChild(replyButton);line.appendChild(body);target.appendChild(line);
-    });
+     (date.parentNode||body).appendChild(replyButton);line.appendChild(body);return line;
+    };
+    if(target===commentsList){[...postComments].reverse().forEach(row=>target.appendChild(buildRow(row)));}
+    else{
+     [...postComments].filter(c=>bcCmtIsTop(postComments,c)).reverse().forEach(row=>{
+      target.appendChild(buildRow(row));
+      const kids=postComments.filter(c=>!bcCmtIsTop(postComments,c)&&bcCmtRoot(postComments,c).id===row.id);
+      if(!kids.length)return;
+      const thread=document.createElement('div');thread.className='bc-cmt-thread';
+      const hidden=Math.max(0,kids.length-2);
+      if(hidden){const more=document.createElement('button');more.type='button';more.className='bc-cmt-more';more.textContent='Voir les '+hidden+' réponses précédentes';more.addEventListener('click',()=>{thread.querySelectorAll('.bc-cmt-reply-hidden').forEach(el=>el.classList.remove('bc-cmt-reply-hidden'));more.remove();});thread.appendChild(more);}
+      kids.forEach((kid,i)=>{const r=buildRow(kid);if(i<hidden)r.classList.add('bc-cmt-reply-hidden');thread.appendChild(r);});
+      target.appendChild(thread);
+     });
+    }
    };
     const updateCommentCount=()=>{comment.querySelector('.bc-action-label').textContent='Commenter'+(postComments.length?' · '+postComments.length:'');commentsTitle.textContent='Commentaires · '+postComments.length;renderCommentsPreview();};
    const closeComments=()=>commentsPanel.classList.remove('is-open');
@@ -6776,7 +6791,7 @@ function bcCreateCommentStickerControl(input){
     event.preventDefault();if(!bcCurrentUser){alert('Connecte-toi pour commenter.');return;}
     const clean=commentSticker.getContent();if(!clean)return;if(clean.length>2000){alert('Le commentaire ne peut pas dépasser 2 000 caractères.');return;}
     commentsSend.disabled=true;commentsSend.textContent='Envoi…';
-    const insertPayload={post_id:post.id,author_id:bcCurrentUser.id,content:clean};if(replyingToComment)insertPayload.parent_comment_id=replyingToComment.id;
+    const insertPayload={post_id:post.id,author_id:bcCurrentUser.id,content:clean};if(replyingToComment)insertPayload.parent_comment_id=bcCmtRoot(postComments,replyingToComment).id;
     const {data:insertedComment,error:commentError}=await bcClient.from('bope_post_comments').insert(insertPayload).select('id,post_id,author_id,content,created_at,parent_comment_id').single();
     if(commentError)alert('Commentaire impossible : '+commentError.message);
     else{postComments.push(insertedComment);if(!commentProfiles[bcCurrentUser.id]){const own=bcCurrentUser.user_metadata||{};commentProfiles[bcCurrentUser.id]={display_name:own.display_name||own.full_name||bcCurrentUser.email||'Moi',avatar_url:own.avatar_url||null};}commentsInput.value='';commentSticker.clear();replyingToComment=null;commentsInput.placeholder='Écris un commentaire…';commentsInput.setAttribute('aria-label',commentsInput.placeholder);renderComments();updateCommentCount();if(ownsCmtPage()&&window.bcCmtPage.onRender)window.bcCmtPage.onRender();commentsList.scrollTop=0;}
@@ -12185,6 +12200,10 @@ body.bc-cmt-page-on #bcFeedTop,body.bc-cmt-page-on #bcFeedRefresh{display:none!i
 .bc-cmt-page .bc-cmt-actions{display:flex;align-items:center;gap:10px;padding-left:4px}
 .bc-cmt-page .bc-cmt-like{background:none;border:0;padding:0;color:#9aa8bd;font-size:11px;font-weight:600;cursor:pointer}
 .bc-cmt-page .bc-cmt-like.is-on{color:#e0453a}
+.bc-cmt-page .bc-cmt-thread{margin:0 0 12px 36px;padding-left:10px;border-left:2px solid #2a4060}
+.bc-cmt-page .bc-cmt-thread .bc-reel-comment-row{margin-bottom:8px}
+.bc-cmt-page .bc-cmt-reply-hidden{display:none!important}
+.bc-cmt-page .bc-cmt-more{background:none;border:0;padding:2px 0 8px;color:#9aa8bd;font-size:12px;font-weight:600;cursor:pointer}
 .bc-cmt-page-sub{padding:9px 16px;border-bottom:1px solid #2a4060;font-size:12px;color:#8e9ab0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bc-cmt-page-sub strong{color:#fff;font-weight:700}
 .bc-cmt-page .bc-reel-comment-body strong{font-size:12px;color:#fff;font-weight:700}
