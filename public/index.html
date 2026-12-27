@@ -6620,7 +6620,7 @@ function bcCmtRelTime(value){
  return bcSafeDate(value);
 }
 const BC_VOICE_ENABLED=true;
-const BC_VCOLS=BC_VOICE_ENABLED?',audio_path,audio_duration_seconds':'';
+const BC_VCOLS=BC_VOICE_ENABLED?',audio_path,audio_duration_seconds,deleted_at':'';
 const BC_VOICE_BUCKET='bope-comment-audio';
 let bcCmtVoiceRec=null;
 function bcCmtVoiceSupported(){return BC_VOICE_ENABLED&&!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);}
@@ -6841,7 +6841,7 @@ function bcCreateCommentStickerControl(input){
      else{const avatar=document.createElement('div');avatar.className='bc-reel-comment-avatar bc-reel-comment-avatar-fallback';avatar.textContent=target===commentsList?'👤':bcProfileInitials(profile.display_name);line.appendChild(avatar);}
      const body=document.createElement('div');body.className='bc-reel-comment-body';
      const authorName=document.createElement('strong');authorName.textContent=profile.display_name||'Utilisateur BOPE';
-     const content=row.audio_path?bcBuildAudioEl(row):(()=>{const p=document.createElement('p');bcRenderCommentContent(p,row.content||'');return p;})();
+     const content=row.deleted_at?(()=>{const p=document.createElement('p');p.className='bc-cmt-deleted';p.textContent='Commentaire supprimé';return p;})():row.audio_path?bcBuildAudioEl(row):(()=>{const p=document.createElement('p');bcRenderCommentContent(p,row.content||'');return p;})();
      const date=document.createElement('small');date.className='bc-reel-comment-time';date.textContent=target===commentsList?bcSafeDate(row.created_at):bcCmtRelTime(row.created_at);
      if(target===commentsList){body.append(authorName,content,date);}
      else{const bubble=document.createElement('div');bubble.className='bc-cmt-bubble';bubble.append(authorName,content);const actions=document.createElement('div');actions.className='bc-cmt-actions';actions.append(date);body.append(bubble,actions);}
@@ -6858,13 +6858,17 @@ function bcCreateCommentStickerControl(input){
       pg.input.value=row.content;pg.input.placeholder='Modifier le commentaire…';
       pg.editSave=async text=>{const now=new Date().toISOString();const {error}=await bcClient.from('bope_post_comments').update({content:text,updated_at:now}).eq('id',row.id).eq('author_id',bcCurrentUser.id);if(error){alert('Modification impossible : '+error.message);return;}row.content=text;row.updated_at=now;pg.input.value='';pg.input.placeholder='Écris un commentaire…';renderComments(target);};
       pg.input.focus();}});
-    if(mine)items.push({label:'Supprimer',danger:true,fn:async()=>{
-      if(postComments.some(c=>c.parent_comment_id===row.id)){alert('Ce commentaire a des réponses : il ne peut pas encore être supprimé.');return;}
-      if(!confirm('Supprimer ce commentaire ?'))return;
-      const {error}=await bcClient.from('bope_post_comments').delete().eq('id',row.id).eq('author_id',bcCurrentUser.id);
+    if(mine&&!row.deleted_at)items.push({label:'Supprimer',danger:true,fn:async()=>{
+      const hasReplies=postComments.some(c=>c.parent_comment_id===row.id);
+      const oldAudio=row.audio_path;
+      if(!confirm(hasReplies?'Supprimer ce commentaire ? Ses réponses seront conservées.':'Supprimer ce commentaire ?'))return;
+      let error=null;
+      if(hasReplies){const r=await bcClient.from('bope_post_comments').update({deleted_at:new Date().toISOString(),content:null,audio_path:null}).eq('id',row.id).eq('author_id',bcCurrentUser.id);error=r.error;}
+      else{const r=await bcClient.from('bope_post_comments').delete().eq('id',row.id).eq('author_id',bcCurrentUser.id);error=r.error;}
       if(error){alert('Suppression impossible : '+error.message);return;}
-      if(row.audio_path)await bcClient.storage.from(BC_VOICE_BUCKET).remove([row.audio_path]).catch(()=>{});
-      const i=postComments.indexOf(row);if(i>-1)postComments.splice(i,1);
+      if(oldAudio)await bcClient.storage.from(BC_VOICE_BUCKET).remove([oldAudio]).catch(()=>{});
+      if(hasReplies){row.deleted_at=new Date().toISOString();row.content=null;row.audio_path=null;}
+      else{const i=postComments.indexOf(row);if(i>-1)postComments.splice(i,1);}
       updateCommentCount();if(pg.onRender)pg.onRender();else renderComments(target);
     }});
     bcCmtSheetShow(pg,items);
@@ -12346,6 +12350,7 @@ body.bc-cmt-page-on #bcFeedTop,body.bc-cmt-page-on #bcFeedRefresh{display:none!i
 .bc-cmt-sheet-item{background:#17304f;color:#fff;border:0;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
 .bc-cmt-sheet-item.is-danger{color:#ff6b6b}
 .bc-cmt-sheet-item.is-cancel{background:none;color:#9aa8bd;text-align:center}
+.bc-cmt-deleted{font-style:italic;color:#8e9ab0;font-size:13px;margin:0}
 .bc-cmt-page-sub{padding:9px 16px;border-bottom:1px solid #2a4060;font-size:12px;color:#8e9ab0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bc-cmt-page-sub strong{color:#fff;font-weight:700}
 .bc-cmt-page .bc-reel-comment-body strong{font-size:12px;color:#fff;font-weight:700}
