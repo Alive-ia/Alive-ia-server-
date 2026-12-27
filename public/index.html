@@ -7827,8 +7827,8 @@ async function bcCallAlertAdmin(payload){
   const isOwner=bcCurrentUser&&story.author_id===bcCurrentUser.id;
   if(bcCurrentUser&&!isOwner){
    bcClient.from('bope_story_views').upsert({story_id:story.id,viewer_id:bcCurrentUser.id,viewed_at:new Date().toISOString()},{onConflict:'story_id,viewer_id'}).then(({error})=>{if(error)console.warn('Vue Story non enregistrée :',error.message);});
-   const interactions=document.createElement('div');interactions.style.cssText='margin-top:14px;padding:12px;border-radius:14px;background:#fff7f2;border:1px solid #f3d5c7';
-   const reactionTitle=document.createElement('strong');reactionTitle.textContent='Réagir à cette Story';reactionTitle.style.cssText='display:block;margin-bottom:8px;color:#9f2626';interactions.appendChild(reactionTitle);
+   const interactions=document.createElement('div');interactions.style.cssText='margin-top:14px;padding:14px 16px;border-radius:16px;background:#262241;color:#fff;border:0';
+   const reactionTitle=document.createElement('strong');reactionTitle.textContent='Réagir à cette Story';reactionTitle.style.cssText='display:block;margin-bottom:10px;color:#fff;font-size:15px';interactions.appendChild(reactionTitle);
    const tray=document.createElement('div');tray.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
    const allStoryEmojis=['👍','👎','🫶','❤️','😍','😂','🤣','😮','😢','😭','😡','🤔','💔','💋','🤜','🤲','🫲','🫱','🫴','🫳','✊','👊','🤛','👏','🙌','🔥','🎉','🥰','😘','😎','🤩','🙏','💯','😴','🤯','🥳','😇','🤗','😤','🤝','💪','🌹','⭐','🇨🇩'];
    const quickStoryEmojis=['❤️','😍','😂','😮','😢','😡','👍','🫶','🔥','👏','🙏','💯'];
