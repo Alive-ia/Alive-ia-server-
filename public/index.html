@@ -970,6 +970,19 @@ body{background:#0A1628}
 .bc-comment-sticker-thumb img{width:44px;height:44px;object-fit:contain;border-radius:8px;background:#17233d;display:block}
 .bc-comment-sticker-thumb button{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;border:0;background:#e0453a;color:#fff;font-size:10px;line-height:18px;padding:0}
 .bc-comment-sticker-list{display:flex;flex-wrap:wrap;gap:6px}
+.bc-post-voice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:10px;border:1px solid #2d3d5e;border-radius:12px;background:#0f1d33;color:#fff}
+.bc-post-voice[hidden]{display:none}
+.bc-post-voice button{height:34px;padding:0 10px;border-radius:9px;border:1px solid #344967;background:#14243d;color:#e7efff;font-weight:700;font-size:13px}
+.bc-post-voice button[hidden]{display:none}
+.bc-post-voice-dot{width:9px;height:9px;border-radius:50%;background:#e0453a}
+#bcPostVoiceButton.on{background:#1E63D6;color:#fff;border-color:#1E63D6}
+.bc-post-audio{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border:1px solid #2d3d5e;border-radius:14px;background:#0f1d33}
+.bc-post-audio-play{width:44px;height:44px;border-radius:50%;border:0;background:#1E63D6;color:#fff;font-size:16px;flex:none}
+.bc-post-audio-mid{flex:1;min-width:0}
+.bc-post-audio-bar{height:6px;border-radius:99px;background:#243656;overflow:hidden}
+.bc-post-audio-bar>span{display:block;height:100%;width:0;background:#1E63D6}
+.bc-post-audio-time{display:block;margin-top:6px;font-size:11px;color:#9fb0cc;font-variant-numeric:tabular-nums}
+.bc-post-audio-speed{height:30px;padding:0 8px;border-radius:8px;border:1px solid #344967;background:transparent;color:#9fb0cc;font-weight:700;font-size:12px;flex:none}
 .bc-comment-sticker-emoji{font-size:44px;line-height:1;width:76px;height:76px;display:flex;align-items:center;justify-content:center}
 .bc-comment-sticker-thumb .bc-comment-sticker-emoji{width:44px;height:44px;font-size:30px;background:#17233d;border-radius:8px;display:flex;align-items:center;justify-content:center}
 #bopeStickerPicker .bsp-fav{position:absolute;right:3px;top:2px;border:0;background:transparent;color:#ff526b;font-size:16px;line-height:1;padding:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -5245,8 +5258,10 @@ function applyDRoute(route){
      </div><div class="bc-post-style-preview" id="bcPostStylePreview">Aperçu du style de ta publication</div></div>
      <div class="bc-media-preview" id="bcMediaPreview" aria-live="polite" style="display:none"><img id="bcMediaPreviewImage" alt="Aperçu de la photo sélectionnée"><video id="bcMediaPreviewVideo" controls playsinline style="display:none"></video><div class="bc-media-preview-info"><strong id="bcMediaPreviewName"></strong><small id="bcMediaPreviewSize"></small></div><button type="button" id="bcRemoveMedia" aria-label="Retirer le média">✕</button></div>
      <div class="bc-post-sticker-preview" id="bcPostStickerPreview"><img id="bcPostStickerPreviewImage" alt="Sticker sélectionné"><span id="bcPostStickerPreviewName"></span><button type="button" id="bcPostStickerRemove" aria-label="Retirer le sticker">✕</button></div>
+     <div class="bc-post-voice" id="bcPostVoice" hidden><span class="bc-post-voice-dot"></span><span id="bcPostVoiceState">Enregistrement…</span><strong id="bcPostVoiceTime">0:00</strong><button type="button" id="bcPostVoicePause">⏸ Pause</button><button type="button" id="bcPostVoiceStop">Terminer</button><button type="button" id="bcPostVoiceDiscard" aria-label="Supprimer le vocal">✕</button></div>
      <div class="bc-post-tools">
       <label>📎 Ajouter photo/vidéo<input id="bcPostFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label>
+      <button type="button" class="bc-post-sticker-btn" id="bcPostVoiceButton">🎤 Vocal</button>
       <button type="button" class="bc-post-sticker-btn" id="bcPostStickerButton">▧ Stickers</button>
       <button type="button" class="bc-post-cancel" onclick="bcCloseComposer()">Annuler</button>
       <button type="button" class="bc-post-submit" id="bcPostSubmit" onclick="bcPublishPost()">Publier</button>
@@ -6730,6 +6745,43 @@ async function bcSendPhoto(postId,blob,text,parentId){
  if(error){alert('Commentaire photo impossible : '+error.message);return null;}
  return data;
 }
+let bcPostVoice={rec:null,chunks:[],blob:null,dur:0,startedAt:0,elapsed:0,timer:null,paused:false,mime:'',stream:null};
+function bcPostVoiceFmt(s){s=Math.max(0,Math.round(Number(s)||0));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(r).padStart(2,'0'):m+':'+String(r).padStart(2,'0');}
+function bcPostVoiceElapsed(){const st=bcPostVoice;return st.rec?st.elapsed+(st.paused?0:(Date.now()-st.startedAt)/1000):st.dur;}
+function bcPostVoiceUi(){const st=bcPostVoice,bar=document.getElementById('bcPostVoice');if(!bar)return;const recording=!!st.rec;bar.hidden=!(recording||st.blob);document.getElementById('bcPostVoiceTime').textContent=bcPostVoiceFmt(bcPostVoiceElapsed());document.getElementById('bcPostVoiceState').textContent=recording?(st.paused?'En pause':'Enregistrement…'):'🎤 Vocal prêt';document.getElementById('bcPostVoicePause').hidden=!recording;document.getElementById('bcPostVoicePause').textContent=st.paused?'▶ Reprendre':'⏸ Pause';document.getElementById('bcPostVoiceStop').hidden=!recording;const vb=document.getElementById('bcPostVoiceButton');if(vb)vb.classList.toggle('on',recording||!!st.blob);}
+async function bcPostVoiceStart(){
+ if(bcPostVoice.rec||bcPostVoice.blob)return;
+ if(!navigator.mediaDevices||!window.MediaRecorder){alert('Enregistrement vocal indisponible sur cet appareil.');return;}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){alert('Autorise le micro dans ton navigateur pour enregistrer un vocal.');return;}
+ const candidates=['audio/webm;codecs=opus','audio/webm','audio/mp4'];const mime=candidates.find(m=>window.MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+ const rec=new MediaRecorder(stream,Object.assign({audioBitsPerSecond:32000},mime?{mimeType:mime}:{}));
+ bcPostVoice={rec,chunks:[],blob:null,dur:0,startedAt:Date.now(),elapsed:0,timer:null,paused:false,mime:rec.mimeType||mime||'audio/webm',stream};
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)bcPostVoice.chunks.push(e.data);};
+ rec.start(1000);bcPostVoice.timer=setInterval(bcPostVoiceUi,500);bcPostVoiceUi();
+}
+function bcPostVoicePauseToggle(){const st=bcPostVoice;if(!st.rec)return;if(st.paused){st.rec.resume();st.paused=false;st.startedAt=Date.now();}else{st.rec.pause();st.paused=true;st.elapsed+=(Date.now()-st.startedAt)/1000;}bcPostVoiceUi();}
+function bcPostVoiceStop(){const st=bcPostVoice;if(!st.rec)return;if(!st.paused)st.elapsed+=(Date.now()-st.startedAt)/1000;clearInterval(st.timer);const rec=st.rec;st.rec=null;rec.onstop=()=>{if(st.stream)st.stream.getTracks().forEach(t=>t.stop());st.blob=new Blob(st.chunks,{type:st.mime});st.dur=Math.round(st.elapsed);st.chunks=[];bcPostVoiceUi();};try{rec.stop();}catch(e){bcPostVoiceUi();}}
+function bcPostVoiceDiscard(){const st=bcPostVoice;if(st.rec){st.rec.onstop=null;try{st.rec.stop();}catch(e){}}clearInterval(st.timer);if(st.stream)st.stream.getTracks().forEach(t=>t.stop());bcPostVoice={rec:null,chunks:[],blob:null,dur:0,startedAt:0,elapsed:0,timer:null,paused:false,mime:'',stream:null};bcPostVoiceUi();}
+function bcPostVoiceWire(){const b=document.getElementById('bcPostVoiceButton');if(!b)return;b.addEventListener('click',()=>{if(bcPostVoice.rec)return;if(bcPostVoice.blob){if(confirm('Supprimer le vocal prêt ?'))bcPostVoiceDiscard();return;}bcPostVoiceStart();});document.getElementById('bcPostVoicePause').addEventListener('click',bcPostVoicePauseToggle);document.getElementById('bcPostVoiceStop').addEventListener('click',bcPostVoiceStop);document.getElementById('bcPostVoiceDiscard').addEventListener('click',()=>{if(bcPostVoice.rec||bcPostVoice.blob)bcPostVoiceDiscard();});bcPostVoiceUi();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bcPostVoiceWire);else bcPostVoiceWire();
+function bcBuildPostAudioEl(post){
+ const wrap=document.createElement('div');wrap.className='bc-post-audio';
+ const a=new Audio();a.preload='none';a.src=post.media_url;
+ const total=Number(post.media_duration_seconds)||0;
+ const play=document.createElement('button');play.type='button';play.className='bc-post-audio-play';play.textContent='▶';play.setAttribute('aria-label','Lire le vocal');
+ const mid=document.createElement('div');mid.className='bc-post-audio-mid';
+ const bar=document.createElement('div');bar.className='bc-post-audio-bar';const fill=document.createElement('span');bar.appendChild(fill);
+ const time=document.createElement('small');time.className='bc-post-audio-time';time.textContent='0:00 / '+bcPostVoiceFmt(total);
+ mid.append(bar,time);
+ const speed=document.createElement('button');speed.type='button';speed.className='bc-post-audio-speed';speed.textContent='1×';const rates=[1,1.5,2];let ri=0;
+ speed.addEventListener('click',()=>{ri=(ri+1)%rates.length;a.playbackRate=rates[ri];speed.textContent=rates[ri]+'×';});
+ play.addEventListener('click',()=>{if(a.paused){document.querySelectorAll('audio,video').forEach(m=>{if(m!==a)m.pause();});const p=a.play();if(p&&p.catch)p.catch(()=>{});}else a.pause();});
+ a.addEventListener('play',()=>{play.textContent='❚❚';play.setAttribute('aria-label','Pause');});
+ a.addEventListener('pause',()=>{play.textContent='▶';play.setAttribute('aria-label','Lire le vocal');});
+ a.addEventListener('ended',()=>{play.textContent='▶';fill.style.width='0%';});
+ a.addEventListener('timeupdate',()=>{const d=(a.duration&&isFinite(a.duration))?a.duration:total;if(d>0)fill.style.width=Math.min(100,a.currentTime/d*100)+'%';time.textContent=bcPostVoiceFmt(a.currentTime)+' / '+bcPostVoiceFmt(d);});
+ wrap.append(play,mid,speed);return wrap;
+}
 function bcBuildPhotoEl(row){
  const wrap=document.createElement('div');wrap.className='bc-cmt-photo-wrap';
  const img=document.createElement('img');img.className='bc-cmt-photo';img.loading='lazy';img.alt='Photo du commentaire';
@@ -6828,7 +6880,8 @@ function bcCreateCommentStickerControl(input){
    let media=null;
    if(post.media_url){
     const videoCreationStartedAt=performance.now();
-    if(post.media_type==='video'){
+    if(post.media_type==='audio'){card.appendChild(bcBuildPostAudioEl(post));}
+    else if(post.media_type==='video'){
      card.classList.add('has-video-post');const frame=document.createElement('div');frame.className='bc-post-video-frame';media=document.createElement('video');media.playsInline=true;media.preload='none';media.src=post.media_url;media.controls=false;media.setAttribute('controlsList','nodownload noplaybackrate');media.className='bc-post-media';
      const play=document.createElement('button');play.type='button';play.className='bc-post-video-play';play.textContent='▶';play.setAttribute('aria-label','Lire la vidéo');
      const duration=document.createElement('small');duration.className='bc-post-video-duration';duration.textContent='0:00';
@@ -7179,7 +7232,7 @@ function bcCreateCommentStickerControl(input){
   const content=page.querySelector('#bcNotificationPostFocusContent');bcDisposePostCards(content);content.replaceChildren();
   const loading=document.createElement('p');loading.textContent='Chargement de la publication…';loading.style.cssText='color:#dce8fa;text-align:center;padding:24px 8px';content.appendChild(loading);
   page.style.display='block';page.scrollTop=0;
-  const {data:post,error:postError}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,created_at,profiles(display_name,username,avatar_url)').eq('id',notification.post_id).maybeSingle();
+  const {data:post,error:postError}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url)').eq('id',notification.post_id).maybeSingle();
   if(postError||!post){content.textContent=postError?'Publication indisponible : '+postError.message:'Cette publication n’est plus disponible.';return;}
   const [reactionResult,commentResult,shareResult]=await Promise.all([
    bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').eq('post_id',post.id),
@@ -7222,7 +7275,7 @@ function bcCreateCommentStickerControl(input){
    try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/bope-feed-engine.js';script.onload=resolve;script.onerror=()=>reject(new Error('Moteur du fil indisponible'));document.head.appendChild(script);});engine=window.BOPEFeedEngine;}
    catch(loadError){console.warn('BOPE Feed Engine:',loadError);mode='recent';}
   }
-  let postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,created_at,profiles(display_name,username,avatar_url)').order('created_at',{ascending:false});
+  let postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url)').order('created_at',{ascending:false});
   if(sharedPostId)postsQuery=postsQuery.eq('id',sharedPostId);
   else postsQuery=postsQuery.range(appendPage?bcFeedPageOffset:0,(appendPage?bcFeedPageOffset:0)+BC_FEED_PAGE_SIZE-1);
   const {data,error}=await postsQuery;
@@ -7618,8 +7671,9 @@ async function bcCallAlertAdmin(payload){
  }
  window.bcPublishPost=async function(){
   if(!bcClient||!bcCurrentUser){byId('bcPostStatus').textContent='Connecte-toi pour publier.';return;}
-  const content=byId('bcPostText').value.trim(),file=byId('bcPostFile').files[0],sticker=bcPendingPostSticker;
-  if(!content&&!file&&!sticker){byId('bcPostStatus').textContent='Écris un message, ajoute une photo/vidéo ou choisis un sticker.';return;}
+  const content=byId('bcPostText').value.trim(),file=byId('bcPostFile').files[0],sticker=bcPendingPostSticker,voice=bcPostVoice.blob;
+  if(!content&&!file&&!sticker&&!voice){byId('bcPostStatus').textContent='Écris un message, ajoute une photo/vidéo, un vocal ou choisis un sticker.';return;}
+  if(voice&&(file||sticker)){byId('bcPostStatus').textContent='Un vocal ne peut pas être joint à une photo, une vidéo ou un sticker. Publie-le seul, avec un texte si tu veux.';return;}
   if(sticker&&file&&file.type.startsWith('video/')){byId('bcPostStatus').textContent='Pour placer un sticker sur une publication, choisis une photo. Tu peux aussi publier le sticker seul.';return;}
   if(file){
    const allowed=['image/jpeg','image/png','image/webp','video/mp4','video/webm'];
@@ -7627,7 +7681,16 @@ async function bcCallAlertAdmin(payload){
   }
   const button=byId('bcPostSubmit');button.disabled=true;button.textContent='Publication...';
   try{
-   let media_url=sticker&&!file?sticker.url:null,media_type=sticker&&!file?'image':'none';
+   let media_url=sticker&&!file?sticker.url:null,media_type=sticker&&!file?'image':'none',media_duration=null;
+   if(voice){
+    if(voice.size>31457280)throw new Error('Vocal trop lourd : 30 Mo maximum.');
+    byId('bcPostStatus').textContent='⏳ Envoi du vocal en cours… garde BOPE ouvert.';
+    const vext=(voice.type||'').includes('mp4')?'m4a':'webm';
+    const vpath=bcCurrentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+vext;
+    const {error:vError}=await bcClient.storage.from('bope-post-audio').upload(vpath,voice,{upsert:false,contentType:voice.type||'audio/webm'});
+    if(vError)throw new Error('Envoi du vocal impossible : '+vError.message);
+    media_url=bcClient.storage.from('bope-post-audio').getPublicUrl(vpath).data.publicUrl;media_type='audio';media_duration=bcPostVoice.dur||null;
+   }
    if(file){
     byId('bcPostStatus').textContent='⏳ Envoi de ton média en cours… garde BOPE ouvert quelques instants.';
     media_type=file.type.startsWith('video/')?'video':'image';
@@ -7640,10 +7703,10 @@ async function bcCallAlertAdmin(payload){
    }
    const storedContent=sticker&&file?BC_POST_STICKER_PREFIX+JSON.stringify(sticker)+(content?'\\n'+content:''):content;
    const allow_video_download=false;
-   const {error}=await bcClient.from('bope_posts').insert({author_id:bcCurrentUser.id,content:storedContent,media_url,media_type,background_style:bcSelectedPostStyle,allow_video_download});
+   const {error}=await bcClient.from('bope_posts').insert({author_id:bcCurrentUser.id,content:storedContent,media_url,media_type,background_style:bcSelectedPostStyle,allow_video_download,media_duration_seconds:media_duration});
    if(error)throw error;
    byId('bcPostStatus').textContent='✓ Publication envoyée ! Actualisation du fil…';
-   byId('bcPostText').value='';byId('bcPostFile').value='';bcClearMediaPreview();bcClearPostSticker();byId('bcVideoDownloadPermission').style.display='none';byId('bcAllowVideoDownload').checked=false;window.bcChoosePostStyle('default');
+   byId('bcPostText').value='';byId('bcPostFile').value='';bcPostVoiceDiscard();bcClearMediaPreview();bcClearPostSticker();byId('bcVideoDownloadPermission').style.display='none';byId('bcAllowVideoDownload').checked=false;window.bcChoosePostStyle('default');
    await bcLoadPosts();
    byId('bcPostComposer').classList.remove('show');
    byId('bcAccountMessage').textContent='Ta publication est maintenant visible dans le fil BOPE.';
@@ -8278,7 +8341,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   more.disabled=true;more.textContent='Chargement…';
   if(!append)list.textContent='Chargement des publications…';
   let query=bcClient.from('bope_posts')
-   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,created_at,profiles(display_name,username,avatar_url)')
+   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url)')
    .eq('author_id',profileId);
   if(tab==='reels')query=query.eq('media_type','video');
   if(tab==='photos')query=query.not('media_url','is',null).neq('media_type','video');
@@ -9555,7 +9618,7 @@ async function bcLoadImpact(){
  try{
   // Une seule requête : publications et leurs statistiques associées.
   const {data:posts,error}=await bcClient.from('bope_posts')
-   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,created_at,bope_post_views(viewer_id,viewed_at),bope_post_reactions(reaction_type,created_at),bope_post_comments(created_at),bope_post_shares(created_at)')
+   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,bope_post_views(viewer_id,viewed_at),bope_post_reactions(reaction_type,created_at),bope_post_comments(created_at),bope_post_shares(created_at)')
    .eq('author_id',bcCurrentUser.id).order('created_at',{ascending:false}).limit(1000);
   if(error)throw error;
   const allPosts=posts||[];
@@ -9777,7 +9840,7 @@ window.bcOpenPerformancePost=async function(postId,options={}){
  if(!history.state?.bopePerformancePost)history.pushState({...history.state,bopePerformancePost:true,bopeImpactList:!!window.bcPerformancePostPage.returnList},'', '#bope-performance-post');
  try{
   const {data:post,error:postError}=await bcClient.from('bope_posts')
-   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,created_at,profiles(display_name,username,avatar_url)')
+   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url)')
    .eq('id',postId).eq('author_id',bcCurrentUser.id).maybeSingle();
   if(postError)throw postError;
   if(!post){
