@@ -6586,7 +6586,27 @@ function applyDRoute(route){
   const caption=document.createElement('small');caption.className='bc-comment-sticker-caption';caption.textContent=parsed.name;element.appendChild(caption);
   if(parsed.text){const text=document.createElement('span');text.style.display='block';text.style.whiteSpace='pre-wrap';text.textContent=parsed.text;element.appendChild(text);}
  }
- function bcCreateCommentStickerControl(input){
+ function bcEnsureCmtPage(){
+ const existing=document.getElementById('bcCmtPage');
+ if(existing&&window.bcCmtPage)return window.bcCmtPage;
+ const el=document.createElement('section');el.id='bcCmtPage';el.className='bc-cmt-page';el.setAttribute('aria-label','Commentaires');
+ const head=document.createElement('div');head.className='bc-cmt-page-head';
+ const back=document.createElement('button');back.type='button';back.className='bc-cmt-page-back';back.setAttribute('aria-label','Retour');back.textContent='←';
+ const title=document.createElement('strong');title.textContent='Commentaires';
+ head.append(back,title);
+ const list=document.createElement('div');list.className='bc-cmt-page-list';
+ const form=document.createElement('form');form.className='bc-cmt-page-form';
+ const input=document.createElement('textarea');input.rows=1;input.maxLength=1800;input.className='bc-cmt-page-input';input.placeholder='Écris un commentaire…';input.setAttribute('aria-label','Écrire un commentaire');
+ const send=document.createElement('button');send.type='submit';send.className='bc-cmt-page-send';send.textContent='Envoyer';
+ form.append(input,send);el.append(head,list,form);document.body.appendChild(el);
+ const state={el,title,list,input,send,owner:null,onSend:null,onRender:null};
+ back.addEventListener('click',()=>bcCloseCmtPage());
+ form.addEventListener('submit',event=>{event.preventDefault();if(!input.value.trim()||!state.onSend)return;state.onSend(input.value);});
+ window.bcCmtPage=state;
+ return state;
+}
+function bcCloseCmtPage(){const s=window.bcCmtPage;if(!s)return;s.el.classList.remove('is-open');s.owner=null;s.onSend=null;s.onRender=null;document.body.classList.remove('bc-cmt-page-on');}
+function bcCreateCommentStickerControl(input){
   let pending=null;const button=document.createElement('button');button.type='button';button.className='bc-comment-sticker-button';button.textContent='▧';button.title='Ouvrir BOPE STICKERS';button.setAttribute('aria-label','Ouvrir BOPE STICKERS');
   const preview=document.createElement('img');preview.className='bc-comment-sticker-preview';preview.alt='Sticker sélectionné';
   button.addEventListener('click',()=>{if(typeof window.openBopeStickerPickerForComment!=='function'){alert('BOPE STICKERS est momentanément indisponible.');return;}window.openBopeStickerPickerForComment(item=>{if(item.type==='emoji'){const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+item.emoji+input.value.slice(end);input.focus();const pos=start+item.emoji.length;input.setSelectionRange(pos,pos);return;}pending={url:item.url,name:item.name};preview.src=item.url;preview.alt=item.name;preview.title=item.name;preview.classList.add('show');});});
@@ -6691,9 +6711,9 @@ function applyDRoute(route){
    const commentsSend=document.createElement('button');commentsSend.type='submit';commentsSend.className='bc-reel-comments-send';commentsSend.textContent='Envoyer';
    commentsForm.append(commentSticker.button,commentsInput,commentSticker.preview,commentsSend);commentsPanel.append(commentsHead,commentsList,commentsForm);
    let replyingToComment=null;
-   const renderComments=()=>{
-    commentsList.replaceChildren();
-    if(!postComments.length){const empty=document.createElement('div');empty.className='bc-reel-comments-empty';empty.textContent='Aucun commentaire pour le moment. Sois le premier à commenter !';commentsList.appendChild(empty);return;}
+   const renderComments=(target=commentsList)=>{
+    target.replaceChildren();
+    if(!postComments.length){const empty=document.createElement('div');empty.className='bc-reel-comments-empty';empty.textContent='Aucun commentaire pour le moment. Sois le premier à commenter !';target.appendChild(empty);return;}
     [...postComments].reverse().forEach(row=>{
      const profile=(commentProfiles||{})[row.author_id]||{};
      const line=document.createElement('div');line.className='bc-reel-comment-row';line.dataset.commentId=row.id||'';
@@ -6706,13 +6726,15 @@ function applyDRoute(route){
      const date=document.createElement('small');date.className='bc-reel-comment-time';date.textContent=bcSafeDate(row.created_at);
      body.append(authorName,content,date);
      const replyButton=document.createElement('button');replyButton.type='button';replyButton.className='bc-comment-reply-button';replyButton.textContent='Répondre';
-     replyButton.addEventListener('click',()=>{replyingToComment=row;commentsInput.placeholder='Répondre à '+(profile.display_name||'cet utilisateur')+'…';commentsInput.setAttribute('aria-label',commentsInput.placeholder);commentsInput.focus();});
-     body.appendChild(replyButton);line.appendChild(body);commentsList.appendChild(line);
+     replyButton.addEventListener('click',()=>{replyingToComment=row;commentsInput.placeholder='Répondre à '+(profile.display_name||'cet utilisateur')+'…';commentsInput.setAttribute('aria-label',commentsInput.placeholder);if(ownsCmtPage()){const s=window.bcCmtPage;s.input.placeholder=commentsInput.placeholder;s.input.focus();}else commentsInput.focus();});
+     body.appendChild(replyButton);line.appendChild(body);target.appendChild(line);
     });
    };
     const updateCommentCount=()=>{comment.querySelector('.bc-action-label').textContent='Commenter'+(postComments.length?' · '+postComments.length:'');commentsTitle.textContent='Commentaires · '+postComments.length;renderCommentsPreview();};
    const closeComments=()=>commentsPanel.classList.remove('is-open');
-   const openComments=()=>{if(!bcCurrentUser){alert('Connecte-toi pour consulter et commenter.');return;}renderComments();commentsPanel.classList.add('is-open');commentsInput.focus();};
+   const ownsCmtPage=()=>!!(window.bcCmtPage&&window.bcCmtPage.owner===commentsPanel&&window.bcCmtPage.el.classList.contains('is-open'));
+   const openCmtPage=()=>{const pg=bcEnsureCmtPage();pg.owner=commentsPanel;pg.title.textContent=commentsTitle.textContent;pg.input.placeholder=commentsInput.placeholder;pg.list.scrollTop=0;renderComments(pg.list);pg.onSend=text=>{commentsInput.value=text;commentsSend.click();};pg.onRender=()=>{renderComments(pg.list);pg.title.textContent=commentsTitle.textContent;pg.input.placeholder=commentsInput.placeholder;pg.input.value='';};pg.el.classList.add('is-open');document.body.classList.add('bc-cmt-page-on');};
+   const openComments=()=>{if(!bcCurrentUser){alert('Connecte-toi pour consulter et commenter.');return;}if(window.matchMedia&&window.matchMedia('(max-width:700px)').matches){openCmtPage();return;}renderComments();commentsPanel.classList.add('is-open');commentsInput.focus();};
    commentsClose.addEventListener('click',closeComments);comment.addEventListener('click',openComments);
    let commentTouchStartY=null;
    commentsHead.addEventListener('touchstart',event=>{commentTouchStartY=event.touches[0]?.clientY??null;},{passive:true});
@@ -6724,7 +6746,7 @@ function applyDRoute(route){
     const insertPayload={post_id:post.id,author_id:bcCurrentUser.id,content:clean};if(replyingToComment)insertPayload.parent_comment_id=replyingToComment.id;
     const {data:insertedComment,error:commentError}=await bcClient.from('bope_post_comments').insert(insertPayload).select('id,post_id,author_id,content,created_at,parent_comment_id').single();
     if(commentError)alert('Commentaire impossible : '+commentError.message);
-    else{postComments.push(insertedComment);if(!commentProfiles[bcCurrentUser.id]){const own=bcCurrentUser.user_metadata||{};commentProfiles[bcCurrentUser.id]={display_name:own.display_name||own.full_name||bcCurrentUser.email||'Moi',avatar_url:own.avatar_url||null};}commentsInput.value='';commentSticker.clear();replyingToComment=null;commentsInput.placeholder='Écris un commentaire…';commentsInput.setAttribute('aria-label',commentsInput.placeholder);renderComments();updateCommentCount();commentsList.scrollTop=0;}
+    else{postComments.push(insertedComment);if(!commentProfiles[bcCurrentUser.id]){const own=bcCurrentUser.user_metadata||{};commentProfiles[bcCurrentUser.id]={display_name:own.display_name||own.full_name||bcCurrentUser.email||'Moi',avatar_url:own.avatar_url||null};}commentsInput.value='';commentSticker.clear();replyingToComment=null;commentsInput.placeholder='Écris un commentaire…';commentsInput.setAttribute('aria-label',commentsInput.placeholder);renderComments();updateCommentCount();if(ownsCmtPage()&&window.bcCmtPage.onRender)window.bcCmtPage.onRender();commentsList.scrollTop=0;}
     commentsSend.disabled=false;commentsSend.textContent='Envoyer';
    });
    const share=document.createElement('button');share.type='button';share.className='bc-reel-action';
@@ -12110,6 +12132,21 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
 .bcpv-bottom button:disabled{opacity:.35}
 .bcpv-edit{font-size:14px!important;font-weight:700;background:#1259C3!important}
 .bcpv-edit[hidden]{display:none}
+</style>
+<style id="bope-social-cmt-page">
+.bc-cmt-page{display:none}
+@media (max-width:700px){
+.bc-cmt-page.is-open{display:flex;position:fixed;inset:0;z-index:2147483000;flex-direction:column;background:#0f1f33;color:#fff}
+body.bc-cmt-page-on{overflow:hidden}
+body.bc-cmt-page-on #bcFeedTop,body.bc-cmt-page-on #bcFeedRefresh{display:none!important}
+.bc-cmt-page-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #2a4060}
+.bc-cmt-page-back{background:none;border:0;color:#fff;font-size:24px;line-height:1;padding:4px 8px;cursor:pointer}
+.bc-cmt-page-head strong{font-size:17px}
+.bc-cmt-page-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px}
+.bc-cmt-page-form{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #2a4060;background:#0f1f33}
+.bc-cmt-page-input{flex:1;min-height:40px;max-height:120px;resize:none;border-radius:20px;border:1px solid #2a4060;background:#17304f;color:#fff;padding:10px 14px;font:inherit}
+.bc-cmt-page-send{background:#1E63D6;color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:700;cursor:pointer}
+}
 </style>
 </body><style id="bope-sports-competition-design">
 #bopeSportsPage{background:#0a2e1a;color:#fff}
