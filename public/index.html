@@ -6622,22 +6622,22 @@ function bcCmtRelTime(value){
 const BC_VOICE_ENABLED=true;
 const BC_VCOLS=BC_VOICE_ENABLED?',audio_path,audio_duration_seconds':'';
 const BC_VOICE_BUCKET='bope-comment-audio';
-let bcVoiceRec=null;
-function bcVoiceSupported(){return BC_VOICE_ENABLED&&!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);}
-function bcFmtDur(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
-function bcVoicePickMime(){const opts=[['audio/webm;codecs=opus','webm'],['audio/webm','webm'],['audio/mp4','m4a']];for(const [m,e] of opts){if(window.MediaRecorder.isTypeSupported(m))return {mime:m,ext:e};}return {mime:'',ext:'webm'};}
-async function bcVoiceStart(pg){
+let bcCmtVoiceRec=null;
+function bcCmtVoiceSupported(){return BC_VOICE_ENABLED&&!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);}
+function bcCmtFmtDur(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function bcCmtVoicePickMime(){const opts=[['audio/webm;codecs=opus','webm'],['audio/webm','webm'],['audio/mp4','m4a']];for(const [m,e] of opts){if(window.MediaRecorder.isTypeSupported(m))return {mime:m,ext:e};}return {mime:'',ext:'webm'};}
+async function bcCmtVoiceStart(pg){
  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
- const pick=bcVoicePickMime();
+ const pick=bcCmtVoicePickMime();
  const rec=new MediaRecorder(stream,pick.mime?{mimeType:pick.mime}:undefined);
  const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
  const started=Date.now();rec.start(1000);
- bcVoiceRec={rec,stream,chunks,started,ext:pick.ext,mime:rec.mimeType||pick.mime,timer:null};
+ bcCmtVoiceRec={rec,stream,chunks,started,ext:pick.ext,mime:rec.mimeType||pick.mime,timer:null};
  pg.form.classList.add('is-rec');pg.rec.classList.add('is-on');pg.recTime.textContent='0:00';
- bcVoiceRec.timer=setInterval(()=>{const s=Math.floor((Date.now()-started)/1000);pg.recTime.textContent=bcFmtDur(s);if(s>=120)bcVoiceStop(pg,true);},250);
+ bcCmtVoiceRec.timer=setInterval(()=>{const s=Math.floor((Date.now()-started)/1000);pg.recTime.textContent=bcCmtFmtDur(s);if(s>=120)bcCmtVoiceStop(pg,true);},250);
 }
-function bcVoiceStop(pg,send){
- const v=bcVoiceRec;if(!v)return;bcVoiceRec=null;clearInterval(v.timer);
+function bcCmtVoiceStop(pg,send){
+ const v=bcCmtVoiceRec;if(!v)return;bcCmtVoiceRec=null;clearInterval(v.timer);
  const dur=Math.max(1,Math.round((Date.now()-v.started)/1000));
  v.rec.onstop=async()=>{
   v.stream.getTracks().forEach(t=>t.stop());
@@ -6678,7 +6678,7 @@ function bcEnsureCmtPage(){
  const form=document.createElement('form');form.className='bc-cmt-page-form';
  const input=document.createElement('textarea');input.rows=1;input.maxLength=1800;input.className='bc-cmt-page-input';input.placeholder='Écris un commentaire…';input.setAttribute('aria-label','Écrire un commentaire');
  const send=document.createElement('button');send.type='submit';send.className='bc-cmt-page-send';send.textContent='Envoyer';
- const mic=document.createElement('button');mic.type='button';mic.className='bc-cmt-page-mic';mic.setAttribute('aria-label','Commentaire vocal');mic.textContent='🎤';mic.hidden=!bcVoiceSupported();
+ const mic=document.createElement('button');mic.type='button';mic.className='bc-cmt-page-mic';mic.setAttribute('aria-label','Commentaire vocal');mic.textContent='🎤';mic.hidden=!bcCmtVoiceSupported();
  const rec=document.createElement('div');rec.className='bc-cmt-rec';
  const recDot=document.createElement('span');recDot.className='bc-cmt-rec-dot';const recTime=document.createElement('span');recTime.className='bc-cmt-rec-time';recTime.textContent='0:00';
  const recCancel=document.createElement('button');recCancel.type='button';recCancel.className='bc-cmt-rec-cancel';recCancel.textContent='Annuler';
@@ -6689,12 +6689,12 @@ function bcEnsureCmtPage(){
  back.addEventListener('click',()=>bcCloseCmtPage());
  form.addEventListener('submit',event=>{event.preventDefault();if(!input.value.trim()||!state.onSend)return;state.onSend(input.value);});
  window.bcCmtPage=state;
- mic.addEventListener('click',async()=>{if(bcVoiceRec){bcVoiceStop(state,true);return;}try{await bcVoiceStart(state);}catch(e){alert('Micro indisponible. Autorisez le micro dans votre navigateur.');}});
- recCancel.addEventListener('click',()=>bcVoiceStop(state,false));
- recSend.addEventListener('click',()=>bcVoiceStop(state,true));
+ mic.addEventListener('click',async()=>{if(bcCmtVoiceRec){bcCmtVoiceStop(state,true);return;}try{await bcCmtVoiceStart(state);}catch(e){alert('Micro indisponible. Autorisez le micro dans votre navigateur.');}});
+ recCancel.addEventListener('click',()=>bcCmtVoiceStop(state,false));
+ recSend.addEventListener('click',()=>bcCmtVoiceStop(state,true));
  return state;
 }
-function bcCloseCmtPage(){const s=window.bcCmtPage;if(!s)return;if(bcVoiceRec)bcVoiceStop(s,false);s.onVoice=null;s.el.classList.remove('is-open');s.owner=null;s.onSend=null;s.onRender=null;document.body.classList.remove('bc-cmt-page-on');}
+function bcCloseCmtPage(){const s=window.bcCmtPage;if(!s)return;if(bcCmtVoiceRec)bcCmtVoiceStop(s,false);s.onVoice=null;s.el.classList.remove('is-open');s.owner=null;s.onSend=null;s.onRender=null;document.body.classList.remove('bc-cmt-page-on');}
 function bcCreateCommentStickerControl(input){
   let pending=null;const button=document.createElement('button');button.type='button';button.className='bc-comment-sticker-button';button.textContent='▧';button.title='Ouvrir BOPE STICKERS';button.setAttribute('aria-label','Ouvrir BOPE STICKERS');
   const preview=document.createElement('img');preview.className='bc-comment-sticker-preview';preview.alt='Sticker sélectionné';
