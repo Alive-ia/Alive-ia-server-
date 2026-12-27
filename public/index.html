@@ -6772,7 +6772,7 @@ function bcCreateCommentStickerControl(input){
       if(!kids.length)return;
       const thread=document.createElement('div');thread.className='bc-cmt-thread';
       const hidden=Math.max(0,kids.length-2);
-      if(hidden){const more=document.createElement('button');more.type='button';more.className='bc-cmt-more';more.textContent='Voir les '+hidden+' réponses précédentes';more.addEventListener('click',()=>{thread.querySelectorAll('.bc-cmt-reply-hidden').forEach(el=>el.classList.remove('bc-cmt-reply-hidden'));more.remove();});thread.appendChild(more);}
+      if(hidden){const more=document.createElement('button');more.type='button';more.className='bc-cmt-more';more.textContent=hidden===1?'Voir la réponse précédente':'Voir les '+hidden+' réponses précédentes';more.addEventListener('click',()=>{thread.querySelectorAll('.bc-cmt-reply-hidden').forEach(el=>el.classList.remove('bc-cmt-reply-hidden'));more.remove();});thread.appendChild(more);}
       kids.forEach((kid,i)=>{const r=buildRow(kid);if(i<hidden)r.classList.add('bc-cmt-reply-hidden');thread.appendChild(r);});
       target.appendChild(thread);
      });
