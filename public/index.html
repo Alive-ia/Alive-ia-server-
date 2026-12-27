@@ -972,9 +972,12 @@ body{background:#0A1628}
 .bc-comment-sticker-list{display:flex;flex-wrap:wrap;gap:6px}
 .bc-post-voice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:10px;border:1px solid #2d3d5e;border-radius:12px;background:#0f1d33;color:#fff}
 .bc-post-voice[hidden]{display:none}
-.bc-post-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.bc-post-title-mic{width:42px;height:42px;border-radius:50%;border:1px solid #344967;background:#14243d;font-size:18px;flex:none}
-.bc-post-title-mic.on{background:#1E63D6;border-color:#1E63D6}
+.bc-post-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px}
+.bc-post-composer.show .bc-post-title-row h3{margin:14px 0 6px}
+.bc-post-title-mic{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:#9fb0cc;flex:none;padding:0}
+.bc-post-title-mic-ico{width:40px;height:40px;border-radius:50%;border:1px solid #344967;background:#14243d;display:grid;place-items:center;font-size:18px}
+.bc-post-title-mic-lbl{font-size:10px;font-weight:700}
+.bc-post-title-mic.on .bc-post-title-mic-ico{background:#1E63D6;border-color:#1E63D6}
 .bc-post-voice button{height:34px;padding:0 10px;border-radius:9px;border:1px solid #344967;background:#14243d;color:#e7efff;font-weight:700;font-size:13px}
 .bc-post-voice button[hidden]{display:none}
 .bc-post-voice-dot{width:9px;height:9px;border-radius:50%;background:#e0453a}
@@ -5254,7 +5257,7 @@ function applyDRoute(route){
     <div class="bc-feed-heading"><strong>Fil d’actualité</strong></div>
     <div class="bc-post-composer" id="bcPostComposer">
      <div class="bc-post-fs-top"><button type="button" class="bc-post-fs-close" onclick="bcCloseComposer()" aria-label="Fermer">✕</button><button type="button" class="bc-post-fs-publish" onclick="document.getElementById('bcPostSubmit').click()">Publier</button></div>
-     <div class="bc-post-title-row"><h3 id="bcPostTitle">Créer une publication</h3><button type="button" class="bc-post-title-mic" id="bcPostTitleMic" aria-label="Créer une publication vocale">🎤</button></div>
+     <div class="bc-post-title-row"><h3 id="bcPostTitle">Créer une publication</h3><button type="button" class="bc-post-title-mic" id="bcPostTitleMic" aria-label="Créer une publication vocale"><span class="bc-post-title-mic-ico">🎤</span><span class="bc-post-title-mic-lbl">Vocal</span></button></div>
      <textarea id="bcPostText" maxlength="5000" placeholder="À quoi penses-tu ?"></textarea>
      <div class="bc-post-style-box"><div class="bc-post-style-heading"><strong>🎨 Personnalise ta publication</strong><small>Choisis une couleur ou un motif</small></div><div class="bc-post-style-palette" id="bcPostStylePalette" role="group" aria-label="Couleur ou arrière-plan de la publication">
       <button type="button" class="bc-style-choice selected" data-style="default" onclick="bcChoosePostStyle('default')" aria-label="Sans couleur">Aa</button><button type="button" class="bc-style-choice style-red" data-style="red" onclick="bcChoosePostStyle('red')" aria-label="Rouge">Aa</button><button type="button" class="bc-style-choice style-blue" data-style="blue" onclick="bcChoosePostStyle('blue')" aria-label="Bleu">Aa</button><button type="button" class="bc-style-choice style-green" data-style="green" onclick="bcChoosePostStyle('green')" aria-label="Vert">Aa</button><button type="button" class="bc-style-choice style-black" data-style="black" onclick="bcChoosePostStyle('black')" aria-label="Noir">Aa</button><button type="button" class="bc-style-choice style-yellow" data-style="yellow" onclick="bcChoosePostStyle('yellow')" aria-label="Jaune">Aa</button><button type="button" class="bc-style-choice style-purple" data-style="purple" onclick="bcChoosePostStyle('purple')" aria-label="Violet">Aa</button><button type="button" class="bc-style-choice style-orange" data-style="orange" onclick="bcChoosePostStyle('orange')" aria-label="Orange">Aa</button><button type="button" class="bc-style-choice style-stars" data-style="stars" onclick="bcChoosePostStyle('stars')" aria-label="Étoiles">⭐</button>
