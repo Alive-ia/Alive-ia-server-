@@ -6599,7 +6599,15 @@ function applyDRoute(route){
   if(parsed.items.length===1){const caption=document.createElement('small');caption.className='bc-comment-sticker-caption';caption.textContent=parsed.items[0].name;element.appendChild(caption);}
   if(parsed.text){const text=document.createElement('span');text.style.display='block';text.style.whiteSpace='pre-wrap';text.textContent=parsed.text;element.appendChild(text);}
  }
- window.bcCmtLikes=window.bcCmtLikes||{};
+ function bcCommentPreviewText(row){
+  if(row.deleted_at)return 'Commentaire supprimé';
+  if(row.audio_path&&!row.content&&!row.image_path)return '🎤 Message vocal';
+  const parsed=bcReadStickerComment(row.content);
+  if(parsed){const stick=parsed.items.map(s=>s.emoji?s.emoji:'🖼️ '+s.name).join(' ');return ((row.image_path?'📷 Photo ':'')+stick+(parsed.text?' '+parsed.text:'')).trim();}
+  if(row.image_path)return ('📷 Photo '+(row.content||'')).trim();
+  return row.content||'';
+}
+window.bcCmtLikes=window.bcCmtLikes||{};
 async function bcLoadCmtLikes(ids){
  if(!ids.length||window.bcCmtLikesOff||!bcClient)return;
  try{
@@ -7064,7 +7072,7 @@ function bcCreateCommentStickerControl(input){
    const commentsPreview=document.createElement('div');commentsPreview.className='bc-comments-preview';
    const renderCommentsPreview=()=>{
     commentsPreview.replaceChildren();
-    postComments.slice(-2).forEach(row=>{const profile=(commentProfiles||{})[row.author_id]||{};const line=document.createElement('p');line.className='bc-comments-preview-line';const who=document.createElement('strong');who.textContent=profile.display_name||'Utilisateur BOPE';const text=document.createElement('span');text.textContent=' '+(row.content||'');line.append(who,text);commentsPreview.appendChild(line);});
+    postComments.slice(-2).forEach(row=>{const profile=(commentProfiles||{})[row.author_id]||{};const line=document.createElement('p');line.className='bc-comments-preview-line';const who=document.createElement('strong');who.textContent=profile.display_name||'Utilisateur BOPE';const text=document.createElement('span');text.textContent=' '+bcCommentPreviewText(row);line.append(who,text);commentsPreview.appendChild(line);});
     if(postComments.length>2){const more=document.createElement('button');more.type='button';more.className='bc-comments-preview-more';more.textContent='Voir les '+(postComments.length-2)+' autres commentaires';more.addEventListener('click',()=>openComments());commentsPreview.appendChild(more);}
    };
    renderCommentsPreview();
