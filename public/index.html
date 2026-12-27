@@ -6664,7 +6664,7 @@ function bcBuildAudioEl(row){
  const wrap=document.createElement('div');wrap.className='bc-cmt-voice';
  const a=document.createElement('audio');a.controls=true;a.preload='metadata';
  a.src=bcClient.storage.from(BC_VOICE_BUCKET).getPublicUrl(row.audio_path).data.publicUrl;
- wrap.appendChild(a);return wrap;
+ wrap.appendChild(a);if(row.audio_duration_seconds){const d=document.createElement('span');d.className='bc-cmt-voice-dur';d.textContent=bcCmtFmtDur(row.audio_duration_seconds);wrap.appendChild(d);}return wrap;
 }
 function bcCmtSheetShow(pg,items){
  pg.sheetBox.replaceChildren();
@@ -12289,6 +12289,7 @@ body.bc-cmt-page-on #bcFeedTop,body.bc-cmt-page-on #bcFeedRefresh{display:none!i
 .bc-cmt-page .bc-reel-comment-row{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px}
 .bc-cmt-page .bc-reel-comment-avatar{width:28px;height:28px;min-width:28px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#27324a;color:#fff;font-size:11px;font-weight:700}
 .bc-cmt-page .bc-reel-comment-body{width:fit-content;max-width:75%;display:flex;flex-direction:column;gap:3px}
+.bc-cmt-page .bc-cmt-bubble,.bc-cmt-page .bc-cmt-bubble *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bc-cmt-page .bc-cmt-bubble{background:#1b2336;border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:1px}
 .bc-cmt-page .bc-cmt-actions{display:flex;align-items:center;gap:10px;padding-left:4px}
 .bc-cmt-page .bc-cmt-like{background:none;border:0;padding:0;color:#9aa8bd;font-size:11px;font-weight:600;cursor:pointer}
@@ -12309,6 +12310,7 @@ body.bc-cmt-page-on #bcFeedTop,body.bc-cmt-page-on #bcFeedRefresh{display:none!i
 .bc-cmt-rec-cancel{background:#17304f;color:#fff;border:1px solid #2a4060;border-radius:20px;padding:9px 12px;font-weight:600;cursor:pointer}
 .bc-cmt-rec-send{margin-left:auto;background:#1E63D6;color:#fff;border:0;border-radius:20px;padding:9px 14px;font-weight:700;cursor:pointer}
 .bc-cmt-voice audio{width:200px;height:36px;display:block}
+.bc-cmt-voice-dur{display:block;font-size:11px;color:#8e9ab0;margin:2px 0 0 12px}
 .bc-cmt-sheet{display:none;position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:3;align-items:flex-end}
 .bc-cmt-sheet.is-open{display:flex}
 .bc-cmt-sheet-box{width:100%;background:#1b2336;border-radius:16px 16px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
