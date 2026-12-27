@@ -6386,7 +6386,7 @@ function applyDRoute(route){
  };
  let bcPendingPostSticker=null;
  function bcClearPostSticker(){bcPendingPostSticker=null;const box=byId('bcPostStickerPreview');if(box){box.classList.remove('show');byId('bcPostStickerPreviewImage').removeAttribute('src');byId('bcPostStickerPreviewName').textContent='';}}
- byId('bcPostStickerButton').addEventListener('click',()=>{if(typeof window.openBopeStickerPickerForComment!=='function'){byId('bcPostStatus').textContent='BOPE STICKERS est momentanément indisponible.';return;}window.openBopeStickerPickerForComment(item=>{if(item.type==='emoji'){const input=byId('bcPostText');input.value+=(input.value?' ':'')+item.emoji;input.focus();return;}bcPendingPostSticker={url:item.url,name:item.name};byId('bcPostStickerPreviewImage').src=item.url;byId('bcPostStickerPreviewName').textContent=item.name;byId('bcPostStickerPreview').classList.add('show');});});
+ byId('bcPostStickerButton').addEventListener('click',()=>{if(typeof window.openBopeStickerPickerForComment!=='function'){byId('bcPostStatus').textContent='BOPE STICKERS est momentanément indisponible.';return;}window.openBopeStickerPickerForComment(items=>{const list=Array.isArray(items)?items:[items];let img=null;for(const item of list){if(item.type==='emoji'){const input=byId('bcPostText');input.value+=(input.value?' ':'')+item.emoji;input.focus();}else if(!img)img=item;}if(!img)return;bcPendingPostSticker={url:img.url,name:img.name};byId('bcPostStickerPreviewImage').src=img.url;byId('bcPostStickerPreviewName').textContent=img.name;byId('bcPostStickerPreview').classList.add('show');});});
  byId('bcPostStickerRemove').addEventListener('click',bcClearPostSticker);
  window.bcCloseComposer=function(){
   byId('bcPostComposer').classList.remove('show');
