@@ -7051,7 +7051,7 @@ function bcCreateCommentStickerControl(input){
    bcCurrentUser&&posts.length?bcClient.from('bope_post_feedback').select('post_id,author_id,feedback_type').eq('user_id',bcCurrentUser.id):Promise.resolve(null),
    requestedPostIds.length?Promise.all([
     bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').in('post_id',requestedPostIds),
-    bcClient.from('bope_post_comments').select('id,post_id,author_id,content,created_at,updated_at').in('post_id',requestedPostIds).order('created_at',{ascending:true}),
+    bcClient.from('bope_post_comments').select('id,post_id,author_id,content,created_at,updated_at,parent_comment_id').in('post_id',requestedPostIds).order('created_at',{ascending:true}),
     bcClient.from('bope_post_shares').select('id,post_id,user_id,comment,created_at').in('post_id',requestedPostIds).order('created_at',{ascending:false})
    ]):Promise.resolve(null)
   ]);
