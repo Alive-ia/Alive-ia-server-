@@ -6714,7 +6714,7 @@ function applyDRoute(route){
    // Sur téléphone, les commentaires s'ouvrent comme une page : le panneau est déplacé à la racine de la page, puis remis à sa place à la fermeture.
    const commentsHome={parent:null,next:null};
    const closeComments=()=>{commentsPanel.classList.remove('is-open');if(commentsHome.parent&&commentsPanel.parentNode===document.body){commentsHome.parent.insertBefore(commentsPanel,commentsHome.next);commentsHome.parent=null;commentsHome.next=null;}};
-   const openComments=()=>{if(!bcCurrentUser){alert('Connecte-toi pour consulter et commenter.');return;}renderComments();if(window.matchMedia('(max-width:700px)').matches&&commentsPanel.parentNode!==document.body){commentsHome.parent=commentsPanel.parentNode;commentsHome.next=commentsPanel.nextSibling;document.body.appendChild(commentsPanel);}commentsPanel.classList.add('is-open');commentsInput.focus();};
+   const openComments=()=>{if(!bcCurrentUser){alert('Connecte-toi pour consulter et commenter.');return;}renderComments();if(window.matchMedia('(max-width:700px)').matches&&commentsPanel.parentNode!==document.body){commentsHome.parent=commentsPanel.parentNode;commentsHome.next=commentsPanel.nextSibling;document.body.appendChild(commentsPanel);}commentsPanel.classList.add('is-open');if(!window.matchMedia('(max-width:700px)').matches)commentsInput.focus();window.scrollTo(0,0);};
    commentsClose.addEventListener('click',closeComments);comment.addEventListener('click',openComments);
    let commentTouchStartY=null;
    commentsHead.addEventListener('touchstart',event=>{commentTouchStartY=event.touches[0]?.clientY??null;},{passive:true});
