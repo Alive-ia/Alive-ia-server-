@@ -5771,7 +5771,7 @@ function applyDRoute(route){
 #bcMediaPreview{background:#262241!important;border:0!important;border-radius:16px!important;padding:10px!important;gap:12px!important;align-items:center!important;margin:8px 0 12px!important;flex-wrap:wrap!important}
 #bcMediaPreview img,#bcMediaPreview video{width:160px!important;height:210px!important;flex:0 0 160px!important;border-radius:10px!important;object-fit:cover!important;background:linear-gradient(160deg,#4d6fa8,#22314f)!important;border:0!important}
 #bcMediaPreview .bc-media-preview-info{flex:1;min-width:0}
-#bcPostWatch{display:flex!important;justify-content:center;align-items:center;width:100%!important;height:42px!important;margin:10px 0 12px!important;border-radius:20px!important;font-size:14px!important;font-weight:700!important;background:#1b2440!important;border:1px solid #3a3558!important;color:#fff!important;box-sizing:border-box}
+#bcPostWatch{display:flex!important;justify-content:center;align-items:center;width:auto!important;height:42px!important;margin:10px 16px 12px!important;border-radius:20px!important;font-size:14px!important;font-weight:700!important;background:#1b2440!important;border:1px solid #3a3558!important;color:#fff!important;box-sizing:border-box}
 #bcPostWatch[hidden]{display:none!important}
 #bcMediaPreview .bc-media-preview-info strong{display:block;color:#fff!important;font-size:14px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bcMediaPreview .bc-media-preview-info small{color:#aab3c8!important;font-size:12px!important}
@@ -6442,7 +6442,7 @@ function applyDRoute(route){
   if(!file)return;
   const box=byId('bcMediaPreview'),isVideo=file.type.startsWith('video/'),url=URL.createObjectURL(file);
   byId('bcPostWatch').hidden=!isVideo;byId('bcPostWatch').textContent='▶ Regarder ma vidéo';
-  const media=isVideo?byId('bcMediaPreviewVideo'):byId('bcMediaPreviewImage');const other=isVideo?byId('bcMediaPreviewImage'):byId('bcMediaPreviewVideo');if(other){other.removeAttribute('src');other.style.display='none';}media.src=url;media.dataset.objectUrl=url;media.style.display='block';if(isVideo){media.controls=false;media.muted=true;}
+  const media=isVideo?byId('bcMediaPreviewVideo'):byId('bcMediaPreviewImage');const other=isVideo?byId('bcMediaPreviewImage'):byId('bcMediaPreviewVideo');if(other){other.removeAttribute('src');other.style.display='none';}media.src=url;media.dataset.objectUrl=url;media.style.display='block';if(isVideo){media.controls=false;media.muted=false;}
   byId('bcMediaPreviewName').textContent=file.name;byId('bcMediaPreviewSize').textContent=(file.size/1024/1024).toFixed(2)+' Mo';box.style.display='flex';
  });
  byId('bcPostWatch').addEventListener('click',function(){const v=byId('bcMediaPreviewVideo');if(!v||!v.src)return;if(v.paused){v.play();this.textContent='⏸ Arrêter';}else{v.pause();this.textContent='▶ Regarder ma vidéo';}});
