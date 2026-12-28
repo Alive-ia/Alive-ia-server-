@@ -8468,6 +8468,10 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   }
   bcViewedPublicPerson=person;
   const isOwnProfile=!!bcCurrentUser&&profileId===bcCurrentUser.id;
+  const isProfessionalProfile=person.account_type==='professional';
+  const friendsSectionEl=byId('bcPublicFriendsSection');if(friendsSectionEl)friendsSectionEl.style.display=isProfessionalProfile?'none':'';
+  const friendsNavLinkEl=document.querySelector('#bcPublicProfilePanel a[href="#bcPublicFriendsSection"]');if(friendsNavLinkEl)friendsNavLinkEl.style.display=isProfessionalProfile?'none':'';
+  const friendsCountEl=byId('bcPublicFriendsCount');if(friendsCountEl){if(isProfessionalProfile)friendsCountEl.style.setProperty('display','none','important');else friendsCountEl.style.removeProperty('display');}
   const blockButton=byId('bcPublicBlockButton');
   const messageButton=byId('bcPublicMessageButton');
   const friendButton=byId('bcPublicFriendButton');
@@ -8477,7 +8481,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    messageButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 0 1 10.5 7H12"/></svg><span>Envoyer un message</span>';
   }
   if(friendButton){
-   friendButton.style.display=isOwnProfile?'none':'inline-flex';
+   friendButton.style.display=(isOwnProfile||isProfessionalProfile)?'none':'inline-flex';
    friendButton.disabled=false;
    friendButton.textContent='Ajouter en ami';
    friendButton.onclick=null;
