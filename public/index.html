@@ -9372,7 +9372,7 @@ window.bcLoadConversations=async function(){
   if(bcReelsObserver){bcReelsObserver.disconnect();bcReelsObserver=null;}
   list.querySelectorAll('video').forEach(video=>{try{video.pause();}catch(error){}});
   list.innerHTML='<div class="bc-reel-empty">Chargement des vidéos…</div>';
-  const {data:posts,error}=await bcClient.from('bope_posts').select('id,content,media_url,media_type,allow_video_download,created_at,profiles(display_name,username,avatar_url)').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(15);
+  const {data:posts,error}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,allow_video_download,created_at,profiles(display_name,username,avatar_url,account_type)').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(15);
   if(!isCurrentLoad())return;
   if(!error&&posts&&window.bcReelsStartPostId){const startIndex=posts.findIndex(post=>post.id===window.bcReelsStartPostId);if(startIndex>0){const [startPost]=posts.splice(startIndex,1);posts.unshift(startPost);}window.bcReelsStartPostId=null;}
   if(error){list.innerHTML='<div class="bc-reel-empty">Impossible de charger les vidéos : '+String(error.message||'erreur').replace(/[<>]/g,'')+'</div>';return;}
@@ -9407,7 +9407,15 @@ window.bcLoadConversations=async function(){
    const overlay=document.createElement('div');overlay.className='bc-reel-overlay';
    const caption=document.createElement('div');caption.className='bc-reel-caption';
    const author=document.createElement('strong');author.textContent=(post.profiles&&post.profiles.display_name)||'Utilisateur BOPE';
-   caption.appendChild(author);
+   const authorRow=document.createElement('div');authorRow.className='bc-reel-author-row';authorRow.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:6px;min-width:0';
+   const authorProfile=post.profiles||{};
+   const authorAvatar=document.createElement(authorProfile.avatar_url?'img':'span');
+   if(authorProfile.avatar_url){authorAvatar.src=authorProfile.avatar_url;authorAvatar.alt='';}else{authorAvatar.textContent=((authorProfile.display_name||'B').trim().charAt(0)||'B').toUpperCase();}
+   authorAvatar.style.cssText='width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover;border:2px solid #1877f2;display:flex;align-items:center;justify-content:center;background:#14243d;color:#fff;font-weight:700;font-size:14px';
+   author.style.cssText='min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+   authorRow.append(authorAvatar,author);
+   if(authorProfile.account_type==='professional'&&!(bcCurrentUser&&bcCurrentUser.id===post.author_id)){const follow=document.createElement('span');follow.className='bc-reel-follow';follow.textContent='Suivre';follow.style.cssText='flex:0 0 auto;padding:4px 12px;border:1px solid #fff;border-radius:6px;color:#fff;font-size:13px;font-weight:700;line-height:1.2';authorRow.appendChild(follow);}
+   caption.appendChild(authorRow);
    if(post.content){const textNode=document.createElement('span');textNode.textContent=post.content;caption.appendChild(textNode);}
    const sound=document.createElement('button');sound.type='button';sound.className='bc-reel-sound';sound.textContent=bcReelsSoundEnabled?'🔊':'🔇';sound.setAttribute('aria-label',bcReelsSoundEnabled?'Couper le son':'Activer le son');sound.addEventListener('click',()=>{bcReelsSoundEnabled=!bcReelsSoundEnabled;list.querySelectorAll('.bc-reel-main').forEach(v=>{v.muted=!bcReelsSoundEnabled;});list.querySelectorAll('.bc-reel-sound').forEach(b=>{b.textContent=bcReelsSoundEnabled?'🔊':'🔇';b.setAttribute('aria-label',bcReelsSoundEnabled?'Couper le son':'Activer le son');});if(bcReelsSoundEnabled){const p=video.play();if(p&&p.catch)p.catch(()=>{});}});
    const actions=document.createElement('div');actions.className='bc-reel-actions';
