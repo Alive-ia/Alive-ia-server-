@@ -5273,7 +5273,7 @@ function applyDRoute(route){
       <button type="button" class="bc-post-submit" id="bcPostSubmit" onclick="bcPublishPost()">Publier</button>
      </div>
      <label id="bcVideoDownloadPermission" style="display:none;align-items:center;gap:8px;margin:8px 0;font-size:12px;color:#d6e1f2"><input id="bcAllowVideoDownload" type="checkbox" style="width:18px;height:18px;accent-color:#d71920"> Autoriser les autres membres à télécharger cette vidéo</label>
-     <p class="bc-post-status" id="bcPostStatus">Texte, photo ou vidéo • 50 Mo maximum pour un média.</p>
+     <p class="bc-post-status" id="bcPostStatus">Texte, photo ou vidéo • 50 Mo maximum pour un média.</p><div id="bcPostProgress" style="display:none;margin:8px 0;padding:10px 12px;border-radius:14px;background:#262241"><div style="display:flex;justify-content:space-between;font-size:13px;color:#fff;margin-bottom:8px"><span id="bcPostProgressLabel">Envoi…</span><b id="bcPostProgressPct">0 %</b></div><div style="height:10px;border-radius:6px;background:#3a3558;overflow:hidden"><span id="bcPostProgressFill" style="display:block;height:100%;width:0%;background:linear-gradient(90deg,#1259C3,#4d8df0);border-radius:6px;transition:width .2s"></span></div></div>
     </div>
     <div id="bcPostsList"></div>
     <button type="button" id="bcLoadMorePosts" style="display:none;width:100%;min-height:44px;margin:12px 0 22px;border:1px solid #315b91;border-radius:10px;background:#172944;color:#fff;font-weight:700">Charger les anciennes publications</button>
@@ -6432,7 +6432,7 @@ function applyDRoute(route){
   if(permission)permission.style.display='none';
   if(!file)return;
   const box=byId('bcMediaPreview'),isVideo=file.type.startsWith('video/'),url=URL.createObjectURL(file);
-  const media=isVideo?byId('bcMediaPreviewVideo'):byId('bcMediaPreviewImage');media.src=url;media.dataset.objectUrl=url;media.style.display='block';
+  const media=isVideo?byId('bcMediaPreviewVideo'):byId('bcMediaPreviewImage');const other=isVideo?byId('bcMediaPreviewImage'):byId('bcMediaPreviewVideo');if(other){other.removeAttribute('src');other.style.display='none';}media.src=url;media.dataset.objectUrl=url;media.style.display='block';
   byId('bcMediaPreviewName').textContent=file.name;byId('bcMediaPreviewSize').textContent=(file.size/1024/1024).toFixed(2)+' Mo';box.style.display='flex';
  });
  byId('bcRemoveMedia').addEventListener('click',function(){byId('bcPostFile').value='';bcClearMediaPreview();byId('bcVideoDownloadPermission').style.display='none';byId('bcAllowVideoDownload').checked=false;});
@@ -7695,7 +7695,25 @@ async function bcCallAlertAdmin(payload){
    return new File([blob],'post-'+Date.now()+'.webp',{type:'image/webp'});
   }catch(error){console.warn('Compression photo BOPE:',error);return file;}
  }
- window.bcPublishPost=async function(){
+ function bcSetPostProgress(ratio,label){const box=byId('bcPostProgress');if(!box)return;box.style.display='block';if(label)byId('bcPostProgressLabel').textContent=label;const pct=Math.max(0,Math.min(100,Math.round(ratio*100)));byId('bcPostProgressPct').textContent=pct+' %';byId('bcPostProgressFill').style.width=pct+'%';}
+function bcHidePostProgress(){const box=byId('bcPostProgress');if(box)box.style.display='none';}
+function bcUploadPostMedia(path,file,onProgress){
+ return new Promise(async(resolve,reject)=>{
+  const fail=msg=>reject(new Error('Envoi du média impossible : '+msg));
+  try{
+   const base=bcClient.supabaseUrl,key=bcClient.supabaseKey,{data:sd}=await bcClient.auth.getSession(),token=sd&&sd.session&&sd.session.access_token;
+   if(!base||!key||!token){const {error}=await bcClient.storage.from('bope-posts').upload(path,file,{upsert:false,contentType:file.type});if(error)return fail(error.message);return resolve();}
+   const xhr=new XMLHttpRequest();
+   xhr.open('POST',base+'/storage/v1/object/bope-posts/'+path);
+   xhr.setRequestHeader('Authorization','Bearer '+token);xhr.setRequestHeader('apikey',key);xhr.setRequestHeader('x-upsert','false');xhr.setRequestHeader('Content-Type',file.type);
+   xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(e.loaded/e.total);};
+   xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300){onProgress(1);resolve();}else fail((xhr.responseText||('code '+xhr.status)).slice(0,160));};
+   xhr.onerror=()=>fail('connexion interrompue.');
+   xhr.send(file);
+  }catch(e){fail(e.message||'erreur inconnue');}
+ });
+}
+window.bcPublishPost=async function(){
   if(!bcClient||!bcCurrentUser){byId('bcPostStatus').textContent='Connecte-toi pour publier.';return;}
   const content=byId('bcPostText').value.trim(),file=byId('bcPostFile').files[0],sticker=bcPendingPostSticker,voice=bcPostVoice.blob;
   if(!content&&!file&&!sticker&&!voice){byId('bcPostStatus').textContent='Écris un message, ajoute une photo/vidéo, un vocal ou choisis un sticker.';return;}
@@ -7724,8 +7742,8 @@ async function bcCallAlertAdmin(payload){
     const uploadFile=media_type==='image'?await bcCompressPostImage(file):file;
     const ext=uploadFile===file?((file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'')||'file'):'webp';
     const path=bcCurrentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
-    const {error:uploadError}=await bcClient.storage.from('bope-posts').upload(path,uploadFile,{upsert:false,contentType:uploadFile.type});
-    if(uploadError)throw new Error('Envoi du média impossible : '+uploadError.message);
+    bcSetPostProgress(0,media_type==='video'?'Envoi de ta vidéo…':'Envoi de ta photo…');
+    try{await bcUploadPostMedia(path,uploadFile,ratio=>bcSetPostProgress(ratio));}finally{bcHidePostProgress();}
     media_url=bcClient.storage.from('bope-posts').getPublicUrl(path).data.publicUrl;
    }
    const storedContent=sticker&&file?BC_POST_STICKER_PREFIX+JSON.stringify(sticker)+(content?'\\n'+content:''):content;
