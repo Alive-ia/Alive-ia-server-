@@ -5262,7 +5262,7 @@ function applyDRoute(route){
      <div class="bc-post-style-box"><div class="bc-post-style-heading"><strong>🎨 Personnalise ta publication</strong><small>Choisis une couleur ou un motif</small></div><div class="bc-post-style-palette" id="bcPostStylePalette" role="group" aria-label="Couleur ou arrière-plan de la publication">
       <button type="button" class="bc-style-choice selected" data-style="default" onclick="bcChoosePostStyle('default')" aria-label="Sans couleur">Aa</button><button type="button" class="bc-style-choice style-red" data-style="red" onclick="bcChoosePostStyle('red')" aria-label="Rouge">Aa</button><button type="button" class="bc-style-choice style-blue" data-style="blue" onclick="bcChoosePostStyle('blue')" aria-label="Bleu">Aa</button><button type="button" class="bc-style-choice style-green" data-style="green" onclick="bcChoosePostStyle('green')" aria-label="Vert">Aa</button><button type="button" class="bc-style-choice style-black" data-style="black" onclick="bcChoosePostStyle('black')" aria-label="Noir">Aa</button><button type="button" class="bc-style-choice style-yellow" data-style="yellow" onclick="bcChoosePostStyle('yellow')" aria-label="Jaune">Aa</button><button type="button" class="bc-style-choice style-purple" data-style="purple" onclick="bcChoosePostStyle('purple')" aria-label="Violet">Aa</button><button type="button" class="bc-style-choice style-orange" data-style="orange" onclick="bcChoosePostStyle('orange')" aria-label="Orange">Aa</button><button type="button" class="bc-style-choice style-stars" data-style="stars" onclick="bcChoosePostStyle('stars')" aria-label="Étoiles">⭐</button>
      </div><div class="bc-post-style-preview" id="bcPostStylePreview">Aperçu du style de ta publication</div></div>
-     <div class="bc-media-preview" id="bcMediaPreview" aria-live="polite" style="display:none"><img id="bcMediaPreviewImage" alt="Aperçu de la photo sélectionnée"><video id="bcMediaPreviewVideo" controls playsinline style="display:none"></video><div class="bc-media-preview-info"><strong id="bcMediaPreviewName"></strong><small id="bcMediaPreviewSize"></small></div><button type="button" id="bcRemoveMedia" aria-label="Retirer le média">✕</button></div>
+     <div class="bc-media-preview" id="bcMediaPreview" aria-live="polite" style="display:none"><img id="bcMediaPreviewImage" alt="Aperçu de la photo sélectionnée"><video id="bcMediaPreviewVideo" controls playsinline style="display:none"></video><div class="bc-media-preview-info"><strong id="bcMediaPreviewName"></strong><small id="bcMediaPreviewSize"></small></div><button type="button" id="bcRemoveMedia" aria-label="Retirer le média">✕</button><button type="button" id="bcPostWatch" hidden>▶ Regarder ma vidéo</button></div>
      <div class="bc-post-sticker-preview" id="bcPostStickerPreview"><img id="bcPostStickerPreviewImage" alt="Sticker sélectionné"><span id="bcPostStickerPreviewName"></span><button type="button" id="bcPostStickerRemove" aria-label="Retirer le sticker">✕</button></div>
      <div class="bc-post-voice" id="bcPostVoice" hidden><span class="bc-post-voice-dot"></span><span id="bcPostVoiceState">Enregistrement…</span><button type="button" id="bcPostVoicePlay" hidden>▶ Écouter</button><small id="bcPostVoiceHint"></small><strong id="bcPostVoiceTime">0:00</strong><button type="button" id="bcPostVoicePause">⏸ Pause</button><button type="button" id="bcPostVoiceStop">Terminer</button><button type="button" id="bcPostVoiceDiscard" aria-label="Supprimer le vocal">✕</button></div>
      <div class="bc-post-tools">
@@ -5768,9 +5768,11 @@ function applyDRoute(route){
 .bc-story-group-nav button{height:40px;padding:0 14px!important;border-radius:20px!important;border:1px solid #3a3558!important;background:#262241!important;color:#fff!important;font-weight:700;font-size:14px}
 .bc-story-group-nav button:disabled{opacity:.4!important}
 .bc-story-group-nav small{color:#c9d2e6!important;font-size:14px;font-weight:700}
-#bcMediaPreview{background:#262241!important;border:0!important;border-radius:16px!important;padding:10px!important;gap:12px!important;align-items:center!important;margin:8px 0 12px!important}
-#bcMediaPreview img,#bcMediaPreview video{width:64px!important;height:84px!important;border-radius:10px!important;object-fit:cover!important;background:linear-gradient(160deg,#4d6fa8,#22314f)!important;border:0!important}
+#bcMediaPreview{background:#262241!important;border:0!important;border-radius:16px!important;padding:10px!important;gap:12px!important;align-items:center!important;margin:8px 0 12px!important;flex-wrap:wrap!important}
+#bcMediaPreview img,#bcMediaPreview video{width:160px!important;height:210px!important;flex:0 0 160px!important;border-radius:10px!important;object-fit:cover!important;background:linear-gradient(160deg,#4d6fa8,#22314f)!important;border:0!important}
 #bcMediaPreview .bc-media-preview-info{flex:1;min-width:0}
+#bcMediaPreview #bcPostWatch{width:100%!important;height:40px!important;min-width:0!important;border-radius:20px!important;margin:0!important;font-size:14px!important;font-weight:700!important;background:#1b2440!important;border:1px solid #3a3558!important;color:#fff!important}
+#bcMediaPreview #bcPostWatch[hidden]{display:none!important}
 #bcMediaPreview .bc-media-preview-info strong{display:block;color:#fff!important;font-size:14px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bcMediaPreview .bc-media-preview-info small{color:#aab3c8!important;font-size:12px!important}
 #bcMediaPreview #bcRemoveMedia,#bcMediaPreview button{width:34px!important;height:34px!important;min-width:34px!important;border-radius:50%!important;background:#322d50!important;color:#fff!important;border:0!important;margin-left:auto!important;padding:0!important}
@@ -6436,12 +6438,16 @@ function applyDRoute(route){
   bcClearMediaPreview();const file=this.files&&this.files[0],permission=byId('bcVideoDownloadPermission'),allow=byId('bcAllowVideoDownload');
   if(allow)allow.checked=false;
   if(permission)permission.style.display='none';
+  byId('bcPostWatch').hidden=true;
   if(!file)return;
   const box=byId('bcMediaPreview'),isVideo=file.type.startsWith('video/'),url=URL.createObjectURL(file);
+  byId('bcPostWatch').hidden=!isVideo;byId('bcPostWatch').textContent='▶ Regarder ma vidéo';
   const media=isVideo?byId('bcMediaPreviewVideo'):byId('bcMediaPreviewImage');const other=isVideo?byId('bcMediaPreviewImage'):byId('bcMediaPreviewVideo');if(other){other.removeAttribute('src');other.style.display='none';}media.src=url;media.dataset.objectUrl=url;media.style.display='block';if(isVideo){media.controls=false;media.muted=true;}
   byId('bcMediaPreviewName').textContent=file.name;byId('bcMediaPreviewSize').textContent=(file.size/1024/1024).toFixed(2)+' Mo';box.style.display='flex';
  });
- byId('bcRemoveMedia').addEventListener('click',function(){byId('bcPostFile').value='';bcClearMediaPreview();byId('bcVideoDownloadPermission').style.display='none';byId('bcAllowVideoDownload').checked=false;});
+ byId('bcPostWatch').addEventListener('click',function(){const v=byId('bcMediaPreviewVideo');if(!v||!v.src)return;if(v.paused){v.play();this.textContent='⏸ Arrêter';}else{v.pause();this.textContent='▶ Regarder ma vidéo';}});
+byId('bcMediaPreviewVideo').addEventListener('ended',function(){byId('bcPostWatch').textContent='▶ Regarder ma vidéo';});
+byId('bcRemoveMedia').addEventListener('click',function(){byId('bcPostWatch').hidden=true;byId('bcPostFile').value='';bcClearMediaPreview();byId('bcVideoDownloadPermission').style.display='none';byId('bcAllowVideoDownload').checked=false;});
  function bcSafeDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?'À l’instant':d.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});}
  function bcRelativeDate(value){const time=Date.parse(value||'');if(!Number.isFinite(time))return 'À l’instant';const minutes=Math.max(0,Math.floor((Date.now()-time)/60000)),hours=Math.floor(minutes/60),days=Math.floor(hours/24);return minutes<1?'À l’instant':minutes<60?'Il y a '+minutes+' min':hours<24?'Il y a '+hours+' h':days<30?'Il y a '+days+' j':Math.floor(days/30)<12?'Il y a '+Math.floor(days/30)+' mois':'Il y a '+Math.max(1,Math.floor(days/365))+(Math.floor(days/365)>1?' ans':' an');}
  function bcProfileInitials(name){const parts=String(name||'Utilisateur BOPE').trim().split(/\s+/).filter(Boolean);return (parts.slice(0,2).map(part=>Array.from(part)[0]||'').join('')||'BO').toUpperCase();}
@@ -7757,7 +7763,7 @@ window.bcPublishPost=async function(){
    const {error}=await bcClient.from('bope_posts').insert({author_id:bcCurrentUser.id,content:storedContent,media_url,media_type,background_style:bcSelectedPostStyle,allow_video_download,media_duration_seconds:media_duration});
    if(error)throw error;
    byId('bcPostStatus').textContent='✓ Publication envoyée ! Actualisation du fil…';
-   byId('bcPostText').value='';byId('bcPostFile').value='';bcPostVoiceDiscard();bcClearMediaPreview();bcClearPostSticker();byId('bcVideoDownloadPermission').style.display='none';byId('bcAllowVideoDownload').checked=false;window.bcChoosePostStyle('default');
+   byId('bcPostText').value='';byId('bcPostFile').value='';byId('bcPostWatch').hidden=true;bcPostVoiceDiscard();bcClearMediaPreview();bcClearPostSticker();byId('bcVideoDownloadPermission').style.display='none';byId('bcAllowVideoDownload').checked=false;window.bcChoosePostStyle('default');
    await bcLoadPosts();
    byId('bcPostComposer').classList.remove('show');
    byId('bcAccountMessage').textContent='Ta publication est maintenant visible dans le fil BOPE.';
