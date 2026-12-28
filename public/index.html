@@ -463,6 +463,7 @@
 /* BOPE Créateur : lecteur vidéo vertical/horizontal personnalisé */
 .bc-post-video-frame{position:relative;display:block;width:calc(100% + 22px);margin:8px -11px 0;max-height:520px;overflow:hidden;border-radius:12px;background:#050505;aspect-ratio:16/9}
 .bc-post-video-frame.is-portrait{aspect-ratio:9/16}
+.bc-post-video-frame video.bc-post-media{object-fit:contain!important}
 .bc-post-video-frame video.bc-post-media{display:block;width:100%;height:100%;max-height:520px;margin:0;object-fit:cover;border-radius:12px;background:#050505;cursor:pointer}
 .bc-post-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(0,0,0,.42);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .15s}
 .bc-post-video-frame.is-paused .bc-post-video-play{opacity:1}
@@ -6926,7 +6927,7 @@ function bcCreateCommentStickerControl(input){
      const formatVideoTime=t=>{if(!Number.isFinite(t)||t<0)return '0:00';const seconds=Math.floor(t);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
      const pauseOtherVideos=()=>{document.querySelectorAll('video').forEach(video=>{if(video!==media)video.pause();});};
      const toggleVideo=()=>{if(media.paused){pauseOtherVideos();const promise=media.play();if(promise&&promise.catch)promise.catch(()=>{});}else media.pause();};
-     media.addEventListener('loadedmetadata',()=>{const portrait=media.videoHeight>media.videoWidth;frame.classList.toggle('is-portrait',portrait);frame.style.aspectRatio=portrait?'4 / 5':'16 / 9';duration.textContent=formatVideoTime(media.duration);});
+     media.addEventListener('loadedmetadata',()=>{const portrait=media.videoHeight>media.videoWidth;frame.classList.toggle('is-portrait',portrait);if(media.videoWidth&&media.videoHeight)frame.style.aspectRatio=media.videoWidth+' / '+media.videoHeight;duration.textContent=formatVideoTime(media.duration);});
      media.addEventListener('timeupdate',()=>{duration.textContent=formatVideoTime(media.duration);});
      media.addEventListener('play',()=>{pauseOtherVideos();frame.classList.remove('is-paused');play.textContent='Ⅱ';});
      media.addEventListener('pause',()=>{if(!media.ended){frame.classList.add('is-paused');play.textContent='▶';}});
