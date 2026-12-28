@@ -9553,7 +9553,7 @@ window.bcLoadConversations=async function(){
   if('IntersectionObserver' in window){
    bcReelsObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
      const video=entry.target.querySelector('.bc-reel-main');if(!video)return;
-     if(entry.isIntersecting&&entry.intersectionRatio>=0.7){list.querySelectorAll('.bc-reel-main').forEach(other=>{if(other!==video){other.pause();other.removeAttribute('src');other.load();}});video.muted=!bcReelsSoundEnabled;const play=video.play();if(play&&play.catch)play.catch(()=>{});}
+     if(entry.isIntersecting&&entry.intersectionRatio>=0.7){list.querySelectorAll('.bc-reel-main').forEach(other=>{if(other!==video){other.pause();other.removeAttribute('src');other.load();}});if(!video.getAttribute('src')&&video.dataset.src){video.src=video.dataset.src;video.load();}video.muted=!bcReelsSoundEnabled;const play=video.play();if(play&&play.catch)play.catch(()=>{});}
      else{video.pause();video.removeAttribute('src');video.load();}
     }),{root:list,threshold:[0,0.7,1]});
    list.querySelectorAll('.bc-reel-item').forEach(item=>bcReelsObserver.observe(item));
