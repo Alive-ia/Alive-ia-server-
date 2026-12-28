@@ -6504,7 +6504,7 @@ byId('bcRemoveMedia').addEventListener('click',function(){byId('bcPostWatch').hi
  };
  function bcCreateSharedVideo(mediaUrl,postId){
   const frame=document.createElement('div');frame.className='bc-post-video-frame';
-  const media=document.createElement('video');media.className='bc-post-media';media.src=mediaUrl;media.playsInline=true;media.preload='metadata';media.controls=false;media.setAttribute('controlsList','nodownload noplaybackrate');
+  const media=document.createElement('video');media.className='bc-post-media';media.src=mediaUrl;media.playsInline=true;media.preload='metadata';media.controls=false;media.setAttribute('controlsList','noplaybackrate');
   const play=document.createElement('button');play.type='button';play.className='bc-post-video-play';play.textContent='▶';play.setAttribute('aria-label','Lire la vidéo');
   const duration=document.createElement('small');duration.className='bc-post-video-duration';duration.textContent='0:00';
   const fmt=t=>{if(!Number.isFinite(t)||t<0)return '0:00';const n=Math.floor(t);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
@@ -6920,7 +6920,7 @@ function bcCreateCommentStickerControl(input){
     const videoCreationStartedAt=performance.now();
     if(post.media_type==='audio'){card.appendChild(bcBuildPostAudioEl(post));}
     else if(post.media_type==='video'){
-     card.classList.add('has-video-post');const frame=document.createElement('div');frame.className='bc-post-video-frame';media=document.createElement('video');media.playsInline=true;media.preload='metadata';media.src=post.media_url;media.controls=false;media.setAttribute('controlsList','nodownload noplaybackrate');media.className='bc-post-media';
+     card.classList.add('has-video-post');const frame=document.createElement('div');frame.className='bc-post-video-frame';media=document.createElement('video');media.playsInline=true;media.preload='metadata';media.src=post.media_url;media.controls=false;media.setAttribute('controlsList','noplaybackrate');media.className='bc-post-media';
      const play=document.createElement('button');play.type='button';play.className='bc-post-video-play';play.textContent='▶';play.setAttribute('aria-label','Lire la vidéo');
      const duration=document.createElement('small');duration.className='bc-post-video-duration';duration.textContent='0:00';
      const formatVideoTime=t=>{if(!Number.isFinite(t)||t<0)return '0:00';const seconds=Math.floor(t);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
@@ -9403,7 +9403,7 @@ window.bcLoadConversations=async function(){
   list.replaceChildren();
   posts.forEach(post=>{
    const item=document.createElement('article');item.className='bc-reel-item';item.dataset.postId=post.id;
-   const video=document.createElement('video');video.className='bc-reel-main';video.dataset.src=post.media_url;video.src=post.media_url;video.playsInline=true;video.preload='none';video.controls=true;video.muted=!bcReelsSoundEnabled;video.setAttribute('controlsList','nodownload');video.addEventListener('loadedmetadata',()=>{video.style.objectFit=video.videoHeight>video.videoWidth?'cover':'contain';});
+   const video=document.createElement('video');video.className='bc-reel-main';video.dataset.src=post.media_url;video.src=post.media_url;video.playsInline=true;video.preload='none';video.controls=true;video.muted=!bcReelsSoundEnabled;video.setAttribute('controlsList','noplaybackrate');video.addEventListener('loadedmetadata',()=>{video.style.objectFit=video.videoHeight>video.videoWidth?'cover':'contain';});
    const overlay=document.createElement('div');overlay.className='bc-reel-overlay';
    const caption=document.createElement('div');caption.className='bc-reel-caption';
    const author=document.createElement('strong');author.textContent=(post.profiles&&post.profiles.display_name)||'Utilisateur BOPE';
