@@ -9414,7 +9414,26 @@ window.bcLoadConversations=async function(){
    authorAvatar.style.cssText='width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover;border:2px solid #1877f2;display:flex;align-items:center;justify-content:center;background:#14243d;color:#fff;font-weight:700;font-size:14px';
    author.style.cssText='min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
    authorRow.append(authorAvatar,author);
-   if(authorProfile.account_type==='professional'&&!(bcCurrentUser&&bcCurrentUser.id===post.author_id)){const follow=document.createElement('span');follow.className='bc-reel-follow';follow.textContent='Suivre';follow.style.cssText='flex:0 0 auto;padding:4px 12px;border:1px solid #fff;border-radius:6px;color:#fff;font-size:13px;font-weight:700;line-height:1.2';authorRow.appendChild(follow);}
+   if(authorProfile.account_type==='professional'&&!(bcCurrentUser&&bcCurrentUser.id===post.author_id)){
+    const follow=document.createElement('button');follow.type='button';follow.className='bc-reel-follow';follow.textContent='Suivre';
+    follow.style.cssText='flex:0 0 auto;padding:4px 12px;border:1px solid #fff;border-radius:6px;background:transparent;color:#fff;font-size:13px;font-weight:700;line-height:1.2;pointer-events:auto;cursor:pointer';
+    const paintFollow=following=>{follow.dataset.state=following?'following':'not-following';follow.textContent=following?'Abonné ✓':'Suivre';follow.style.borderColor=following?'#aaa':'#fff';follow.style.color=following?'#ccc':'#fff';};
+    follow.addEventListener('click',async e=>{
+     e.preventDefault();e.stopPropagation();
+     if(!bcCurrentUser){alert('Connecte-toi pour suivre cet utilisateur.');return;}
+     if(follow.disabled)return;
+     const wasFollowing=follow.dataset.state==='following';
+     follow.disabled=true;paintFollow(!wasFollowing);
+     const res=wasFollowing
+      ?await bcClient.from('bope_user_follows').delete().eq('follower_id',bcCurrentUser.id).eq('followed_user_id',post.author_id)
+      :await bcClient.from('bope_user_follows').insert({follower_id:bcCurrentUser.id,followed_user_id:post.author_id});
+     follow.disabled=false;
+     if(res&&res.error){paintFollow(wasFollowing);alert('Impossible de modifier l’abonnement. Réessaie.');}
+    });
+    authorRow.appendChild(follow);
+    if(bcCurrentUser){bcClient.from('bope_user_follows').select('id').eq('follower_id',bcCurrentUser.id).eq('followed_user_id',post.author_id).maybeSingle().then(({data,error})=>{if(!error)paintFollow(!!data);});}
+    else paintFollow(false);
+   }
    caption.appendChild(authorRow);
    if(post.content){const textNode=document.createElement('span');textNode.textContent=post.content;caption.appendChild(textNode);}
    const sound=document.createElement('button');sound.type='button';sound.className='bc-reel-sound';sound.textContent=bcReelsSoundEnabled?'🔊':'🔇';sound.setAttribute('aria-label',bcReelsSoundEnabled?'Couper le son':'Activer le son');sound.addEventListener('click',()=>{bcReelsSoundEnabled=!bcReelsSoundEnabled;list.querySelectorAll('.bc-reel-main').forEach(v=>{v.muted=!bcReelsSoundEnabled;});list.querySelectorAll('.bc-reel-sound').forEach(b=>{b.textContent=bcReelsSoundEnabled?'🔊':'🔇';b.setAttribute('aria-label',bcReelsSoundEnabled?'Couper le son':'Activer le son');});if(bcReelsSoundEnabled){const p=video.play();if(p&&p.catch)p.catch(()=>{});}});
