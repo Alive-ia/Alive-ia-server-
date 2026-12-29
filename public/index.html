@@ -9463,7 +9463,7 @@ window.bcLoadConversations=async function(){
   const countComments=()=>{return typeof d.comments==='function'?d.comments():0;};
   const renderCounts=()=>{const l=countLikes();reacts.textContent=l?'👍 '+l:'';};
   const btnRow=document.createElement('div');btnRow.style.cssText='display:flex;gap:8px';
-  const makeBtn=(text,index)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.style.cssText='flex:1;height:40px;border-radius:20px;border:0;background:#1f1f22;color:#e6e9f0;font-size:13px;cursor:pointer';b.addEventListener('click',()=>{shut();if(typeof d.act==='function')d.act(index);});return b;};
+  const makeBtn=(text,index)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.style.cssText='flex:1;height:40px;border-radius:20px;border:0;background:#1f1f22;color:#e6e9f0;font-size:13px;cursor:pointer';b.addEventListener('click',()=>{if(index===0){if(typeof d.act==='function')d.act(0);setTimeout(()=>{renderCounts();refreshButtons();},400);setTimeout(()=>{renderCounts();refreshButtons();},1500);return;}shut();if(typeof d.act==='function')d.act(index);});return b;};
   const likeBtn=makeBtn('👍 J’aime',0),commentBtn=makeBtn('💬 Commenter',1),shareBtn=makeBtn('↗ Partager',2);
   const refreshButtons=()=>{const l=countLikes(),c=countComments();likeBtn.textContent='👍 J’aime'+(l?' · '+l:'');commentBtn.textContent='💬 Commenter'+(c?' · '+c:'');};
   btnRow.append(likeBtn,commentBtn,shareBtn);
