@@ -8591,6 +8591,24 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    friendsMore.style.display=(data||[]).length===50?'inline-flex':'none';
    friendsMore.textContent='Voir plus';friendsMore.disabled=false;
   };
+  if(isProfessionalProfile){
+   if(friendsSectionEl)friendsSectionEl.style.display='';
+   const followersHeading=friendsSectionEl?.querySelector('.bc-public-section-heading strong');if(followersHeading)followersHeading.textContent='Abonnés';
+   friendsMore.style.display='none';
+   friendsList.textContent='Chargement des abonnés…';
+   const {data:followRows,error:followError}=await bcClient.from('bope_user_follows').select('follower_id').eq('followed_user_id',profileId).order('created_at',{ascending:false}).limit(50);
+   if(profileOpenRequest!==bcPublicProfileOpenRequest)return;
+   if(followError){friendsList.textContent='Impossible de charger les abonnés.';}
+   else if(!followRows?.length){friendsList.textContent='Aucun abonné pour le moment.';}
+   else{
+    const followerIds=followRows.map(row=>row.follower_id);
+    const {data:followers,error:followersProfileError}=await bcClient.from('profiles').select('id,display_name,username,avatar_url').in('id',followerIds);
+    if(profileOpenRequest!==bcPublicProfileOpenRequest)return;
+    friendsList.replaceChildren();
+    if(followersProfileError)friendsList.textContent='Impossible de charger les abonnés.';
+    else renderFriendRows(followers||[]);
+   }
+  }
   byId('bcPublicName').textContent=person.display_name||'Utilisateur BOPE';
   byId('bcPublicUsername').textContent='@'+(person.username||'utilisateur');
   const bio=byId('bcPublicBio');
