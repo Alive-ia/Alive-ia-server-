@@ -6939,7 +6939,7 @@ function bcCreateCommentStickerControl(input){
      videoDownload.addEventListener('click',async()=>{videoDownload.disabled=true;videoDownload.textContent='Téléchargement…';try{const blob=await bcDownloadBlobWithProgress(post.media_url,{classList:{add(){},remove(){}},setAttribute(){},textContent:''});if(!blob.size)throw new Error('Fichier vide');const objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');const extension=(blob.type.split('/')[1]||'mp4').split(';')[0].replace('quicktime','mov');link.href=objectUrl;link.download='bope-video-'+post.id+'.'+extension;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);}catch(error){alert('Impossible de télécharger cette vidéo. Vérifie ta connexion puis réessaie.');}finally{videoDownload.disabled=false;videoDownload.textContent='⬇ Télécharger';}});
      card.appendChild(videoDownload);}
      if('IntersectionObserver' in window){const videoVisibilityObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.target===media&&(!entry.isIntersecting||entry.intersectionRatio<0.5))media.pause();});},{threshold:[0,0.5,1]});videoVisibilityObserver.observe(frame);cardCleanups.push(()=>videoVisibilityObserver.disconnect());}
-    }else{media=document.createElement('img');media.alt='Photo publiée sur BOPE';media.className='bc-post-media';media.loading='lazy';media.decoding='async';media.src=post.media_url;if(postSticker){const frame=document.createElement('div');frame.style.cssText='position:relative;width:calc(100% + 22px);margin:8px -11px 0;overflow:hidden;background:#111';media.style.cssText='display:block;width:100%;max-height:520px;margin:0;object-fit:contain';const overlay=document.createElement('img');overlay.src=postSticker.url;overlay.alt=postSticker.name;overlay.loading='lazy';overlay.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(28%,112px);height:auto;max-height:32%;object-fit:contain;filter:drop-shadow(0 2px 5px #0009);pointer-events:none';frame.append(media,overlay);card.appendChild(frame);}else card.appendChild(media);}
+    }else{media=document.createElement('img');media.alt='Photo publiée sur BOPE';media.className='bc-post-media';media.loading='lazy';media.decoding='async';media.src=post.media_url;media.style.cssText='display:block;width:calc(100% + 22px);max-width:none;margin:8px -11px 0;aspect-ratio:1 / 1;max-height:none;height:auto;object-fit:cover;background:#111;cursor:pointer';media.addEventListener('click',e=>{e.stopPropagation();window.bcOpenPhotoViewer(post.media_url,'Photo publiée sur BOPE');});if(postSticker){const frame=document.createElement('div');frame.style.cssText='position:relative;width:calc(100% + 22px);margin:8px -11px 0;overflow:hidden;background:#111';media.style.cssText='display:block;width:100%;max-height:520px;margin:0;object-fit:contain';const overlay=document.createElement('img');overlay.src=postSticker.url;overlay.alt=postSticker.name;overlay.loading='lazy';overlay.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(28%,112px);height:auto;max-height:32%;object-fit:contain;filter:drop-shadow(0 2px 5px #0009);pointer-events:none';frame.append(media,overlay);card.appendChild(frame);}else card.appendChild(media);}
    }
    if(post.media_type==='video')try{window.BOPE_SOCIAL_DIAG?.write({type:'nav-step',step:'creation-elements-video',durationMs:Number((performance.now()-videoCreationStartedAt).toFixed(2)),postId:post.id});}catch(_){}
    const postReactions=(reactions||[]).filter(row=>row.post_id===post.id);
@@ -9432,6 +9432,20 @@ window.bcLoadConversations=async function(){
    reelsList.replaceChildren();
   }
  }
+ window.bcOpenPhotoViewer=function(src,alt){
+  const layer=document.createElement('div');
+  layer.setAttribute('role','dialog');
+  layer.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center';
+  const img=document.createElement('img');img.src=src;img.alt=alt||'Photo';img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+  const close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','Fermer');close.style.cssText='position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:18px;cursor:pointer';
+  const shut=()=>{layer.remove();};
+  let startY=null;
+  close.addEventListener('click',shut);
+  layer.addEventListener('click',e=>{if(e.target===layer)shut();});
+  layer.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;},{passive:true});
+  layer.addEventListener('touchend',e=>{if(startY!==null&&e.changedTouches[0].clientY-startY>80)shut();startY=null;});
+  layer.append(img,close);document.body.appendChild(layer);
+ };
  window.bcOpenReelFromPost=function(postId){window.bcReelsStartPostId=postId;const tab=document.querySelector('#bopeCreatorsPage [data-bc-tab="videos"]');if(tab)tab.click();};
  window.bcLoadReels=async function(options){
   const preload=!!(options&&options.preload);
