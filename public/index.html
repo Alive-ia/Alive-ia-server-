@@ -8483,11 +8483,27 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
    messageButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 0 1 10.5 7H12"/></svg><span>Envoyer un message</span>';
   }
   if(friendButton){
-   friendButton.style.display=(isOwnProfile||isProfessionalProfile)?'none':'inline-flex';
+   friendButton.style.display=isOwnProfile?'none':'inline-flex';
    friendButton.disabled=false;
    friendButton.textContent='Ajouter en ami';
    friendButton.onclick=null;
-   if(!isOwnProfile&&bcCurrentUser){
+   if(isProfessionalProfile&&!isOwnProfile){
+    const paintPublicFollow=following=>{friendButton.dataset.state=following?'following':'not-following';friendButton.textContent=following?'Abonné ✓':'Suivre';friendButton.style.setProperty('background','#3a3b44','important');};
+    paintPublicFollow(false);
+    if(bcCurrentUser){bcClient.from('bope_user_follows').select('id').eq('follower_id',bcCurrentUser.id).eq('followed_user_id',profileId).maybeSingle().then(({data,error})=>{if(profileOpenRequest!==bcPublicProfileOpenRequest)return;if(!error)paintPublicFollow(!!data);});}
+    friendButton.onclick=async()=>{
+     if(!bcCurrentUser){alert('Connecte-toi pour suivre cet utilisateur.');return;}
+     if(friendButton.disabled)return;
+     const wasFollowing=friendButton.dataset.state==='following';
+     friendButton.disabled=true;paintPublicFollow(!wasFollowing);
+     const res=wasFollowing
+      ?await bcClient.from('bope_user_follows').delete().eq('follower_id',bcCurrentUser.id).eq('followed_user_id',profileId)
+      :await bcClient.from('bope_user_follows').insert({follower_id:bcCurrentUser.id,followed_user_id:profileId});
+     friendButton.disabled=false;
+     if(res&&res.error){paintPublicFollow(wasFollowing);alert('Impossible de modifier l’abonnement. Réessaie.');}
+    };
+   }
+   if(!isProfessionalProfile&&!isOwnProfile&&bcCurrentUser){
     const [friendResult,sentResult,receivedResult]=await Promise.all([
      bcClient.from('bope_friendships').select('id,user_one,user_two').or('user_one.eq.'+bcCurrentUser.id+',user_two.eq.'+bcCurrentUser.id),
      bcClient.from('bope_friend_requests').select('id').eq('sender_id',bcCurrentUser.id).eq('recipient_id',profileId).eq('status','pending').maybeSingle(),
