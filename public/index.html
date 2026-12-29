@@ -7253,6 +7253,16 @@ function bcCreateCommentStickerControl(input){
  }
  window.bcSetFeedMode=function(){window.bcLoadPosts(true);};
  const bcLoadMoreButton=byId('bcLoadMorePosts');if(bcLoadMoreButton)bcLoadMoreButton.addEventListener('click',()=>window.bcLoadPosts(false,true));
+ (function(){
+  const anchor=byId('bcLoadMorePosts');if(!anchor||!('IntersectionObserver' in window))return;
+  const autoLoader=document.createElement('div');autoLoader.id='bcFeedAutoLoader';autoLoader.setAttribute('aria-live','polite');
+  autoLoader.style.cssText='display:none;flex-direction:column;align-items:center;gap:10px;padding:22px 0 26px';
+  autoLoader.innerHTML='<div style="width:30px;height:30px;border-radius:50%;border:3px solid #3a3b44;border-top-color:#1877f2;animation:bcFeedSpin .9s linear infinite"></div><small style="font-size:13px;color:#9a9ca6">Chargement des publications…</small>';
+  anchor.insertAdjacentElement('afterend',autoLoader);
+  if(!byId('bcFeedSpinStyle')){const spinStyle=document.createElement('style');spinStyle.id='bcFeedSpinStyle';spinStyle.textContent='@keyframes bcFeedSpin{to{transform:rotate(360deg)}}';document.head.appendChild(spinStyle);}
+  const autoObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting&&bcFeedHasMore&&!bcFeedPageBusy)window.bcLoadPosts(false,true);});},{rootMargin:'400px 0px'});
+  autoObserver.observe(autoLoader);
+ })();
 
  window.bcOpenNotificationPost=async function(notification,actorProfile){
   if(!bcClient||!bcCurrentUser||!notification||!notification.post_id)return;
@@ -7318,7 +7328,7 @@ function bcCreateCommentStickerControl(input){
   if(sharedPostId)postsQuery=postsQuery.eq('id',sharedPostId);
   else postsQuery=postsQuery.range(appendPage?bcFeedPageOffset:0,(appendPage?bcFeedPageOffset:0)+BC_FEED_PAGE_SIZE-1);
   const {data,error}=await postsQuery;
-  if(error){byId('bcPostStatus').textContent='Impossible de charger les publications : '+error.message;bcFeedPageBusy=false;if(moreButton){moreButton.disabled=false;moreButton.textContent='Réessayer';}return;}
+  if(error){byId('bcPostStatus').textContent='Impossible de charger les publications : '+error.message;bcFeedPageBusy=false;if(moreButton){moreButton.disabled=false;moreButton.textContent='Réessayer';}const errorLoader=byId('bcFeedAutoLoader');if(errorLoader)errorLoader.style.display='none';return;}
   if(!sharedPostId){bcFeedPageOffset=(appendPage?bcFeedPageOffset:0)+(data||[]).length;bcFeedHasMore=(data||[]).length===BC_FEED_PAGE_SIZE;}
   let posts=data||[];
   // Étape 1 (vitesse) : les requêtes indépendantes partent en parallèle au lieu de se suivre.
@@ -7423,7 +7433,8 @@ function bcCreateCommentStickerControl(input){
    posts=engine.rankFeed(posts,{limit:30,discoveryRatio:0.2,interests,friendIds,underexposedAuthorIds,shownPostIds,excludedPostIds,hiddenAuthorIds,engagementByPost});
   }
   bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts,undefined,undefined,appendPage);bcRenderSharedPostCards(postShares,posts,shareProfiles);
-  const loadMore=byId('bcLoadMorePosts');if(loadMore){loadMore.style.display=(!sharedPostId&&bcFeedHasMore)?'block':'none';loadMore.disabled=false;loadMore.textContent='Charger les anciennes publications';}
+  const loadMore=byId('bcLoadMorePosts');if(loadMore){loadMore.style.display='none';loadMore.disabled=false;loadMore.textContent='Charger les anciennes publications';}
+  const autoLoader=byId('bcFeedAutoLoader');if(autoLoader){autoLoader.style.display=(!sharedPostId&&bcFeedHasMore)?'flex':'none';setTimeout(()=>{if(!bcFeedHasMore||bcFeedPageBusy||autoLoader.style.display==='none')return;const loaderRect=autoLoader.getBoundingClientRect();if(loaderRect.top<window.innerHeight+400)window.bcLoadPosts(false,true);},250);}
   const chronologicalList=byId('bcPostsList');if(chronologicalList){[...chronologicalList.children].sort((a,b)=>Date.parse(b.dataset.createdAt||'')-Date.parse(a.dataset.createdAt||'')).forEach(card=>chronologicalList.appendChild(card));}
   if(!sharedPostId&&mode==='personalized'&&bcCurrentUser&&posts.length){
    const feedType='personalized';
