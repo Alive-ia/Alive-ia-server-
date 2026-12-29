@@ -8309,8 +8309,8 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
  window.bcLoadFriends=async function(){
   const box=byId('bcFriendsList'),count=byId('bcFriendsCount'),requestsBox=byId('bcFriendRequestsList');
   if(!bcClient||!bcCurrentUser){box.textContent='Connecte-toi pour voir tes amis.';if(requestsBox)requestsBox.textContent='Connecte-toi pour voir tes demandes.';return;}
-  if(requestsBox)requestsBox.textContent='Chargement…';
-  box.textContent='Chargement…';
+  if(requestsBox&&!requestsBox.children.length)requestsBox.textContent='Chargement…';
+  if(!box.children.length)box.textContent='Chargement…';
   const {data:requests,error:requestsError}=await bcClient.from('bope_friend_requests').select('id,sender_id,created_at').eq('recipient_id',bcCurrentUser.id).eq('status','pending').order('created_at',{ascending:false});
   if(requestsError){if(requestsBox)requestsBox.textContent='Impossible de charger les demandes : '+requestsError.message;}
   else if(requestsBox){
@@ -8779,7 +8779,7 @@ window.bcLoadConversations=async function(){
   }
   if(!bcClient||!bcCurrentUser){box.textContent='Connecte-toi pour utiliser la messagerie.';return;}
   await window.bcRefreshUnreadMessagesBadge();
-  box.textContent='Chargement des discussions…';
+  if(!box.children.length)box.textContent='Chargement des discussions…';
   const [friendResult,messageResult]=await Promise.all([
    bcClient.from('bope_friendships').select('user_one,user_two').or('user_one.eq.'+bcCurrentUser.id+',user_two.eq.'+bcCurrentUser.id),
    bcClient.from('bope_messages').select('sender_id,recipient_id,content,created_at').or('sender_id.eq.'+bcCurrentUser.id+',recipient_id.eq.'+bcCurrentUser.id).order('created_at',{ascending:false}).limit(300)
@@ -9438,7 +9438,7 @@ window.bcLoadConversations=async function(){
   const isCurrentLoad=()=>loadGeneration===bcReelsLoadGeneration&&byId('bcReelsPanel')?.style.display!=='none';
   if(bcReelsObserver){bcReelsObserver.disconnect();bcReelsObserver=null;}
   list.querySelectorAll('video').forEach(video=>{try{video.pause();}catch(error){}});
-  list.innerHTML='<div class="bc-reel-empty">Chargement des vidéos…</div>';
+  if(!list.children.length)list.innerHTML='<div class="bc-reel-empty">Chargement des vidéos…</div>';
   const {data:posts,error}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,allow_video_download,created_at,profiles(display_name,username,avatar_url,account_type)').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(15);
   if(!isCurrentLoad())return;
   if(!error&&posts&&window.bcReelsStartPostId){const startIndex=posts.findIndex(post=>post.id===window.bcReelsStartPostId);if(startIndex>0){const [startPost]=posts.splice(startIndex,1);posts.unshift(startPost);}window.bcReelsStartPostId=null;}
