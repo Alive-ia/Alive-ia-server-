@@ -9434,7 +9434,7 @@ window.bcLoadConversations=async function(){
       ?await bcClient.from('bope_user_follows').delete().eq('follower_id',bcCurrentUser.id).eq('followed_user_id',post.author_id)
       :await bcClient.from('bope_user_follows').insert({follower_id:bcCurrentUser.id,followed_user_id:post.author_id});
      follow.disabled=false;
-     if(res&&res.error){paintFollow(wasFollowing);alert('Impossible de modifier l’abonnement. Réessaie.');}
+     if(res&&res.error){paintFollow(wasFollowing);alert('DEBUG abonnement: '+[res.error.code,res.error.message,res.error.details,res.error.hint].filter(Boolean).join(' | ')+' | '+(wasFollowing?'suppression':'ajout')+' | auteur='+post.author_id+' | moi='+bcCurrentUser.id);}
     });
     authorRow.appendChild(follow);
     if(bcCurrentUser){bcClient.from('bope_user_follows').select('id').eq('follower_id',bcCurrentUser.id).eq('followed_user_id',post.author_id).maybeSingle().then(({data,error})=>{if(!error)paintFollow(!!data);});}
