@@ -6939,7 +6939,7 @@ function bcCreateCommentStickerControl(input){
      videoDownload.addEventListener('click',async()=>{videoDownload.disabled=true;videoDownload.textContent='Téléchargement…';try{const blob=await bcDownloadBlobWithProgress(post.media_url,{classList:{add(){},remove(){}},setAttribute(){},textContent:''});if(!blob.size)throw new Error('Fichier vide');const objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');const extension=(blob.type.split('/')[1]||'mp4').split(';')[0].replace('quicktime','mov');link.href=objectUrl;link.download='bope-video-'+post.id+'.'+extension;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);}catch(error){alert('Impossible de télécharger cette vidéo. Vérifie ta connexion puis réessaie.');}finally{videoDownload.disabled=false;videoDownload.textContent='⬇ Télécharger';}});
      card.appendChild(videoDownload);}
      if('IntersectionObserver' in window){const videoVisibilityObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.target===media&&(!entry.isIntersecting||entry.intersectionRatio<0.5))media.pause();});},{threshold:[0,0.5,1]});videoVisibilityObserver.observe(frame);cardCleanups.push(()=>videoVisibilityObserver.disconnect());}
-    }else{media=document.createElement('img');media.alt='Photo publiée sur BOPE';media.className='bc-post-media';media.loading='lazy';media.decoding='async';media.src=post.media_url;media.style.cssText='display:block;width:calc(100% + 22px);max-width:none;margin:8px -11px 0;aspect-ratio:1 / 1;max-height:none;height:auto;object-fit:cover;background:#111;cursor:pointer';media.addEventListener('click',e=>{e.stopPropagation();window.bcOpenFeedPhoto(post.media_url,'Photo publiée sur BOPE');});if(postSticker){const frame=document.createElement('div');frame.style.cssText='position:relative;width:calc(100% + 22px);margin:8px -11px 0;overflow:hidden;background:#111';media.style.cssText='display:block;width:100%;max-height:520px;margin:0;object-fit:contain';const overlay=document.createElement('img');overlay.src=postSticker.url;overlay.alt=postSticker.name;overlay.loading='lazy';overlay.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(28%,112px);height:auto;max-height:32%;object-fit:contain;filter:drop-shadow(0 2px 5px #0009);pointer-events:none';frame.append(media,overlay);card.appendChild(frame);}else card.appendChild(media);}
+    }else{media=document.createElement('img');media.alt='Photo publiée sur BOPE';media.className='bc-post-media';media.loading='lazy';media.decoding='async';media.src=post.media_url;media.style.cssText='display:block;width:calc(100% + 22px);max-width:none;margin:8px -11px 0;aspect-ratio:1 / 1;max-height:none;height:auto;object-fit:cover;background:#111;cursor:pointer';media.addEventListener('click',e=>{e.stopPropagation();window.bcOpenFeedPhoto({src:post.media_url,alt:'Photo publiée sur BOPE',name:(post.profiles&&(post.profiles.display_name||post.profiles.username))||'BOPE',avatar:post.profiles&&post.profiles.avatar_url,time:post.created_at,likes:()=>likeCount,comments:()=>postComments.length,act:i=>{const b=card.querySelectorAll('.bc-feed-actions > button.bc-reel-action')[i];if(b)b.click();}});});if(postSticker){const frame=document.createElement('div');frame.style.cssText='position:relative;width:calc(100% + 22px);margin:8px -11px 0;overflow:hidden;background:#111';media.style.cssText='display:block;width:100%;max-height:520px;margin:0;object-fit:contain';const overlay=document.createElement('img');overlay.src=postSticker.url;overlay.alt=postSticker.name;overlay.loading='lazy';overlay.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(28%,112px);height:auto;max-height:32%;object-fit:contain;filter:drop-shadow(0 2px 5px #0009);pointer-events:none';frame.append(media,overlay);card.appendChild(frame);}else card.appendChild(media);}
    }
    if(post.media_type==='video')try{window.BOPE_SOCIAL_DIAG?.write({type:'nav-step',step:'creation-elements-video',durationMs:Number((performance.now()-videoCreationStartedAt).toFixed(2)),postId:post.id});}catch(_){}
    const postReactions=(reactions||[]).filter(row=>row.post_id===post.id);
@@ -9432,19 +9432,50 @@ window.bcLoadConversations=async function(){
    reelsList.replaceChildren();
   }
  }
- window.bcOpenFeedPhoto=function(src,alt){
+ window.bcOpenFeedPhoto=function(data){
+  const d=data||{};
   const layer=document.createElement('div');
   layer.setAttribute('role','dialog');
-  layer.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center';
-  const img=document.createElement('img');img.src=src;img.alt=alt||'Photo';img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
-  const close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','Fermer');close.style.cssText='position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:18px;cursor:pointer';
-  const shut=()=>{layer.remove();};
+  layer.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;font-family:Arial,sans-serif';
+  const shut=()=>{layer.remove();document.body.style.overflow='';};
+  const iconBtn=(label,text)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-label',label);b.style.cssText='width:40px;height:40px;border:0;background:transparent;color:#fff;font-size:20px;cursor:pointer';return b;};
+  // Haut : croix et menu
+  const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 10px;flex:0 0 auto';
+  const close=iconBtn('Fermer','✕');close.addEventListener('click',shut);
+  const menu=iconBtn('Plus','⋮');
+  top.append(close,menu);
+  // Centre : la photo entière
+  const middle=document.createElement('div');middle.style.cssText='flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden';
+  const img=document.createElement('img');img.src=d.src||'';img.alt=d.alt||'Photo';img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+  middle.appendChild(img);
+  // Bas : auteur, heure, réactions, boutons
+  const bottom=document.createElement('div');bottom.style.cssText='flex:0 0 auto;padding:10px 14px 14px;background:#000';
+  const who=document.createElement('div');who.style.cssText='display:flex;align-items:center;gap:10px';
+  const av=document.createElement('div');av.style.cssText='width:40px;height:40px;border-radius:50%;background:#2e2750;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:0 0 40px';
+  if(d.avatar){const ai=document.createElement('img');ai.src=d.avatar;ai.alt='';ai.style.cssText='width:100%;height:100%;object-fit:cover';av.appendChild(ai);}
+  else av.textContent=String(d.name||'B').trim().charAt(0).toUpperCase();
+  const info=document.createElement('div');
+  const nm=document.createElement('b');nm.style.cssText='display:block;font-size:15px';nm.textContent=d.name||'BOPE';
+  const tm=document.createElement('small');tm.style.cssText='color:#9aa3b8;font-size:12px';tm.textContent=typeof bcRelativeDate==='function'?bcRelativeDate(d.time):'';
+  info.append(nm,tm);who.append(av,info);
+  const reacts=document.createElement('div');reacts.style.cssText='margin:10px 0 8px;font-size:14px;color:#dfe6f3';
+  const countLikes=()=>{const n=typeof d.likes==='function'?d.likes():0;return n;};
+  const countComments=()=>{return typeof d.comments==='function'?d.comments():0;};
+  const renderCounts=()=>{const l=countLikes();reacts.textContent=l?'👍 '+l:'';};
+  const btnRow=document.createElement('div');btnRow.style.cssText='display:flex;gap:8px';
+  const makeBtn=(text,index)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.style.cssText='flex:1;height:40px;border-radius:20px;border:0;background:#1f1f22;color:#e6e9f0;font-size:13px;cursor:pointer';b.addEventListener('click',()=>{shut();if(typeof d.act==='function')d.act(index);});return b;};
+  const likeBtn=makeBtn('👍 J’aime',0),commentBtn=makeBtn('💬 Commenter',1),shareBtn=makeBtn('↗ Partager',2);
+  const refreshButtons=()=>{const l=countLikes(),c=countComments();likeBtn.textContent='👍 J’aime'+(l?' · '+l:'');commentBtn.textContent='💬 Commenter'+(c?' · '+c:'');};
+  btnRow.append(likeBtn,commentBtn,shareBtn);
+  bottom.append(who,reacts,btnRow);
+  renderCounts();refreshButtons();
+  layer.append(top,middle,bottom);
+  // Fermer en touchant le fond de la photo
+  middle.addEventListener('click',e=>{if(e.target===middle)shut();});
   let startY=null;
-  close.addEventListener('click',shut);
-  layer.addEventListener('click',e=>{if(e.target===layer)shut();});
   layer.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;},{passive:true});
   layer.addEventListener('touchend',e=>{if(startY!==null&&e.changedTouches[0].clientY-startY>80)shut();startY=null;});
-  layer.append(img,close);document.body.appendChild(layer);
+  document.body.appendChild(layer);
  };
  window.bcOpenReelFromPost=function(postId){window.bcReelsStartPostId=postId;const tab=document.querySelector('#bopeCreatorsPage [data-bc-tab="videos"]');if(tab)tab.click();};
  window.bcLoadReels=async function(options){
