@@ -7308,11 +7308,11 @@ function bcCreateCommentStickerControl(input){
   page.scrollTop=0;
  };
  const BC_FEED_PAGE_SIZE=20;
- let bcFeedPageOffset=0,bcFeedHasMore=false,bcFeedPageBusy=false;
+ let bcFeedPageOffset=0,bcFeedHasMore=false,bcFeedPageBusy=false,bcFeedRecycling=false,bcFeedRecycleOffset=0;
  window.bcLoadPosts=async function(markSeen=false,appendPage=false){
   const postsLoadStartedAt=performance.now();
   if(!bcClient||bcFeedPageBusy)return;
-  if(!appendPage){bcFeedPageOffset=0;bcFeedHasMore=false;}
+  if(!appendPage){bcFeedPageOffset=0;bcFeedHasMore=false;bcFeedRecycling=false;bcFeedRecycleOffset=0;}
   bcFeedPageBusy=true;
   const moreButton=byId('bcLoadMorePosts');if(moreButton){moreButton.disabled=true;moreButton.textContent='Chargement…';}
   try{
@@ -7327,9 +7327,25 @@ function bcCreateCommentStickerControl(input){
   let postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url)').order('created_at',{ascending:false});
   if(sharedPostId)postsQuery=postsQuery.eq('id',sharedPostId);
   else postsQuery=postsQuery.range(appendPage?bcFeedPageOffset:0,(appendPage?bcFeedPageOffset:0)+BC_FEED_PAGE_SIZE-1);
+  if(!sharedPostId&&appendPage&&bcFeedRecycling){
+   // Fil sans fin : quand il n'y a plus de publications récentes, on reprend les plus anciennes, de la plus ancienne à la plus récente.
+   postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url)').order('created_at',{ascending:true}).range(bcFeedRecycleOffset,bcFeedRecycleOffset+BC_FEED_PAGE_SIZE-1);
+  }
   const {data,error}=await postsQuery;
   if(error){byId('bcPostStatus').textContent='Impossible de charger les publications : '+error.message;bcFeedPageBusy=false;if(moreButton){moreButton.disabled=false;moreButton.textContent='Réessayer';}const errorLoader=byId('bcFeedAutoLoader');if(errorLoader)errorLoader.style.display='none';return;}
-  if(!sharedPostId){bcFeedPageOffset=(appendPage?bcFeedPageOffset:0)+(data||[]).length;bcFeedHasMore=(data||[]).length===BC_FEED_PAGE_SIZE;}
+  if(!sharedPostId){
+   if(bcFeedRecycling){
+    bcFeedRecycleOffset+=(data||[]).length;
+    if((data||[]).length===0){
+     if(bcFeedRecycleOffset===0){bcFeedRecycling=false;bcFeedHasMore=false;}
+     else{bcFeedRecycleOffset=0;bcFeedHasMore=true;}
+    }else bcFeedHasMore=true;
+   }else{
+    bcFeedPageOffset=(appendPage?bcFeedPageOffset:0)+(data||[]).length;
+    bcFeedHasMore=(data||[]).length===BC_FEED_PAGE_SIZE;
+    if(!bcFeedHasMore&&(data||[]).length>0){bcFeedRecycling=true;bcFeedRecycleOffset=0;bcFeedHasMore=true;}
+   }
+  }
   let posts=data||[];
   // Étape 1 (vitesse) : les requêtes indépendantes partent en parallèle au lieu de se suivre.
   const requestedPostIds=posts.map(p=>p.id);
@@ -7435,7 +7451,7 @@ function bcCreateCommentStickerControl(input){
   bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts,undefined,undefined,appendPage);bcRenderSharedPostCards(postShares,posts,shareProfiles);
   const loadMore=byId('bcLoadMorePosts');if(loadMore){loadMore.style.display='none';loadMore.disabled=false;loadMore.textContent='Charger les anciennes publications';}
   const autoLoader=byId('bcFeedAutoLoader');if(autoLoader){autoLoader.style.display=(!sharedPostId&&bcFeedHasMore)?'flex':'none';setTimeout(()=>{if(!bcFeedHasMore||bcFeedPageBusy||autoLoader.style.display==='none')return;const loaderRect=autoLoader.getBoundingClientRect();if(loaderRect.top<window.innerHeight+400)window.bcLoadPosts(false,true);},250);}
-  const chronologicalList=byId('bcPostsList');if(chronologicalList){[...chronologicalList.children].sort((a,b)=>Date.parse(b.dataset.createdAt||'')-Date.parse(a.dataset.createdAt||'')).forEach(card=>chronologicalList.appendChild(card));}
+  const chronologicalList=byId('bcPostsList');if(chronologicalList&&!bcFeedRecycling){[...chronologicalList.children].sort((a,b)=>Date.parse(b.dataset.createdAt||'')-Date.parse(a.dataset.createdAt||'')).forEach(card=>chronologicalList.appendChild(card));}
   if(!sharedPostId&&mode==='personalized'&&bcCurrentUser&&posts.length){
    const feedType='personalized';
    const rows=posts.filter(post=>!alreadyShownPostIds.has(post.id)).map(post=>({user_id:bcCurrentUser.id,post_id:post.id,feed_type:post._bopeFeed?.type||feedType}));
