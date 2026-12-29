@@ -7987,6 +7987,7 @@ let bcNotificationTimer=null;
      if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.style.background='rgba(22,163,74,.16)';setTimeout(()=>{target.style.background='';},2200);}
      await window.bcLoadNotifications();return;
     }
+    if(n.notification_type==='follow'&&n.actor_id){window.bcNavigate('friends');window.bcOpenPublicProfile(n.actor_id);return;}
     if(n.post_id){await window.bcOpenNotificationPost(n,profile);await window.bcLoadNotifications();return;}
     if((n.notification_type==='story_reply'||n.notification_type==='story_reaction')&&profile.id){window.bcOpenPublicProfile(profile.id);return;}
     await window.bcLoadNotifications();
