@@ -6912,7 +6912,7 @@ function bcCreateCommentStickerControl(input){
     date.textContent=bcRelativeDate(post.created_at);
    meta.append(name,date);
    head.appendChild(meta);
-   [head.querySelector('.bc-post-avatar'),name].forEach(authorEl=>{if(!authorEl)return;authorEl.style.cursor='pointer';authorEl.addEventListener('click',e=>{e.stopPropagation();if(post.author_id)window.bcOpenPublicProfile(post.author_id);});});
+   [head.querySelector('.bc-post-avatar'),name].forEach(authorEl=>{if(!authorEl)return;authorEl.style.cursor='pointer';authorEl.addEventListener('click',e=>{e.stopPropagation();if(post.author_id){window.bcNavigate('friends');window.bcOpenPublicProfile(post.author_id);}});});
    card.appendChild(head);
    const postSticker=bcReadPostSticker(post.content||'');const visiblePostText=postSticker?postSticker.text:(post.content||'');
    if(visiblePostText){const body=document.createElement('p');const style=bcPostStyleNames.includes(post.background_style)?post.background_style:'default';body.className='bc-post-text'+(style==='default'?'':' bc-post-bg-'+style);body.textContent=visiblePostText;if(style==='default'&&/^([\p{Extended_Pictographic}\uFE0F\u200D\s]){1,12}$/u.test(visiblePostText.trim()))body.classList.add('bc-post-emoji-only');card.appendChild(body);}
