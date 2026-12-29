@@ -8472,7 +8472,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   const isOwnProfile=!!bcCurrentUser&&profileId===bcCurrentUser.id;
   const isProfessionalProfile=person.account_type==='professional';
   const friendsSectionEl=byId('bcPublicFriendsSection');if(friendsSectionEl)friendsSectionEl.style.display=isProfessionalProfile?'none':'';
-  const friendsNavLinkEl=document.querySelector('#bcPublicProfilePanel a[href="#bcPublicFriendsSection"]');if(friendsNavLinkEl)friendsNavLinkEl.style.display=isProfessionalProfile?'none':'';
+  const friendsNavLinkEl=document.querySelector('#bcPublicProfilePanel a[href="#bcPublicFriendsSection"]');if(friendsNavLinkEl){if(isProfessionalProfile)friendsNavLinkEl.style.setProperty('display','none','important');else friendsNavLinkEl.style.removeProperty('display');}
   const friendsCountEl=byId('bcPublicFriendsCount');if(friendsCountEl){if(isProfessionalProfile)friendsCountEl.style.setProperty('display','none','important');else friendsCountEl.style.removeProperty('display');}
   const blockButton=byId('bcPublicBlockButton');
   const messageButton=byId('bcPublicMessageButton');
