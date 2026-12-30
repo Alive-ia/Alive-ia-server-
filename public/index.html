@@ -8180,6 +8180,7 @@ window.bcToggleGroupForm=function(show){
    byId('bcGroupReadOnlyNote').style.display='block';
   }
   window.bcCurrentSettingsGroupId=group.id;
+  window.bcCurrentSettingsGroupMode=group.join_approval_mode||'manual';
   const {data:membership}=await bcClient.from('bope_group_members').select('role').eq('group_id',group.id).eq('user_id',bcCurrentUser.id).maybeSingle();
   const isMember=!!membership;
   const isAdmin=isCreator||membership?.role==='admin';
@@ -8191,8 +8192,8 @@ window.bcToggleGroupForm=function(show){
    if(mine&&mine[0]){
     byId('bcGroupRequestMessageStatus').textContent=mine[0].status==='pending'?'Ta demande est en attente de réponse.':mine[0].status==='approved'?'Ta demande a été acceptée.':'Dernière demande : '+(mine[0].status==='rejected'?'refusée':'annulée')+'.';
     byId('bcGroupRequestButton').disabled=mine[0].status==='pending'||mine[0].status==='approved';
-    byId('bcGroupRequestButton').textContent=mine[0].status==='pending'?'Demande en attente':mine[0].status==='approved'?'Déjà accepté':'Demander à rejoindre';
-   }else{byId('bcGroupRequestButton').disabled=false;byId('bcGroupRequestButton').textContent='Demander à rejoindre';}
+    byId('bcGroupRequestButton').textContent=mine[0].status==='pending'?'Demande en attente':mine[0].status==='approved'?'Déjà accepté':window.bcGroupJoinLabel();
+   }else{byId('bcGroupRequestButton').disabled=false;byId('bcGroupRequestButton').textContent=window.bcGroupJoinLabel();}
   }
   if(isAdmin){
    byId('bcGroupAdminRequests').style.display='block';
@@ -8224,7 +8225,8 @@ window.bcToggleGroupForm=function(show){
    row.append(info,badge);box.appendChild(row);
   });
  };
- window.bcSubmitGroupRequest=async function(){
+ window.bcGroupJoinLabel=function(){return window.bcCurrentSettingsGroupMode==='automatic'?'Rejoindre le groupe':'Demander à rejoindre';};
+window.bcSubmitGroupRequest=async function(){
   const id=window.bcCurrentSettingsGroupId;if(!id||!bcClient||!bcCurrentUser)return;
   const button=byId('bcGroupRequestButton'),status=byId('bcGroupRequestMessageStatus');
   button.disabled=true;button.textContent='Envoi…';status.textContent='';
@@ -8234,8 +8236,8 @@ window.bcToggleGroupForm=function(show){
    status.style.color='#15803d';
    status.textContent=data?.status==='approved'?'✓ Tu as rejoint le groupe !':'✓ Ta demande a été envoyée. Elle attend une réponse.';
    button.textContent=data?.status==='approved'?'Déjà membre':'Demande en attente';
-   if(data?.status==='approved')button.disabled=true;
-  }catch(err){status.style.color='#b42318';status.textContent=err.message||'Impossible d’envoyer la demande.';button.disabled=false;button.textContent='Demander à rejoindre';}
+   if(data?.status==='approved'){button.disabled=true;setTimeout(()=>window.bcOpenGroup(id),1200);}
+  }catch(err){status.style.color='#b42318';status.textContent=err.message||'Impossible d’envoyer la demande.';button.disabled=false;button.textContent=window.bcGroupJoinLabel();}
  };
  window.bcLoadGroupRequests=async function(groupId){
   const box=byId('bcGroupRequestsList');if(!box)return;box.textContent='Chargement…';
