@@ -6003,6 +6003,13 @@ function applyDRoute(route){
       <button id="bcGroupRequestButton" type="button" onclick="bcSubmitGroupRequest()" style="width:100%;margin-top:9px;border:0;border-radius:20px;padding:11px;background:#1877f2;color:#fff;font-weight:800">Demander à rejoindre</button>
       <p id="bcGroupRequestMessageStatus" role="status" style="margin:8px 2px;color:#667085;font-size:12px"></p>
      </div>
+     <div id="bcGroupPostArea" style="display:none;margin-top:16px;border-top:1px solid #2b2550;padding-top:14px">
+      <button id="bcGroupPostButton" type="button" onclick="bcOpenGroupComposer()" style="width:100%;border:0;border-radius:20px;padding:11px;background:#1877f2;color:#fff;font-weight:800">＋ Publier dans ce groupe</button>
+     </div>
+     <div id="bcGroupPostsSection" style="margin-top:16px;border-top:1px solid #2b2550;padding-top:14px">
+      <h4 style="margin:0 0 9px;color:#fff">📝 Publications du groupe</h4>
+      <div id="bcGroupPostsList" style="font-size:13px;color:#c4c0dc">Chargement…</div>
+     </div>
      <div id="bcGroupMembersPanel" style="display:none;margin-top:16px;border-top:1px solid #e4e7ec;padding-top:14px">
       <h4 style="margin:0 0 9px;color:#1e3260">👥 Membres du groupe <span id="bcGroupMembersCount" style="color:#667085;font-size:12px;font-weight:500"></span></h4>
       <div id="bcGroupMembersList" style="font-size:13px;color:#667085">Chargement des membres…</div>
@@ -6451,6 +6458,7 @@ function applyDRoute(route){
   if((user.user_metadata||{}).bope_friend_onboarding==='pending')window.bcShowFriendOnboarding();
  }
  window.bcOpenComposer=function(type){
+  window.bcPostGroupId=null;
   if(type==='story'){window.bcOpenStoryComposer();return;}
   if(type==='live'){
    byId('bcAccountMessage').textContent='La diffusion en direct sera développée dans une prochaine étape.';
@@ -7834,12 +7842,14 @@ window.bcPublishPost=async function(){
    }
    const storedContent=sticker&&file?BC_POST_STICKER_PREFIX+JSON.stringify(sticker)+(content?'\\n'+content:''):content;
    const allow_video_download=false;
-   const {error}=await bcClient.from('bope_posts').insert({author_id:bcCurrentUser.id,content:storedContent,media_url,media_type,background_style:bcSelectedPostStyle,allow_video_download,media_duration_seconds:media_duration});
+   const {error}=await bcClient.from('bope_posts').insert({author_id:bcCurrentUser.id,content:storedContent,media_url,media_type,background_style:bcSelectedPostStyle,allow_video_download,media_duration_seconds:media_duration,group_id:window.bcPostGroupId||null});
    if(error)throw error;
+   const postedGroup=window.bcPostGroupId;window.bcPostGroupId=null;
    byId('bcPostStatus').textContent='✓ Publication envoyée ! Actualisation du fil…';
    byId('bcPostText').value='';byId('bcPostFile').value='';byId('bcPostWatch').hidden=true;bcPostVoiceDiscard();bcClearMediaPreview();bcClearPostSticker();byId('bcVideoDownloadPermission').style.display='none';byId('bcAllowVideoDownload').checked=false;window.bcChoosePostStyle('default');
    await bcLoadPosts();
    byId('bcPostComposer').classList.remove('show');
+   if(postedGroup)window.bcLoadGroupPosts(postedGroup);
    byId('bcAccountMessage').textContent='Ta publication est maintenant visible dans le fil BOPE.';
   }catch(error){byId('bcPostStatus').textContent=error.message||'Une erreur est survenue pendant la publication.';}
   finally{button.disabled=false;button.textContent='Publier';}
@@ -8184,6 +8194,8 @@ window.bcToggleGroupForm=function(show){
   const {data:membership}=await bcClient.from('bope_group_members').select('role').eq('group_id',group.id).eq('user_id',bcCurrentUser.id).maybeSingle();
   const isMember=!!membership;
   const isAdmin=isCreator||membership?.role==='admin';
+  byId('bcGroupPostArea').style.display=(isMember||isCreator)?'block':'none';
+  window.bcLoadGroupPosts(group.id);
   if(isMember||isCreator){await window.bcLoadGroupMembers(group.id);}
   if(!isMember&&!isCreator){
    byId('bcGroupJoinArea').style.display='block';
@@ -8225,7 +8237,33 @@ window.bcToggleGroupForm=function(show){
    row.append(info,badge);box.appendChild(row);
   });
  };
- window.bcGroupJoinLabel=function(){return window.bcCurrentSettingsGroupMode==='automatic'?'Rejoindre le groupe':'Demander à rejoindre';};
+ window.bcOpenGroupComposer=function(){
+  window.bcOpenComposer();
+  window.bcPostGroupId=window.bcCurrentSettingsGroupId||null;
+  byId('bcPostTitle').textContent='Publier dans le groupe';
+};
+window.bcLoadGroupPosts=async function(groupId){
+  const box=byId('bcGroupPostsList');if(!box||!bcClient)return;
+  box.textContent='Chargement…';
+  const {data:posts,error}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,created_at').eq('group_id',groupId).order('created_at',{ascending:false}).limit(20);
+  if(error){box.textContent='Impossible de charger les publications.';return;}
+  if(!posts||!posts.length){box.textContent='Aucune publication pour le moment.';return;}
+  const ids=[...new Set(posts.map(p=>p.author_id))];
+  const {data:profiles}=await bcClient.from('profiles').select('id,display_name,username').in('id',ids);
+  const names={};(profiles||[]).forEach(p=>names[p.id]=p.display_name||p.username||'Membre');
+  box.replaceChildren();
+  posts.forEach(post=>{
+    const card=document.createElement('div');card.style.cssText='padding:11px 0;border-bottom:1px solid #2b2550';
+    const who=document.createElement('div');who.style.cssText='font-weight:700;color:#fff;font-size:14px';who.textContent=names[post.author_id]||'Membre';
+    const when=document.createElement('div');when.style.cssText='font-size:12px;color:#c4c0dc;margin-bottom:6px';
+    when.textContent=typeof bcRelativeDate==='function'?bcRelativeDate(post.created_at):new Date(post.created_at).toLocaleString('fr-FR');
+    card.append(who,when);
+    if(post.content&&!post.content.startsWith(BC_POST_STICKER_PREFIX)){const txt=document.createElement('p');txt.style.cssText='margin:0 0 6px;color:#e6e3f5;font-size:14px;white-space:pre-wrap';txt.textContent=post.content;card.appendChild(txt);}
+    if(post.media_type==='image'&&post.media_url){const img=document.createElement('img');img.src=post.media_url;img.alt='';img.loading='lazy';img.style.cssText='display:block;width:100%;max-height:360px;object-fit:contain;border-radius:12px;background:#14112b';card.appendChild(img);}
+    box.appendChild(card);
+  });
+};
+window.bcGroupJoinLabel=function(){return window.bcCurrentSettingsGroupMode==='automatic'?'Rejoindre le groupe':'Demander à rejoindre';};
 window.bcSubmitGroupRequest=async function(){
   const id=window.bcCurrentSettingsGroupId;if(!id||!bcClient||!bcCurrentUser)return;
   const button=byId('bcGroupRequestButton'),status=byId('bcGroupRequestMessageStatus');
