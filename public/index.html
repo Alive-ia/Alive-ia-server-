@@ -5618,6 +5618,33 @@ function applyDRoute(route){
       #bopeCreatorsPage #bcGroupsPanel .bc-field ::placeholder{color:#9b97b5!important}
       #bopeCreatorsPage #bcCreateGroupForm button[type=button]{background:#2b2550!important;color:#fff!important}
       #bopeCreatorsPage #bcGroupsBack{display:block!important;border:0;background:none!important;color:#fff!important;font-size:15px;font-weight:700;padding:4px 0 12px;margin:0}
+      /* Page d'un groupe : bleu nuit de l'identité, libellés lisibles */
+      #bopeCreatorsPage #bcGroupDetailsPanel .bcg-card,
+      #bopeCreatorsPage #bcGroupDetailsPanel #bcGroupRequestsList{background:#1a1733!important;border-color:#2b2550!important}
+      #bopeCreatorsPage #bcGroupDetailsPanel h3,
+      #bopeCreatorsPage #bcGroupDetailsPanel h4,
+      #bopeCreatorsPage #bcGroupDetailsPanel #bcGroupDetailName{color:#fff!important}
+      #bopeCreatorsPage #bcGroupDetailsPanel p,
+      #bopeCreatorsPage #bcGroupDetailsPanel #bcGroupMembersList{color:#c4c0dc!important}
+      #bopeCreatorsPage #bcGroupDetailsPanel label:not(.bcg-opt){color:#c4c0dc!important}
+      #bopeCreatorsPage #bcGroupDetailsPanel .bc-field span,
+      #bopeCreatorsPage #bcGroupDetailsPanel .bcg-approval-title,
+      #bopeCreatorsPage #bcGroupDetailsPanel strong{color:#fff!important}
+      #bopeCreatorsPage #bcGroupDetailsPanel input:not([type=checkbox]):not([type=radio]),
+      #bopeCreatorsPage #bcGroupDetailsPanel textarea{background:#14112b!important;color:#fff!important;border-color:#3a3366!important}
+      #bopeCreatorsPage #bcGroupDetailsPanel ::placeholder{color:#9b97b5!important}
+      #bopeCreatorsPage #bcGroupDetailsPanel .bcg-approval-title{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+      #bopeCreatorsPage #bcGroupDetailsPanel .bcg-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #3a3366;border-radius:12px;padding:10px 12px;margin:0 0 8px;background:#14112b;cursor:pointer}
+      #bopeCreatorsPage #bcGroupDetailsPanel .bcg-opt.on{border-color:#1877f2;background:#1b2a4d}
+      #bopeCreatorsPage #bcGroupDetailsPanel .bcg-opt input{margin-top:3px;accent-color:#1877f2}
+      #bopeCreatorsPage #bcGroupDetailsPanel .bcg-opt b{display:block;color:#fff;font-size:14px}
+      #bopeCreatorsPage #bcGroupDetailsPanel .bcg-opt small{display:block;color:#c4c0dc;font-size:12px;margin-top:2px}
+      #bopeCreatorsPage #bcGroupDetailsPanel #bcGroupReadOnlyNote{background:#14112b!important;color:#c4c0dc!important}
+      #bopeCreatorsPage #bcGroupDetailsPanel > button[type=button]{background:#2b2550!important;color:#fff!important}
+      #bopeCreatorsPage #bcGroupDetailsPanel #bcGroupMembersPanel,
+      #bopeCreatorsPage #bcGroupDetailsPanel #bcGroupAdminRequests,
+      #bopeCreatorsPage #bcGroupDetailsPanel #bcGroupJoinArea,
+      #bopeCreatorsPage #bcGroupDetailsPanel #bcGroupCreatorSettings{border-top-color:#2b2550!important}
       #bopeCreatorsPage input:not([type=file]):not([type=checkbox]):not([type=radio]),
       #bopeCreatorsPage textarea,
       #bopeCreatorsPage select,
@@ -5944,16 +5971,20 @@ function applyDRoute(route){
     <div id="bcGroupsList" aria-live="polite"><p style="margin:0;color:#667085;font-size:13px">Chargement des groupes…</p></div>
    </section>
    <section id="bcGroupDetailsPanel" class="bc-tab-panel" style="display:none;text-align:left">
-    <button type="button" onclick="bcNavigate('performance')" style="width:100%;display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:15px;border:1px solid #dbe6f5;border-radius:14px;background:#f7faff;color:#1e3260;text-align:left;font-size:15px;font-weight:800">📊 <span style="flex:1">BOPE PERFORMANCE</span><span style="color:#1877f2">›</span></button>
    <button type="button" onclick="bcNavigate('groups')" style="border:0;border-radius:18px;padding:8px 13px;background:#e7f0ff;color:#1877f2;font-weight:700;margin-bottom:14px">← Retour aux groupes</button>
-    <div style="padding:15px;border:1px solid #dbe6f5;border-radius:15px;background:#fff">
+    <div class="bcg-card" style="padding:15px;border:1px solid #2b2550;border-radius:15px;background:#1a1733">
      <h3 id="bcGroupDetailName" style="margin:0 0 6px;color:#1e3260">👥 Groupe BOPE</h3>
      <p id="bcGroupDetailDescription" style="margin:0 0 15px;color:#667085;font-size:13px"></p>
      <div id="bcGroupCreatorSettings" style="display:none;border-top:1px solid #e4e7ec;padding-top:14px">
       <h4 style="margin:0 0 10px;color:#1e3260">⚙️ Paramètres d'adhésion</h4>
       <form id="bcGroupSettingsForm" onsubmit="bcSaveGroupSettings(event)">
-       <label class="bc-field"><span>Conditions fixées par le créateur</span><textarea id="bcGroupJoinConditions" maxlength="2000" rows="5" placeholder="Écris librement les conditions pour rejoindre ce groupe…"></textarea></label>
-       <label class="bc-field"><span>Mode d'acceptation des membres</span><select id="bcGroupApprovalMode"><option value="automatic">Acceptation automatique</option><option value="manual">Validation par le créateur ou un administrateur</option><option value="bope_assisted">Assistance BOPE + validation administrative</option></select></label>
+       <label class="bc-field"><span>Conditions pour rejoindre</span><textarea id="bcGroupJoinConditions" maxlength="2000" rows="5" placeholder="Écris librement les conditions pour rejoindre ce groupe…"></textarea></label>
+       <div class="bcg-approval"><span class="bcg-approval-title">Mode d'acceptation des membres</span>
+        <label class="bcg-opt"><input type="radio" name="bcApprovalChoice" value="automatic" onchange="bcPickApproval(this.value)"><span><b>Acceptation automatique</b><small>Tout le monde peut rejoindre directement.</small></span></label>
+        <label class="bcg-opt"><input type="radio" name="bcApprovalChoice" value="manual" onchange="bcPickApproval(this.value)"><span><b>Validation par le créateur ou un administrateur</b><small>Tu valides chaque demande.</small></span></label>
+        <label class="bcg-opt"><input type="radio" name="bcApprovalChoice" value="bope_assisted" onchange="bcPickApproval(this.value)"><span><b>Assistance BOPE + validation administrative</b><small>Disponible lorsque cette fonction sera activée.</small></span></label>
+        <select id="bcGroupApprovalMode" hidden aria-hidden="true"><option value="automatic">Acceptation automatique</option><option value="manual">Validation par le créateur ou un administrateur</option><option value="bope_assisted">Assistance BOPE + validation administrative</option></select>
+       </div>
        <label style="display:flex;align-items:flex-start;gap:9px;margin:12px 0;color:#344054;font-size:13px;line-height:1.4">
         <input id="bcGroupBopeAssistance" type="checkbox" style="margin-top:2px">
         <span><strong>Assistance BOPE</strong><br><small style="color:#667085">Autoriser BOPE à assister la vérification des demandes, lorsque cette fonction sera activée.</small></span>
@@ -8094,7 +8125,9 @@ let bcNotificationTimer=null;
    window.bcSearchPeople(term);
   },300);
  });
- window.bcGroupsBackAction=function(){
+ window.bcPickApproval=function(value){byId('bcGroupApprovalMode').value=value;window.bcSyncApprovalCards();};
+window.bcSyncApprovalCards=function(){const value=byId('bcGroupApprovalMode').value;document.querySelectorAll('input[name=bcApprovalChoice]').forEach(r=>{r.checked=r.value===value;r.closest('.bcg-opt')?.classList.toggle('on',r.checked);});};
+window.bcGroupsBackAction=function(){
   const form=byId('bcCreateGroupForm');
   if(form&&form.style.display!=='none'){window.bcToggleGroupForm(false);return;}
   window.bcNavigate('menu');
@@ -8140,6 +8173,7 @@ window.bcToggleGroupForm=function(show){
    byId('bcGroupJoinConditions').value=group.join_conditions||'';
    byId('bcGroupBopeAssistance').checked=!!group.bope_assistance_enabled;
    byId('bcGroupApprovalMode').value=group.join_approval_mode||'manual';
+   window.bcSyncApprovalCards();
   }else{
    byId('bcGroupReadOnlyNote').style.display='block';
   }
