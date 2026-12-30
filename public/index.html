@@ -6966,6 +6966,7 @@ function bcCreateCommentStickerControl(input){
     date.textContent=bcRelativeDate(post.created_at);
    meta.append(name,date);
    head.appendChild(meta);
+   if(post.bope_groups){const groupLine=document.createElement('small');groupLine.textContent='▸ '+(post.bope_groups.name||'Groupe');groupLine.style.cssText='display:block;color:#8fb8ff;font-weight:700';meta.appendChild(groupLine);head.appendChild(window.bcGroupJoinButton(post.bope_groups.id));}
    [head.querySelector('.bc-post-avatar'),name].forEach(authorEl=>{if(!authorEl)return;authorEl.style.cursor='pointer';authorEl.addEventListener('click',e=>{e.stopPropagation();if(post.author_id){window.bcNavigate('friends');window.bcOpenPublicProfile(post.author_id);}});});
    card.appendChild(head);
    const postSticker=bcReadPostSticker(post.content||'');const visiblePostText=postSticker?postSticker.text:(post.content||'');
@@ -7335,7 +7336,7 @@ function bcCreateCommentStickerControl(input){
   const content=page.querySelector('#bcNotificationPostFocusContent');bcDisposePostCards(content);content.replaceChildren();
   const loading=document.createElement('p');loading.textContent='Chargement de la publication…';loading.style.cssText='color:#dce8fa;text-align:center;padding:24px 8px';content.appendChild(loading);
   page.style.display='block';page.scrollTop=0;
-  const {data:post,error:postError}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url)').eq('id',notification.post_id).maybeSingle();
+  const {data:post,error:postError}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url),group_id,bope_groups(id,name)').eq('id',notification.post_id).maybeSingle();
   if(postError||!post){content.textContent=postError?'Publication indisponible : '+postError.message:'Cette publication n’est plus disponible.';return;}
   const [reactionResult,commentResult,shareResult]=await Promise.all([
    bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').eq('post_id',post.id),
@@ -7378,12 +7379,12 @@ function bcCreateCommentStickerControl(input){
    try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/bope-feed-engine.js';script.onload=resolve;script.onerror=()=>reject(new Error('Moteur du fil indisponible'));document.head.appendChild(script);});engine=window.BOPEFeedEngine;}
    catch(loadError){console.warn('BOPE Feed Engine:',loadError);mode='recent';}
   }
-  let postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url)').order('created_at',{ascending:false});
+  let postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url),group_id,bope_groups(id,name)').order('created_at',{ascending:false});
   if(sharedPostId)postsQuery=postsQuery.eq('id',sharedPostId);
   else postsQuery=postsQuery.range(appendPage?bcFeedPageOffset:0,(appendPage?bcFeedPageOffset:0)+BC_FEED_PAGE_SIZE-1);
   if(!sharedPostId&&appendPage&&bcFeedRecycling){
    // Fil sans fin : quand il n'y a plus de publications récentes, on reprend les plus anciennes, de la plus ancienne à la plus récente.
-   postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url)').order('created_at',{ascending:true}).range(bcFeedRecycleOffset,bcFeedRecycleOffset+BC_FEED_PAGE_SIZE-1);
+   postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url),group_id,bope_groups(id,name)').order('created_at',{ascending:true}).range(bcFeedRecycleOffset,bcFeedRecycleOffset+BC_FEED_PAGE_SIZE-1);
   }
   const {data,error}=await postsQuery;
   if(error){byId('bcPostStatus').textContent='Impossible de charger les publications : '+error.message;bcFeedPageBusy=false;if(moreButton){moreButton.disabled=false;moreButton.textContent='Réessayer';}const errorLoader=byId('bcFeedAutoLoader');if(errorLoader)errorLoader.style.display='none';return;}
@@ -8242,26 +8243,62 @@ window.bcToggleGroupForm=function(show){
   window.bcPostGroupId=window.bcCurrentSettingsGroupId||null;
   byId('bcPostTitle').textContent='Publier dans le groupe';
 };
+window.bcGroupStateCache=window.bcGroupStateCache||{};
+window.bcGroupMembershipState=function(groupId){
+  if(!window.bcGroupStateCache[groupId]){
+    window.bcGroupStateCache[groupId]=(async()=>{
+      if(!bcClient||!bcCurrentUser)return 'none';
+      const {data:m}=await bcClient.from('bope_group_members').select('role').eq('group_id',groupId).eq('user_id',bcCurrentUser.id).maybeSingle();
+      if(m)return 'member';
+      const {data:r}=await bcClient.from('bope_group_requests').select('status').eq('group_id',groupId).eq('requester_id',bcCurrentUser.id).eq('status','pending').maybeSingle();
+      return r?'pending':'none';
+    })();
+  }
+  return window.bcGroupStateCache[groupId];
+};
+window.bcGroupJoinButton=function(groupId){
+  const btn=document.createElement('button');btn.type='button';
+  btn.style.cssText='margin-left:auto;border:0;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:800;white-space:nowrap;flex:0 0 auto';
+  const paint=state=>{
+    const looks={member:['✓ Membre','#1b2a4d','#8fb8ff',true],pending:['Demande envoyée','#2b2550','#c4c0dc',true],none:['Rejoindre','#1877f2','#fff',false]}[state]||['Rejoindre','#1877f2','#fff',false];
+    btn.textContent=looks[0];btn.style.background=looks[1];btn.style.color=looks[2];btn.disabled=looks[3];
+  };
+  btn.textContent='…';btn.disabled=true;
+  window.bcGroupMembershipState(groupId).then(paint).catch(()=>paint('none'));
+  btn.addEventListener('click',async e=>{
+    e.stopPropagation();
+    if(!bcClient||!bcCurrentUser)return;
+    btn.disabled=true;btn.textContent='Envoi…';
+    try{
+      const {data,error}=await bcClient.rpc('bope_submit_group_request',{p_group_id:groupId,p_message:''});
+      if(error)throw error;
+      const state=data?.status==='approved'?'member':'pending';
+      window.bcGroupStateCache[groupId]=Promise.resolve(state);
+      paint(state);
+    }catch(err){paint('none');alert(err.message||'Impossible de rejoindre ce groupe.');}
+  });
+  return btn;
+};
 window.bcLoadGroupPosts=async function(groupId){
   const box=byId('bcGroupPostsList');if(!box||!bcClient)return;
   box.textContent='Chargement…';
-  const {data:posts,error}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,created_at').eq('group_id',groupId).order('created_at',{ascending:false}).limit(20);
-  if(error){box.textContent='Impossible de charger les publications.';return;}
+  const {data:posts,error}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,group_id,profiles(display_name,username,avatar_url),bope_groups(id,name)').eq('group_id',groupId).order('created_at',{ascending:false}).limit(20);
+  if(error){box.textContent='Impossible de charger les publications : '+error.message;return;}
   if(!posts||!posts.length){box.textContent='Aucune publication pour le moment.';return;}
-  const ids=[...new Set(posts.map(p=>p.author_id))];
-  const {data:profiles}=await bcClient.from('profiles').select('id,display_name,username').in('id',ids);
-  const names={};(profiles||[]).forEach(p=>names[p.id]=p.display_name||p.username||'Membre');
-  box.replaceChildren();
-  posts.forEach(post=>{
-    const card=document.createElement('div');card.style.cssText='padding:11px 0;border-bottom:1px solid #2b2550';
-    const who=document.createElement('div');who.style.cssText='font-weight:700;color:#fff;font-size:14px';who.textContent=names[post.author_id]||'Membre';
-    const when=document.createElement('div');when.style.cssText='font-size:12px;color:#c4c0dc;margin-bottom:6px';
-    when.textContent=typeof bcRelativeDate==='function'?bcRelativeDate(post.created_at):new Date(post.created_at).toLocaleString('fr-FR');
-    card.append(who,when);
-    if(post.content&&!post.content.startsWith(BC_POST_STICKER_PREFIX)){const txt=document.createElement('p');txt.style.cssText='margin:0 0 6px;color:#e6e3f5;font-size:14px;white-space:pre-wrap';txt.textContent=post.content;card.appendChild(txt);}
-    if(post.media_type==='image'&&post.media_url){const img=document.createElement('img');img.src=post.media_url;img.alt='';img.loading='lazy';img.style.cssText='display:block;width:100%;max-height:360px;object-fit:contain;border-radius:12px;background:#14112b';card.appendChild(img);}
-    box.appendChild(card);
-  });
+  const ids=posts.map(p=>p.id);
+  const [reactionRes,commentRes,shareRes]=await Promise.all([
+    bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').in('post_id',ids),
+    bcClient.from('bope_post_comments').select('id,post_id,author_id,content,created_at,updated_at,parent_comment_id'+BC_VCOLS).in('post_id',ids).order('created_at',{ascending:true}),
+    bcClient.from('bope_post_shares').select('id,post_id,user_id,comment,created_at').in('post_id',ids).order('created_at',{ascending:false})
+  ]);
+  const reactions=(reactionRes.data||[]);
+  const comments=(commentRes.data||[]);
+  const shares=(shareRes.data||[]);
+  const shareCounts={};shares.forEach(r=>{shareCounts[r.post_id]=(shareCounts[r.post_id]||0)+1;});
+  const commentAuthorIds=[...new Set(comments.map(c=>c.author_id))];
+  const commentProfiles={};
+  if(commentAuthorIds.length){const {data:profiles}=await bcClient.from('profiles').select('id,display_name,avatar_url').in('id',commentAuthorIds);(profiles||[]).forEach(p=>{commentProfiles[p.id]=p;});}
+  bcRenderPosts(posts,reactions,comments,commentProfiles,shareCounts,box,null);
 };
 window.bcGroupJoinLabel=function(){return window.bcCurrentSettingsGroupMode==='automatic'?'Rejoindre le groupe':'Demander à rejoindre';};
 window.bcSubmitGroupRequest=async function(){
@@ -8525,7 +8562,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   more.disabled=true;more.textContent='Chargement…';
   if(!append)list.textContent='Chargement des publications…';
   let query=bcClient.from('bope_posts')
-   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url)')
+   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url),group_id,bope_groups(id,name)')
    .eq('author_id',profileId);
   if(tab==='reels')query=query.eq('media_type','video');
   if(tab==='photos')query=query.not('media_url','is',null).neq('media_type','video');
@@ -10151,7 +10188,7 @@ window.bcOpenPerformancePost=async function(postId,options={}){
  if(!history.state?.bopePerformancePost)history.pushState({...history.state,bopePerformancePost:true,bopeImpactList:!!window.bcPerformancePostPage.returnList},'', '#bope-performance-post');
  try{
   const {data:post,error:postError}=await bcClient.from('bope_posts')
-   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url)')
+   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url),group_id,bope_groups(id,name)')
    .eq('id',postId).eq('author_id',bcCurrentUser.id).maybeSingle();
   if(postError)throw postError;
   if(!post){
