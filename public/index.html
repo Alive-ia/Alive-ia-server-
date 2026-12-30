@@ -5617,6 +5617,7 @@ function applyDRoute(route){
       #bopeCreatorsPage #bcGroupsPanel .bc-field textarea{background:#14112b!important;color:#fff!important;border-color:#3a3366!important}
       #bopeCreatorsPage #bcGroupsPanel .bc-field ::placeholder{color:#9b97b5!important}
       #bopeCreatorsPage #bcCreateGroupForm button[type=button]{background:#2b2550!important;color:#fff!important}
+      #bopeCreatorsPage #bcGroupsBack{display:block!important;border:0;background:none!important;color:#fff!important;font-size:15px;font-weight:700;padding:4px 0 12px;margin:0}
       #bopeCreatorsPage input:not([type=file]):not([type=checkbox]):not([type=radio]),
       #bopeCreatorsPage textarea,
       #bopeCreatorsPage select,
@@ -5928,6 +5929,7 @@ function applyDRoute(route){
     </div>
    </section>
    <section id="bcGroupsPanel" class="bc-tab-panel" style="display:none;text-align:left">
+    <button id="bcGroupsBack" type="button" onclick="window.bcNavigate('home')">← Retour</button>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px">
      <div><h3 style="margin:0;color:#1e3260">👥 Groupes BOPE</h3><p style="margin:4px 0 0;color:#667085;font-size:13px">Découvre les groupes et rejoins leurs communautés.</p></div>
      <button type="button" onclick="bcToggleGroupForm(true)" style="border:0;border-radius:20px;padding:10px 13px;background:#1877f2;color:#fff;font-size:12px;font-weight:800;white-space:nowrap">＋ Créer un groupe</button>
@@ -8104,7 +8106,7 @@ let bcNotificationTimer=null;
   const {data:groups,error}=await bcClient.from('bope_groups').select('id,name,description,avatar_url,created_at').order('created_at',{ascending:false});
   if(error){box.textContent='Impossible de charger les groupes : '+error.message;return;}
   box.replaceChildren();
-  if(!groups||!groups.length){const empty=document.createElement('p');empty.style.cssText='margin:0;padding:12px;border-radius:12px;background:#fff;color:#667085;font-size:13px;text-align:center';empty.textContent='Tu ne fais encore partie d’aucun groupe. Crée le premier groupe BOPE !';box.appendChild(empty);return;}
+  if(!groups||!groups.length){const empty=document.createElement('p');empty.style.cssText='margin:0;padding:12px;border-radius:12px;background:#1a1733;border:1px solid #2b2550;color:#c4c0dc;font-size:13px;text-align:center';empty.textContent='Tu ne fais encore partie d’aucun groupe. Crée le premier groupe BOPE !';box.appendChild(empty);return;}
   groups.forEach(group=>{
    const card=document.createElement('div');card.style.cssText='display:flex;align-items:center;gap:11px;padding:11px 2px;border-bottom:1px solid #e4e7ec';
    const avatar=document.createElement('div');avatar.style.cssText='width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:#e7f0ff;display:grid;place-items:center;font-size:23px';avatar.textContent='👥';
