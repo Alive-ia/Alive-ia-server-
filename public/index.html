@@ -5929,7 +5929,7 @@ function applyDRoute(route){
     </div>
    </section>
    <section id="bcGroupsPanel" class="bc-tab-panel" style="display:none;text-align:left">
-    <button id="bcGroupsBack" type="button" onclick="window.bcNavigate('home')">← Retour</button>
+    <button id="bcGroupsBack" type="button" onclick="window.bcGroupsBackAction()">← Retour</button>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px">
      <div><h3 style="margin:0;color:#1e3260">👥 Groupes BOPE</h3><p style="margin:4px 0 0;color:#667085;font-size:13px">Découvre les groupes et rejoins leurs communautés.</p></div>
      <button type="button" onclick="bcToggleGroupForm(true)" style="border:0;border-radius:20px;padding:10px 13px;background:#1877f2;color:#fff;font-size:12px;font-weight:800;white-space:nowrap">＋ Créer un groupe</button>
@@ -8094,7 +8094,12 @@ let bcNotificationTimer=null;
    window.bcSearchPeople(term);
   },300);
  });
- window.bcToggleGroupForm=function(show){
+ window.bcGroupsBackAction=function(){
+  const form=byId('bcCreateGroupForm');
+  if(form&&form.style.display!=='none'){window.bcToggleGroupForm(false);return;}
+  window.bcNavigate('menu');
+};
+window.bcToggleGroupForm=function(show){
   const form=byId('bcCreateGroupForm');if(!form)return;
   form.style.display=show?'block':'none';
   if(show)byId('bcGroupName').focus();else{form.reset();byId('bcGroupFormMessage').textContent='';}
