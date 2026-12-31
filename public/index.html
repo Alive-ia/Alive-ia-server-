@@ -10455,10 +10455,17 @@ window.bcCloseBlockedUsers=function(){
   try{window.bcLoadFriends();}catch(_){}
   try{window.bcLoadFriendSuggestions('permanent',true);}catch(_){}
  };
+ // Une vidéo ou un audio qui démarre ailleurs (Reels, etc.) met en pause ceux du fil.
+ document.addEventListener('play',e=>{
+  const media=e.target;if(!media||(media.tagName!=='VIDEO'&&media.tagName!=='AUDIO'))return;
+  if(media.closest&&media.closest('#bcFeedSection'))return;
+  document.querySelectorAll('#bcFeedSection video, #bcFeedSection audio').forEach(m=>{try{if(!m.paused)m.pause();}catch(_){}});
+ },true);
  window.bcNavigate=function(tab){
   const safeEl=id=>{try{return document.getElementById(id)||null;}catch(_){return null;}};
   const setDisplay=(id,value)=>{const el=safeEl(id);if(el)try{el.style.display=value;}catch(_){}};
   if(!bcAllowedNavigationTabs.has(tab))return;
+  if(tab!=='home')document.querySelectorAll('#bcFeedSection video, #bcFeedSection audio').forEach(m=>{try{m.pause();}catch(_){}});
   if(tab==='menu'||tab==='friends')bcPublicProfileReturnToSearch=false;
   if(tab==='impact'&&bcAccountType!=='professional')tab='menu';
   if(bcNavigationDispatching){bcQueuedNavigation=tab;return;}
