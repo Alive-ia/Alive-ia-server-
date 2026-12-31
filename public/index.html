@@ -8470,11 +8470,11 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   const avatar=person.avatar_url?document.createElement('img'):document.createElement('div');
   avatar.style.cssText='width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover;background:#e7efff;display:grid;place-items:center';
   if(person.avatar_url){avatar.src=person.avatar_url;avatar.alt='Photo de profil';}else avatar.textContent='👤';
-  const info=document.createElement('div');info.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';
+  const info=document.createElement('div');info.style.cssText='flex:1 1 150px;min-width:150px;overflow-wrap:anywhere';
   const name=document.createElement('strong');name.textContent=person.display_name||'Utilisateur BOPE';name.style.cssText='display:block;color:#fff;font-size:13px';
   const username=document.createElement('small');username.textContent='@'+(person.username||'utilisateur');username.style.cssText='color:#c3d1e3;font-size:11px';
   info.append(name,username);
-  const actions=document.createElement('div');actions.style.cssText='display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;margin-left:auto';
+  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;flex:1 1 100%;justify-content:flex-end';
   const add=document.createElement('button');add.type='button';add.textContent='Ajouter';add.style.cssText='border:0;border-radius:18px;padding:8px 11px;background:#1259C3;color:#fff;font-size:12px;font-weight:800';
   add.addEventListener('click',async()=>{
    add.disabled=true;add.textContent='Envoi…';
