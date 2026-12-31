@@ -8282,9 +8282,11 @@ window.bcGroupMembershipState=function(groupId){
   if(!window.bcGroupStateCache[groupId]){
     window.bcGroupStateCache[groupId]=(async()=>{
       if(!bcClient||!bcCurrentUser)return 'none';
-      const {data:m}=await bcClient.from('bope_group_members').select('role').eq('group_id',groupId).eq('user_id',bcCurrentUser.id).maybeSingle();
+      const {data:m,error:e1}=await bcClient.from('bope_group_members').select('role').eq('group_id',groupId).eq('user_id',bcCurrentUser.id).maybeSingle();
+      if(e1)return 'erreur1 '+e1.message;
       if(m)return 'member';
-      const {data:r}=await bcClient.from('bope_group_requests').select('status').eq('group_id',groupId).eq('requester_id',bcCurrentUser.id).eq('status','pending').maybeSingle();
+      const {data:r,error:e2}=await bcClient.from('bope_group_requests').select('status').eq('group_id',groupId).eq('requester_id',bcCurrentUser.id).eq('status','pending').maybeSingle();
+      if(e2)return 'erreur2 '+e2.message;
       return r?'pending':'none';
     })();
   }
@@ -8295,7 +8297,7 @@ window.bcGroupJoinButton=function(groupId){
   btn.style.cssText='margin-left:auto;border:0;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:800;white-space:nowrap;flex:0 0 auto';
   const paint=state=>{
     const looks={member:['✓ Membre','#1b2a4d','#8fb8ff',true],pending:['Demande envoyée','#2b2550','#c4c0dc',true],none:['Rejoindre','#1877f2','#fff',false]}[state]||['Rejoindre','#1877f2','#fff',false];
-    btn.textContent=looks[0];btn.style.background=looks[1];btn.style.color=looks[2];btn.disabled=looks[3];btn.style.display=state==='member'?'none':'';
+    btn.textContent='DEBUG '+state;btn.style.background='#7a1f1f';btn.style.color='#fff';btn.disabled=false;btn.style.display='';
   };
   btn.textContent='…';btn.disabled=true;
   window.bcGroupMembershipState(groupId).then(paint).catch(()=>paint('none'));
