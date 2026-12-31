@@ -6983,8 +6983,12 @@ function bcCreateCommentStickerControl(input){
     const gmeta=document.createElement('div');const gname=document.createElement('strong');gname.textContent=post.bope_groups.name||'Groupe';gname.style.cursor='pointer';
     gname.addEventListener('click',e=>{e.stopPropagation();window.bcNavigate('groups');window.bcOpenGroup(post.bope_groups.id);});
     const gby=document.createElement('small');gby.textContent='Par '+((post.profiles&&post.profiles.display_name)||'Utilisateur BOPE')+' · '+bcRelativeDate(post.created_at);
-    gmeta.append(gname,gby);
-    head.append(gav,gmeta,window.bcGroupJoinButton(post.bope_groups.id));
+    gname.style.minWidth='0';gname.style.overflow='hidden';gname.style.textOverflow='ellipsis';gname.style.whiteSpace='nowrap';
+    const gnameRow=document.createElement('div');gnameRow.className='bc-group-name-row';gnameRow.style.cssText='display:flex;align-items:center;gap:8px;min-width:0';
+    const gjoin=window.bcGroupJoinButton(post.bope_groups.id);gjoin.style.marginLeft='0';
+    gnameRow.append(gname,gjoin);
+    gmeta.append(gnameRow,gby);
+    head.append(gav,gmeta);
    }else if(post.profiles&&post.profiles.account_type==='professional'&&post.author_id&&bcCurrentUser&&post.author_id!==bcCurrentUser.id){
     head.appendChild(window.bcAuthorFollowButton(post.author_id));
    }
