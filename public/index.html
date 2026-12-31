@@ -5647,8 +5647,8 @@ function applyDRoute(route){
       #bopeCreatorsPage #bcGroupDetailsPanel #bcGroupCreatorSettings{border-top-color:#2b2550!important}
       #bopeCreatorsPage #bcGroupDetailsPanel small{color:#c4c0dc!important}
       #bopeCreatorsPage #bcGroupDetailsPanel [style*="border-bottom"]{border-bottom-color:#2b2550!important}
-      #bopeCreatorsPage #bcGroupMembersList small[style*="#e7f0ff"]{background:#1b2a4d!important;color:#8fb8ff!important;border:1px solid #1877f2;font-size:12px!important;padding:5px 11px!important}
-      #bopeCreatorsPage #bcGroupMembersList small[style*="#f2f4f7"]{background:#14112b!important;color:#e6e3f5!important;border:1px solid #3a3366;font-size:12px!important;padding:5px 11px!important}
+      #bopeCreatorsPage #bcGroupMembersList small.bcg-badge-admin{background:#1b2a4d!important;color:#8fb8ff!important;border:1px solid #1877f2;font-size:12px!important;padding:5px 11px!important}
+      #bopeCreatorsPage #bcGroupMembersList small.bcg-badge-member{background:#14112b!important;color:#e6e3f5!important;border:1px solid #3a3366;font-size:12px!important;padding:5px 11px!important}
       #bopeCreatorsPage input:not([type=file]):not([type=checkbox]):not([type=radio]),
       #bopeCreatorsPage textarea,
       #bopeCreatorsPage select,
@@ -8236,7 +8236,7 @@ window.bcToggleGroupForm=function(show){
    const name=document.createElement('strong');name.textContent=profile.display_name||profile.username||('Membre '+member.user_id.slice(0,8));name.style.cssText='display:block;color:#344054;font-size:13px;overflow-wrap:anywhere';
    const username=document.createElement('small');username.textContent=profile.username?'@'+profile.username:'';username.style.cssText='display:block;color:#98a2b3;font-size:11px';
    info.append(name,username);
-   const badge=document.createElement('small');badge.textContent=member.role==='admin'?'Administrateur':'Membre';badge.style.cssText='padding:5px 8px;border-radius:12px;background:'+(member.role==='admin'?'#e7f0ff':'#f2f4f7')+';color:'+(member.role==='admin'?'#175cd3':'#667085')+';font-size:10px;font-weight:700;white-space:nowrap';
+   const badge=document.createElement('small');badge.className=member.role==='admin'?'bcg-badge-admin':'bcg-badge-member';badge.textContent=member.role==='admin'?'Administrateur':'Membre';badge.style.cssText='padding:5px 8px;border-radius:12px;background:'+(member.role==='admin'?'#e7f0ff':'#f2f4f7')+';color:'+(member.role==='admin'?'#175cd3':'#667085')+';font-size:10px;font-weight:700;white-space:nowrap';
    row.append(info,badge);box.appendChild(row);
   });
  };
