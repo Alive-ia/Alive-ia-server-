@@ -5649,6 +5649,12 @@ function applyDRoute(route){
       #bopeCreatorsPage #bcGroupDetailsPanel [style*="border-bottom"]{border-bottom-color:#2b2550!important}
       #bopeCreatorsPage #bcGroupMembersList small.bcg-badge-admin{background:#1b2a4d!important;color:#8fb8ff!important;border:1px solid #1877f2;font-size:12px!important;padding:5px 11px!important}
       #bopeCreatorsPage #bcGroupMembersList small.bcg-badge-member{background:#14112b!important;color:#e6e3f5!important;border:1px solid #3a3366;font-size:12px!important;padding:5px 11px!important}
+      .bc-post-card.bc-group-post .bc-feed-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 0 12px;border-top:1px solid #2b2550}
+      .bc-post-card.bc-group-post .bc-feed-actions .bc-reel-action{width:auto;min-width:0;flex-direction:row;justify-content:center;gap:6px;background:#211d3d;border-radius:10px;padding:10px 4px;color:#c4c0dc}
+      .bc-post-card.bc-group-post .bc-feed-actions .bc-reel-action.is-liked{color:#ff6b6b}
+      .bc-post-card.bc-group-post .bc-feed-actions .bc-action-label{font-size:13px;font-weight:700}
+      .bc-group-summary{display:flex;justify-content:space-between;font-size:13px;color:#c4c0dc;padding:8px 2px;border-top:1px solid #2b2550}
+      .bc-group-summary span:first-child{color:#fff;font-weight:700}
       #bopeCreatorsPage input:not([type=file]):not([type=checkbox]):not([type=radio]),
       #bopeCreatorsPage textarea,
       #bopeCreatorsPage select,
@@ -6968,9 +6974,18 @@ function bcCreateCommentStickerControl(input){
     date.textContent=bcRelativeDate(post.created_at);
    meta.append(name,date);
    head.appendChild(meta);
-   if(post.bope_groups){const groupLine=document.createElement('small');groupLine.textContent='▸ '+(post.bope_groups.name||'Groupe');groupLine.style.cssText='display:block;color:#8fb8ff;font-weight:700';meta.appendChild(groupLine);head.appendChild(window.bcGroupJoinButton(post.bope_groups.id));}
    [head.querySelector('.bc-post-avatar'),name].forEach(authorEl=>{if(!authorEl)return;authorEl.style.cursor='pointer';authorEl.addEventListener('click',e=>{e.stopPropagation();if(post.author_id){window.bcNavigate('friends');window.bcOpenPublicProfile(post.author_id);}});});
    card.appendChild(head);
+   if(post.bope_groups){
+    card.classList.add('bc-group-post');
+    head.replaceChildren();
+    const gav=document.createElement('div');gav.className='bc-post-avatar bc-post-avatar-fallback';gav.textContent='👥';
+    const gmeta=document.createElement('div');const gname=document.createElement('strong');gname.textContent=post.bope_groups.name||'Groupe';gname.style.cursor='pointer';
+    gname.addEventListener('click',e=>{e.stopPropagation();window.bcNavigate('groups');window.bcOpenGroup(post.bope_groups.id);});
+    const gby=document.createElement('small');gby.textContent='Par '+((post.profiles&&post.profiles.display_name)||'Utilisateur BOPE')+' · '+bcRelativeDate(post.created_at);
+    gmeta.append(gname,gby);
+    head.append(gav,gmeta,window.bcGroupJoinButton(post.bope_groups.id));
+   }
    const postSticker=bcReadPostSticker(post.content||'');const visiblePostText=postSticker?postSticker.text:(post.content||'');
    if(visiblePostText){const body=document.createElement('p');const style=bcPostStyleNames.includes(post.background_style)?post.background_style:'default';body.className='bc-post-text'+(style==='default'?'':' bc-post-bg-'+style);body.textContent=visiblePostText;if(style==='default'&&/^([\p{Extended_Pictographic}\uFE0F\u200D\s]){1,12}$/u.test(visiblePostText.trim()))body.classList.add('bc-post-emoji-only');card.appendChild(body);}
    let media=null;
@@ -7007,7 +7022,7 @@ function bcCreateCommentStickerControl(input){
    const makeIcon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
    const like=document.createElement('button');like.type='button';like.className='bc-reel-action';
    like.innerHTML=makeIcon('<path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c1.5 0 2.5 1.2 2.2 2.7L13 10h5.5a2.5 2.5 0 0 1 2.4 3.2l-1.8 6A2.5 2.5 0 0 1 16.7 21H7"/>')+'<span class="bc-action-label">J’aime</span>';
-    const updateLike=()=>{like.classList.toggle('is-liked',isLiked);like.querySelector('.bc-action-label').textContent='J’aime'+(likeCount?' · '+likeCount:'');like.setAttribute('aria-label',isLiked?'Retirer le J’aime':'J’aime');};
+    const updateLike=()=>{if(card.__refreshGroupSummary)card.__refreshGroupSummary();like.classList.toggle('is-liked',isLiked);like.querySelector('.bc-action-label').textContent='J’aime'+(likeCount?' · '+likeCount:'');like.setAttribute('aria-label',isLiked?'Retirer le J’aime':'J’aime');};
    const setLiked=async desired=>{
     if(!bcClient||!bcCurrentUser){alert('Connecte-toi pour aimer une publication.');return;}
     if(likeBusy||desired===isLiked)return;
@@ -7107,7 +7122,7 @@ function bcCreateCommentStickerControl(input){
      });
     }
    };
-    const updateCommentCount=()=>{comment.querySelector('.bc-action-label').textContent='Commenter'+(postComments.length?' · '+postComments.length:'');commentsTitle.textContent='Commentaires · '+postComments.length;renderCommentsPreview();};
+    const updateCommentCount=()=>{if(card.__refreshGroupSummary)card.__refreshGroupSummary();comment.querySelector('.bc-action-label').textContent='Commenter'+(postComments.length?' · '+postComments.length:'');commentsTitle.textContent='Commentaires · '+postComments.length;renderCommentsPreview();};
    const closeComments=()=>commentsPanel.classList.remove('is-open');
    const ownsCmtPage=()=>!!(window.bcCmtPage&&window.bcCmtPage.owner===commentsPanel&&window.bcCmtPage.el.classList.contains('is-open'));
    const openCmtPage=()=>{const pg=bcEnsureCmtPage();pg.owner=commentsPanel;const who=(post.profiles&&post.profiles.display_name)||'Utilisateur BOPE';const cap=(post.content||'').replace(/\s+/g,' ').trim();pg.sub.replaceChildren();const sn=document.createElement('strong');sn.textContent=who;pg.sub.append(sn,document.createTextNode(cap?' · '+(cap.length>60?cap.slice(0,60)+'…':cap):''));pg.title.textContent=commentsTitle.textContent;pg.input.placeholder=commentsInput.placeholder;pg.list.scrollTop=0;renderComments(pg.list);pg.onSend=text=>{if(pg.editSave){const f=pg.editSave;pg.editSave=null;f(text);return;}if(pg.pendingPhoto){pg.onPhoto(text);return;}commentsInput.value=text;commentsSend.click();};
@@ -7182,6 +7197,15 @@ function bcCreateCommentStickerControl(input){
     download.addEventListener('click',async()=>{const originalIcon=download.innerHTML;download.disabled=true;download.setAttribute('aria-label','Préparation du téléchargement…');download.classList.add('is-downloading');downloadStatus.classList.add('show');downloadStatus.textContent='…';try{const blob=await bcDownloadBlobWithProgress(post.media_url,downloadStatus);const objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');const extension=(blob.type.split('/')[1]|| (post.media_type==='video'?'mp4':'jpg')).split(';')[0].replace('quicktime','mov');link.href=objectUrl;link.download='bope-publication-'+post.id+'.'+extension;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);}catch(error){alert('Impossible de télécharger ce média directement. Vérifie ta connexion puis réessaie.');}finally{download.innerHTML=originalIcon;download.disabled=false;download.setAttribute('aria-label','Télécharger le média');download.classList.remove('is-downloading');setTimeout(()=>{downloadStatus.classList.remove('show');downloadStatus.textContent='';},2200);}});
     downloadWrap.append(download,downloadStatus);
     sharePanel.appendChild(downloadWrap);
+   }
+   if(post.bope_groups){
+    const gsum=document.createElement('div');gsum.className='bc-group-summary';
+    const gsumLikes=document.createElement('span');const gsumComments=document.createElement('span');
+    gsum.append(gsumLikes,gsumComments);
+    const refreshGroupSummary=()=>{gsumLikes.textContent='👍 '+likeCount;gsumComments.textContent=postComments.length+(postComments.length>1?' commentaires':' commentaire');};
+    card.__refreshGroupSummary=refreshGroupSummary;
+    refreshGroupSummary();
+    card.appendChild(gsum);
    }
    card.appendChild(actions);
    {
@@ -8265,7 +8289,7 @@ window.bcGroupJoinButton=function(groupId){
   btn.style.cssText='margin-left:auto;border:0;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:800;white-space:nowrap;flex:0 0 auto';
   const paint=state=>{
     const looks={member:['✓ Membre','#1b2a4d','#8fb8ff',true],pending:['Demande envoyée','#2b2550','#c4c0dc',true],none:['Rejoindre','#1877f2','#fff',false]}[state]||['Rejoindre','#1877f2','#fff',false];
-    btn.textContent=looks[0];btn.style.background=looks[1];btn.style.color=looks[2];btn.disabled=looks[3];
+    btn.textContent=looks[0];btn.style.background=looks[1];btn.style.color=looks[2];btn.disabled=looks[3];btn.style.display=state==='member'?'none':'';
   };
   btn.textContent='…';btn.disabled=true;
   window.bcGroupMembershipState(groupId).then(paint).catch(()=>paint('none'));
