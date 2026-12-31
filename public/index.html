@@ -478,6 +478,7 @@
 #bcReelsToolbar{height:42px;display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:#111;color:#fff}
 #bcReelsToolbar strong{font-size:16px;letter-spacing:.3px}
 #bcReelsToolbar small{font-size:10px;color:#bbb}
+#bcReelsToolbar.has-back{justify-content:flex-start;gap:10px}
 #bcReelsList{height:calc(100% - 42px);width:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;background:#000}
 .bc-reel-item{position:relative;width:100%;height:100%;min-height:0;scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden}
 .bc-reel-item{background:#000}.bc-reel-item video.bc-reel-main{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:transparent}
@@ -5294,7 +5295,7 @@ function applyDRoute(route){
     <p id="bcPanelText">Ton fil d’actualité BOPE prendra place ici. Nous le construirons avec les publications, photos, vidéos et recommandations intelligentes.</p>
    </section>
    <section id="bcReelsPanel" aria-label="BOPE REELS">
-    <div id="bcReelsToolbar"><strong>▶ BOPE REELS</strong><small>Vidéos de la communauté BOPE</small></div>
+    <div id="bcReelsToolbar"><button type="button" id="bcReelsBackToFeed" aria-label="Retour au fil" onclick="window.bcReelsBackToFeed()" style="display:none;width:34px;height:34px;border:0;border-radius:50%;background:#1f1a3a;color:#fff;font-size:20px;font-weight:700;line-height:1;place-items:center;flex:0 0 auto;padding:0">←</button><strong>▶ BOPE REELS</strong><small>Vidéos de la communauté BOPE</small></div>
     <div id="bcReelsList"><div class="bc-reel-empty">Chargement des vidéos…</div></div>
    </section>
    <section id="bcMessagesPanel" class="bc-tab-panel" style="display:none;text-align:left">
@@ -9673,7 +9674,9 @@ let bcReelsOffset=0,bcReelsHasMore=false,bcReelsAppendBusy=false,bcReelsMoreObse
   layer.addEventListener('touchend',e=>{if(startY!==null&&e.changedTouches[0].clientY-startY>80)shut();startY=null;});
   document.body.appendChild(layer);
  };
- window.bcOpenReelFromPost=function(postId){window.bcReelsStartPostId=postId;const tab=document.querySelector('#bopeCreatorsPage [data-bc-tab="videos"]');if(tab)tab.click();};
+ window.bcReelsReturn=null;
+ window.bcOpenReelFromPost=function(postId){window.bcReelsStartPostId=postId;window.bcReelsReturn={y:window.scrollY||0};window.bcReelsOpeningFromFeed=true;const tab=document.querySelector('#bopeCreatorsPage [data-bc-tab="videos"]');if(tab)tab.click();window.bcReelsOpeningFromFeed=false;};
+ window.bcReelsBackToFeed=function(){const ret=window.bcReelsReturn;window.bcReelsReturn=null;window.bcNavigate('home');if(ret)requestAnimationFrame(()=>window.scrollTo(0,ret.y));};
  window.bcLoadReelsCore=async function(options){
   const preload=!!(options&&options.preload);
   const append=!!(options&&options.append);
@@ -10465,6 +10468,8 @@ window.bcCloseBlockedUsers=function(){
   const safeEl=id=>{try{return document.getElementById(id)||null;}catch(_){return null;}};
   const setDisplay=(id,value)=>{const el=safeEl(id);if(el)try{el.style.display=value;}catch(_){}};
   if(!bcAllowedNavigationTabs.has(tab))return;
+  if(!(tab==='videos'&&window.bcReelsOpeningFromFeed))window.bcReelsReturn=null;
+  try{const backBtn=document.getElementById('bcReelsBackToFeed'),toolbar=document.getElementById('bcReelsToolbar');const showBack=!!(window.bcReelsReturn&&tab==='videos');if(backBtn)backBtn.style.display=showBack?'grid':'none';if(toolbar)toolbar.classList.toggle('has-back',showBack);}catch(_){}
   if(tab!=='home')document.querySelectorAll('#bcFeedSection video, #bcFeedSection audio').forEach(m=>{try{m.pause();}catch(_){}});
   if(tab!=='videos')document.querySelectorAll('#bcReelsPanel video, #bcReelsPanel audio').forEach(m=>{try{m.pause();}catch(_){}});
   if(tab==='menu'||tab==='friends')bcPublicProfileReturnToSearch=false;
