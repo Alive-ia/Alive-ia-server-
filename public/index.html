@@ -9721,7 +9721,7 @@ let bcReelsOffset=0,bcReelsHasMore=false,bcReelsAppendBusy=false,bcReelsMoreObse
   if(!append)list.replaceChildren();else{const old=byId('bcReelsMore');if(old)old.remove();}
   posts.forEach(post=>{
    const item=document.createElement('article');item.className='bc-reel-item';item.dataset.postId=post.id;
-   const video=document.createElement('video');video.className='bc-reel-main';video.dataset.src=post.media_url;video.src=post.media_url;video.playsInline=true;video.preload='none';video.controls=true;video.muted=!bcReelsSoundEnabled;video.setAttribute('controlsList','noplaybackrate');video.addEventListener('loadedmetadata',()=>{video.style.objectFit=video.videoHeight>video.videoWidth?'cover':'contain';});
+   const video=document.createElement('video');video.className='bc-reel-main';video.dataset.src=post.media_url;video.src=post.media_url;video.playsInline=true;video.preload='none';video.controls=false;video.muted=!bcReelsSoundEnabled;video.setAttribute('controlsList','noplaybackrate');video.addEventListener('loadedmetadata',()=>{video.style.objectFit=video.videoHeight>video.videoWidth?'cover':'contain';});
    const overlay=document.createElement('div');overlay.className='bc-reel-overlay';
    const caption=document.createElement('div');caption.className='bc-reel-caption';
    const author=document.createElement('strong');author.textContent=(post.profiles&&post.profiles.display_name)||'Utilisateur BOPE';
