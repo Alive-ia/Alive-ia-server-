@@ -6985,6 +6985,8 @@ function bcCreateCommentStickerControl(input){
     const gby=document.createElement('small');gby.textContent='Par '+((post.profiles&&post.profiles.display_name)||'Utilisateur BOPE')+' · '+bcRelativeDate(post.created_at);
     gmeta.append(gname,gby);
     head.append(gav,gmeta,window.bcGroupJoinButton(post.bope_groups.id));
+   }else if(post.profiles&&post.profiles.account_type==='professional'&&post.author_id&&bcCurrentUser&&post.author_id!==bcCurrentUser.id){
+    head.appendChild(window.bcAuthorFollowButton(post.author_id));
    }
    const postSticker=bcReadPostSticker(post.content||'');const visiblePostText=postSticker?postSticker.text:(post.content||'');
    if(visiblePostText){const body=document.createElement('p');const style=bcPostStyleNames.includes(post.background_style)?post.background_style:'default';body.className='bc-post-text'+(style==='default'?'':' bc-post-bg-'+style);body.textContent=visiblePostText;if(style==='default'&&/^([\p{Extended_Pictographic}\uFE0F\u200D\s]){1,12}$/u.test(visiblePostText.trim()))body.classList.add('bc-post-emoji-only');card.appendChild(body);}
@@ -7362,7 +7364,7 @@ function bcCreateCommentStickerControl(input){
   const content=page.querySelector('#bcNotificationPostFocusContent');bcDisposePostCards(content);content.replaceChildren();
   const loading=document.createElement('p');loading.textContent='Chargement de la publication…';loading.style.cssText='color:#dce8fa;text-align:center;padding:24px 8px';content.appendChild(loading);
   page.style.display='block';page.scrollTop=0;
-  const {data:post,error:postError}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url),group_id,bope_groups(id,name)').eq('id',notification.post_id).maybeSingle();
+  const {data:post,error:postError}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url,account_type),group_id,bope_groups(id,name)').eq('id',notification.post_id).maybeSingle();
   if(postError||!post){content.textContent=postError?'Publication indisponible : '+postError.message:'Cette publication n’est plus disponible.';return;}
   const [reactionResult,commentResult,shareResult]=await Promise.all([
    bcClient.from('bope_post_reactions').select('post_id,user_id,reaction_type').eq('post_id',post.id),
@@ -7405,12 +7407,12 @@ function bcCreateCommentStickerControl(input){
    try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/bope-feed-engine.js';script.onload=resolve;script.onerror=()=>reject(new Error('Moteur du fil indisponible'));document.head.appendChild(script);});engine=window.BOPEFeedEngine;}
    catch(loadError){console.warn('BOPE Feed Engine:',loadError);mode='recent';}
   }
-  let postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url),group_id,bope_groups(id,name)').order('created_at',{ascending:false});
+  let postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url,account_type),group_id,bope_groups(id,name)').order('created_at',{ascending:false});
   if(sharedPostId)postsQuery=postsQuery.eq('id',sharedPostId);
   else postsQuery=postsQuery.range(appendPage?bcFeedPageOffset:0,(appendPage?bcFeedPageOffset:0)+BC_FEED_PAGE_SIZE-1);
   if(!sharedPostId&&appendPage&&bcFeedRecycling){
    // Fil sans fin : quand il n'y a plus de publications récentes, on reprend les plus anciennes, de la plus ancienne à la plus récente.
-   postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url),group_id,bope_groups(id,name)').order('created_at',{ascending:true}).range(bcFeedRecycleOffset,bcFeedRecycleOffset+BC_FEED_PAGE_SIZE-1);
+   postsQuery=bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url,account_type),group_id,bope_groups(id,name)').order('created_at',{ascending:true}).range(bcFeedRecycleOffset,bcFeedRecycleOffset+BC_FEED_PAGE_SIZE-1);
   }
   const {data,error}=await postsQuery;
   if(error){byId('bcPostStatus').textContent='Impossible de charger les publications : '+error.message;bcFeedPageBusy=false;if(moreButton){moreButton.disabled=false;moreButton.textContent='Réessayer';}const errorLoader=byId('bcFeedAutoLoader');if(errorLoader)errorLoader.style.display='none';return;}
@@ -8307,10 +8309,34 @@ window.bcGroupJoinButton=function(groupId){
   });
   return btn;
 };
+window.bcAuthorFollowButton=function(authorId){
+  const btn=document.createElement('button');btn.type='button';
+  btn.style.cssText='margin-left:auto;border:0;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:800;white-space:nowrap;flex:0 0 auto';
+  const paint=following=>{btn.textContent=following?'Abonné':'Suivre';btn.style.background=following?'#3a3b44':'#1877f2';btn.style.color=following?'#ccc':'#fff';btn.disabled=false;};
+  btn.textContent='…';btn.disabled=true;
+  if(!bcClient||!bcCurrentUser){btn.style.display='none';return btn;}
+  bcClient.from('bope_user_follows').select('id').eq('follower_id',bcCurrentUser.id).eq('followed_user_id',authorId).maybeSingle()
+    .then(({data,error})=>{if(error){btn.style.display='none';return;}paint(!!data);})
+    .catch(()=>{btn.style.display='none';});
+  btn.addEventListener('click',async e=>{
+    e.stopPropagation();
+    if(!bcClient||!bcCurrentUser)return;
+    const following=btn.textContent==='Abonné';
+    btn.disabled=true;
+    try{
+      const {error}=following
+        ?await bcClient.from('bope_user_follows').delete().eq('follower_id',bcCurrentUser.id).eq('followed_user_id',authorId)
+        :await bcClient.from('bope_user_follows').insert({follower_id:bcCurrentUser.id,followed_user_id:authorId});
+      if(error)throw error;
+      paint(!following);
+    }catch(err){paint(following);alert(err.message||'Impossible de modifier le suivi.');}
+  });
+  return btn;
+};
 window.bcLoadGroupPosts=async function(groupId){
   const box=byId('bcGroupPostsList');if(!box||!bcClient)return;
   box.textContent='Chargement…';
-  const {data:posts,error}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,group_id,profiles(display_name,username,avatar_url),bope_groups(id,name)').eq('group_id',groupId).order('created_at',{ascending:false}).limit(20);
+  const {data:posts,error}=await bcClient.from('bope_posts').select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,group_id,profiles(display_name,username,avatar_url,account_type),bope_groups(id,name)').eq('group_id',groupId).order('created_at',{ascending:false}).limit(20);
   if(error){box.textContent='Impossible de charger les publications : '+error.message;return;}
   if(!posts||!posts.length){box.textContent='Aucune publication pour le moment.';return;}
   const ids=posts.map(p=>p.id);
@@ -8590,7 +8616,7 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   more.disabled=true;more.textContent='Chargement…';
   if(!append)list.textContent='Chargement des publications…';
   let query=bcClient.from('bope_posts')
-   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url),group_id,bope_groups(id,name)')
+   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url,account_type),group_id,bope_groups(id,name)')
    .eq('author_id',profileId);
   if(tab==='reels')query=query.eq('media_type','video');
   if(tab==='photos')query=query.not('media_url','is',null).neq('media_type','video');
@@ -10216,7 +10242,7 @@ window.bcOpenPerformancePost=async function(postId,options={}){
  if(!history.state?.bopePerformancePost)history.pushState({...history.state,bopePerformancePost:true,bopeImpactList:!!window.bcPerformancePostPage.returnList},'', '#bope-performance-post');
  try{
   const {data:post,error:postError}=await bcClient.from('bope_posts')
-   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url),group_id,bope_groups(id,name)')
+   .select('id,author_id,content,media_url,media_type,background_style,allow_video_download,media_duration_seconds,created_at,profiles(display_name,username,avatar_url,account_type),group_id,bope_groups(id,name)')
    .eq('id',postId).eq('author_id',bcCurrentUser.id).maybeSingle();
   if(postError)throw postError;
   if(!post){
