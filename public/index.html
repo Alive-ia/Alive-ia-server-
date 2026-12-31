@@ -8411,9 +8411,12 @@ window.bcSubmitGroupRequest=async function(){
   if(error){box.textContent='Impossible de charger les demandes : '+error.message;return;}
   box.replaceChildren();
   if(!data||!data.length){box.textContent='Aucune demande en attente.';return;}
+  const requesterIds=[...new Set(data.map(r=>r.requester_id).filter(Boolean))];let requesterProfiles=new Map();
+  if(requesterIds.length){const {data:profiles}=await bcClient.from('profiles').select('id,display_name,username').in('id',requesterIds);(profiles||[]).forEach(p=>requesterProfiles.set(p.id,p));}
   data.forEach(request=>{
    const card=document.createElement('div');card.style.cssText='padding:11px;margin:8px 0;border:1px solid #e4e7ec;border-radius:12px;background:#f8fafc';
-   const title=document.createElement('strong');title.textContent='Utilisateur : '+request.requester_id.slice(0,8)+'…';title.style.cssText='display:block;color:#344054;font-size:12px';
+   const profile=requesterProfiles.get(request.requester_id)||{};const requesterName=profile.display_name||(profile.username?'@'+profile.username:'Membre BOPE');
+   const title=document.createElement('strong');title.textContent='Demande de : '+requesterName;title.style.cssText='display:block;color:#344054;font-size:12px';
    const msg=document.createElement('p');msg.textContent=request.message||'Aucun message joint.';msg.style.cssText='margin:6px 0;color:#667085;font-size:12px;white-space:pre-wrap';
    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px';
    for(const decision of ['approved','rejected']){
