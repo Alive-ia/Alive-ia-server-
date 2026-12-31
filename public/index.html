@@ -9903,8 +9903,25 @@ let bcReelsOffset=0,bcReelsHasMore=false,bcReelsAppendBusy=false,bcReelsMoreObse
    video.addEventListener('play',()=>{playBig.textContent='❚❚';});
    video.addEventListener('pause',()=>{playBig.textContent='▶';});
    skipBox.append(skipButton('Reculer de 7 secondes','↺',-7),playBig,skipButton('Avancer de 7 secondes','↻',7));
-   item.addEventListener('click',e=>{if(e.target.closest('button,a,input,textarea,.bc-reel-skip'))return;showSkip();});
-   item.append(video,overlay,sound,skipBox,commentsPanel,sharePanel);list.appendChild(item);
+   item.addEventListener('click',e=>{if(e.target.closest('button,a,input,textarea,.bc-reel-skip,.bc-reel-progress'))return;showSkip();});
+   const progressBox=document.createElement('div');progressBox.className='bc-reel-progress';progressBox.style.cssText='position:absolute;left:0;right:0;bottom:0;height:52px;padding:8px 14px 0;background:linear-gradient(#0000,#000c);z-index:4;pointer-events:auto';
+   const progressTime=document.createElement('div');progressTime.style.cssText='font-size:12px;font-weight:700;color:#fff;margin-bottom:6px';progressTime.textContent='0:00 / 0:00';
+   const progressTrack=document.createElement('div');progressTrack.style.cssText='position:relative;height:14px;margin-top:-6px;cursor:pointer;touch-action:none;display:flex;align-items:center';
+   const progressLine=document.createElement('div');progressLine.style.cssText='position:relative;width:100%;height:3px;background:#ffffff55;border-radius:3px';
+   const progressFill=document.createElement('div');progressFill.style.cssText='position:absolute;left:0;top:0;bottom:0;width:0%;background:#1877f2;border-radius:3px';
+   progressLine.appendChild(progressFill);progressTrack.appendChild(progressLine);
+   const fmtTime=s=>{if(!isFinite(s)||s<0)s=0;const m=Math.floor(s/60),r=Math.floor(s%60);return m+':'+String(r).padStart(2,'0');};
+   const paintProgress=()=>{const d=isFinite(video.duration)?video.duration:0;const c=video.currentTime||0;progressFill.style.width=(d?Math.min(100,c/d*100):0)+'%';progressTime.textContent=fmtTime(c)+' / '+fmtTime(d);};
+   ['timeupdate','loadedmetadata','seeked','emptied'].forEach(ev=>video.addEventListener(ev,paintProgress));
+   const seekFromEvent=e=>{const d=isFinite(video.duration)?video.duration:0;if(!d)return;const r=progressLine.getBoundingClientRect();const ratio=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));video.currentTime=ratio*d;paintProgress();};
+   let progressDragging=false;
+   progressTrack.addEventListener('pointerdown',e=>{e.stopPropagation();progressDragging=true;try{progressTrack.setPointerCapture(e.pointerId);}catch(_){}seekFromEvent(e);});
+   progressTrack.addEventListener('pointermove',e=>{if(progressDragging)seekFromEvent(e);});
+   const endProgressDrag=()=>{progressDragging=false;};
+   progressTrack.addEventListener('pointerup',endProgressDrag);progressTrack.addEventListener('pointercancel',endProgressDrag);
+   progressTrack.addEventListener('click',e=>e.stopPropagation());
+   progressBox.append(progressTime,progressTrack);
+   item.append(video,overlay,sound,skipBox,progressBox,commentsPanel,sharePanel);list.appendChild(item);
   });
   bcReelsOffset+=fetchedCount;bcReelsHasMore=fetchedCount===15;
   if(bcReelsMoreObserver){bcReelsMoreObserver.disconnect();bcReelsMoreObserver=null;}
