@@ -8916,18 +8916,21 @@ window.bcLoadFriendSuggestions=async function(mode='permanent',reset=false){
   byId('bcPublicCover').onclick=event=>{if(event.target.closest&&event.target.closest('button'))return;window.bcOpenPhotoViewer(profileId,'cover',person.cover_url||null);};
   await window.bcLoadPublicProfilePosts(false);
   if(profileOpenRequest!==bcPublicProfileOpenRequest)return;
- }; window.bcSearchPeople=async function(term){
+ }; window.bcMyBlockedIds=async function(){try{if(!bcClient||!bcCurrentUser)return new Set();const {data}=await bcClient.from('bope_blocked_users').select('blocked_id').eq('blocker_id',bcCurrentUser.id);return new Set((data||[]).map(r=>r.blocked_id));}catch(e){return new Set();}};
+ window.bcSearchPeople=async function(term){
   const box=byId('bcPeopleResults');
   const requestId=++bcPeopleSearchRequest;
   const safe=String(term||'').replace(/^@/,'').replace(/[%_]/g,' ').replace(/[(),]/g,' ').trim();
   if(safe.length<2){box.replaceChildren();return;}
   if(!bcClient||!bcCurrentUser){box.textContent='Connecte-toi pour rechercher des amis.';return;}
   box.textContent='Recherche en cours…';
-  const {data:people,error}=await bcClient.from('profiles')
+  const blockedIds=await window.bcMyBlockedIds();
+  const {data:rawPeople,error}=await bcClient.from('profiles')
    .select('id,display_name,username,avatar_url')
    .or('display_name.ilike.%'+safe+'%,username.ilike.%'+safe+'%')
    .neq('id',bcCurrentUser.id)
    .limit(10);
+  const people=(rawPeople||[]).filter(p=>!blockedIds.has(p.id));
   if(requestId!==bcPeopleSearchRequest)return;
   if(error){box.textContent='Recherche impossible : '+error.message;return;}
   if(!people||!people.length){box.textContent='Aucun utilisateur trouvé.';return;}
@@ -9017,7 +9020,8 @@ window.bcLoadConversations=async function(){
   const messages=messageResult.data||[];
   const friendIds=friendResult.error?[]:(friendResult.data||[]).map(f=>f.user_one===bcCurrentUser.id?f.user_two:f.user_one);
   const messageIds=messages.map(m=>m.sender_id===bcCurrentUser.id?m.recipient_id:m.sender_id);
-  const ids=[...new Set([...friendIds,...messageIds].filter(id=>id&&id!==bcCurrentUser.id))];
+  const blockedIds=await window.bcMyBlockedIds();
+  const ids=[...new Set([...friendIds,...messageIds].filter(id=>id&&id!==bcCurrentUser.id&&!blockedIds.has(id)))];
   if(!ids.length){
    if(friendResult.error){box.textContent='Impossible de charger les amis : '+friendResult.error.message;return;}
    box.innerHTML='<div class="bc-conversation-empty">Aucune discussion pour le moment</div>';return;
