@@ -8074,7 +8074,30 @@ let bcNotificationTimer=null;
   if(requestsError){console.error('Demandes d’amitié:',requestsError.message);}
   const requestMap={};(pendingRequests||[]).forEach(r=>requestMap[r.sender_id]=r);const friendsBadge=byId('bcFriendsBadge');if(friendsBadge){const pendingCount=(pendingRequests||[]).length;friendsBadge.textContent=pendingCount>9?'9+':String(pendingCount);friendsBadge.style.display=pendingCount?'grid':'none';}
   notifDiag('before-dom-render',{items:items.length});
-  items.forEach(n=>{
+  const groupableTypes=['reaction','comment','share'];const groupMap=new Map();const displayRows=[];
+  items.forEach(n=>{if(groupableTypes.includes(n.notification_type)&&n.post_id){const key=n.notification_type+':'+n.post_id;if(groupMap.has(key)){groupMap.get(key).push(n);return;}const g=[n];groupMap.set(key,g);displayRows.push({group:g});return;}displayRows.push({group:[n]});});
+  displayRows.forEach(entry=>{
+   const groupItems=entry.group;
+   if(groupItems.length>1){
+    const gFirst=groupItems[0],gActors=[...new Set(groupItems.map(x=>x.actor_id))],gShown=gActors.slice(0,2),gRemaining=groupItems.length-gShown.length;
+    const gNames=gShown.map(id=>(profileMap[id]||{}).display_name||'Un utilisateur BOPE');
+    const gText=gNames.join(' et ')+(gRemaining>0?' et '+gRemaining+' autre'+(gRemaining>1?'s':''):'');
+    const gVerb=gFirst.notification_type==='reaction'?'ont réagi à ta publication.':gFirst.notification_type==='comment'?'ont commenté ta publication.':'ont repartagé ta publication.';
+    const gRow=document.createElement('div');gRow.className='bc-notification-item'+(groupItems.some(x=>!x.is_read)?' unread':'');
+    const gStack=document.createElement('div');gStack.style.cssText='position:relative;width:48px;height:44px;flex:0 0 48px';
+    gShown.forEach((id,i)=>{const p=profileMap[id]||{};const av=p.avatar_url?document.createElement('img'):document.createElement('div');av.className='bc-notification-avatar';av.style.cssText='position:absolute;width:32px;height:32px;border-radius:50%;'+(i===0?'top:0;left:0;':'bottom:0;right:0;border:2px solid #1b1630;')+'object-fit:cover;background:#e7efff;display:grid;place-items:center;font-size:14px;color:#172033';if(p.avatar_url){av.src=p.avatar_url;av.alt='';}else av.textContent=(p.display_name||'?').charAt(0).toUpperCase();gStack.appendChild(av);});
+    const gCopy=document.createElement('div');gCopy.className='bc-notification-copy';
+    const gStrong=document.createElement('strong');gStrong.textContent=gText;
+    const gMsg=document.createElement('span');gMsg.textContent=' '+gVerb;
+    const gDate=document.createElement('small');gDate.textContent=bcSafeDate(gFirst.created_at);
+    gCopy.append(gStrong,gMsg,gDate);gRow.append(gStack,gCopy);
+    gRow.setAttribute('role','button');gRow.tabIndex=0;
+    const gOpen=async()=>{const ids=groupItems.filter(x=>!x.is_read).map(x=>x.id);if(ids.length){const {error:gReadError}=await bcClient.from('bope_notifications').update({is_read:true}).in('id',ids).eq('recipient_id',bcCurrentUser.id);if(!gReadError)groupItems.forEach(x=>{x.is_read=true;});}await window.bcOpenNotificationPost(gFirst,profileMap[gFirst.actor_id]||{});await window.bcLoadNotifications();};
+    gRow.addEventListener('click',gOpen);gRow.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();gOpen();}});
+    allNotificationsList.appendChild(gRow);
+    return;
+   }
+   const n=groupItems[0];
    const profile=profileMap[n.actor_id]||{},row=document.createElement('div');row.className='bc-notification-item'+(n.is_read?'':' unread');
    const avatar=profile.avatar_url?document.createElement('img'):document.createElement('div');avatar.className='bc-notification-avatar';
    if(profile.avatar_url){avatar.src=profile.avatar_url;avatar.alt='';avatar.style.objectFit='cover';}else avatar.textContent=n.notification_type==='reaction'?'❤️':n.notification_type==='friend_request'?'👥':n.notification_type==='comment_reply'?'↩️':n.notification_type==='share'?'🔁':(n.notification_type==='story_reply'||n.notification_type==='story_reaction')?'📖':'💬';
