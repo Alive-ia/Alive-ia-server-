@@ -8219,7 +8219,11 @@ window.bcToggleGroupForm=function(show){
   const box=byId('bcGroupsList');if(!box)return;
   if(!bcClient||!bcCurrentUser){box.textContent='Connecte-toi pour voir tes groupes.';return;}
   box.textContent='Chargement…';
-  const {data:groups,error}=await bcClient.from('bope_groups').select('id,name,description,avatar_url,created_at').order('created_at',{ascending:false});
+  const {data:memberships,error:membershipError}=await bcClient.from('bope_group_members').select('group_id').eq('user_id',bcCurrentUser.id);
+  if(membershipError){box.textContent='Impossible de charger les groupes : '+membershipError.message;return;}
+  const myGroupIds=[...new Set((memberships||[]).map(m=>m.group_id).filter(Boolean))];
+  let groups=[],error=null;
+  if(myGroupIds.length){({data:groups,error}=await bcClient.from('bope_groups').select('id,name,description,avatar_url,created_at').in('id',myGroupIds).order('created_at',{ascending:false}));}
   if(error){box.textContent='Impossible de charger les groupes : '+error.message;return;}
   box.replaceChildren();
   if(!groups||!groups.length){const empty=document.createElement('p');empty.style.cssText='margin:0;padding:12px;border-radius:12px;background:#1a1733;border:1px solid #2b2550;color:#c4c0dc;font-size:13px;text-align:center';empty.textContent='Tu ne fais encore partie d’aucun groupe. Crée le premier groupe BOPE !';box.appendChild(empty);return;}
