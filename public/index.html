@@ -1358,6 +1358,19 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
 
 @media(min-width:520px){#bopeDebatePage .bd-type-grid{grid-template-columns:1fr 1fr}}
 </style>
+<style id="bope-debate-home-simplify">
+#bopeDebatePage .bd-main>.bd-search{display:none}
+#bopeDebatePage section:has(>.bd-live-list>.bd-live-empty){display:none}
+#bopeDebatePage #bdActionsTitle,#bopeDebatePage #bdFollowTitle{display:none}
+#bopeDebatePage .bd-panels .bd-panel[data-bd-panel="home"]{display:none}
+#bopeDebatePage .bd-actions button[onclick="openBopeDebateCreatePage()"]{display:none}
+#bopeDebatePage .bd-actions,#bopeDebatePage .bd-follow{display:flex;flex-direction:column;gap:0;margin-top:14px;border:1px solid #35577d;border-radius:16px;background:#10233f;overflow:hidden}
+#bopeDebatePage .bd-actions .bd-action,#bopeDebatePage .bd-follow .bd-action{flex-direction:row;justify-content:flex-start;align-items:center;text-align:left;min-height:66px;width:100%;padding:12px 14px;gap:12px;border:0;border-bottom:1px solid #22406a;border-radius:0;background:transparent}
+#bopeDebatePage .bd-actions .bd-action:last-child,#bopeDebatePage .bd-follow .bd-action:last-child{border-bottom:0}
+#bopeDebatePage .bd-actions .bd-action-icon,#bopeDebatePage .bd-follow .bd-action-icon{width:44px;height:44px;flex:0 0 44px;font-size:20px}
+#bopeDebatePage .bd-follow .bd-action>span:not(.bd-action-icon){display:block}
+#bopeDebatePage .bd-follow .bd-action>small{display:block;font-size:12px;color:#aebfd6;margin-top:2px}
+</style>
 <section id="bopeDebatePage" aria-label="BOPE DÉBAT"><div class="bd-wrap">
 <header class="bd-header"><button type="button" onclick="closeBopeDebate()">← BOPE IA</button><div class="bd-brand"><strong>🎙️ BOPE DÉBAT</strong><small>Les idées s'affrontent, les arguments font la différence.</small></div></header>
 <main class="bd-main">
