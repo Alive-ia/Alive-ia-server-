@@ -3823,7 +3823,7 @@ window.bjOpenNotifications=async function(){
   const date=document.createElement("small");date.textContent=new Date(n.created_at).toLocaleString(({fr:"fr-FR",ln:"fr-FR",kg:"fr-FR",sw:"sw-KE"}[bjpLang()]||"fr-FR"));date.style.cssText="display:block;margin-top:7px;font-size:10px;color:#8992a2";
   const status=document.createElement("small");status.textContent=n.is_read?words.read:words.unread;status.style.cssText="display:block;margin-top:4px;font-size:10px;font-weight:700;color:"+(n.is_read?"#8992a2":"#2169d2");
   body.append(heading,message,date,status);card.append(icon,body);
-  card.onclick=async()=>{if(n.is_read)return;card.disabled=true;const {error:updateError}=await client.from("bope_jobs_notifications").update({is_read:true}).eq("id",n.id);if(!updateError){n.is_read=true;status.textContent=words.read;status.style.color="#8992a2";card.style.background="#fff";card.style.borderColor="#e2e9f2";bjSetNotificationBadge(rows.filter(x=>!x.is_read).length);}};
+  card.onclick=async()=>{const bjTarget=n.notification_type==="job_application"?"received":(n.notification_type==="job_application_decision"?"mine":null);if(bjTarget){if(!n.is_read){try{await client.from("bope_jobs_notifications").update({is_read:true}).eq("id",n.id);n.is_read=true;}catch(e){}}window.bjOpenEmployerSpace(bjTarget);return;}if(n.is_read)return;card.disabled=true;const {error:updateError}=await client.from("bope_jobs_notifications").update({is_read:true}).eq("id",n.id);if(!updateError){n.is_read=true;status.textContent=words.read;status.style.color="#8992a2";card.style.background="#fff";card.style.borderColor="#e2e9f2";bjSetNotificationBadge(rows.filter(x=>!x.is_read).length);}};
   list.append(card);
  });
 };
