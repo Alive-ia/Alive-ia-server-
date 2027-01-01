@@ -13134,10 +13134,16 @@ body.bc-cmt-page-on #bopeStickerPicker{z-index:2147483100!important}
 #bopeJobSearchPage .bjs-nav button:first-child span{font-size:48px!important;line-height:1!important;color:#e87f32!important}
 </style>
 <style id="bope-jobs-recherche-entete">
-/* BOPE JOBS — recherche : un seul bouton de retour, titre visible, bouton 📍 dans le style de l'en-tête */
-#bopeJobSearchPage .bjs-top .bjs-back{display:none!important}
+/* BOPE JOBS — recherche : titre visible, bouton 📍 dans le style de l'en-tête (les deux retours sont conservés) */
 #bopeJobSearchPage .bjs-top strong{display:block!important;flex:1 1 auto;min-width:0;color:#FFFFFF!important;font-size:18px!important;white-space:nowrap;text-align:center}
 #bopeJobSearchPage .bjs-top .bjs-place{width:36px!important;height:36px!important;flex:0 0 36px;border:1px solid #ffffff70!important;background:#ffffff20!important;color:#FFFFFF!important;font-size:17px!important}
+/* BOPE JOBS — publier une offre : en-tête sur deux lignes sans superposition, chips lisibles */
+#bopeJobPublishPage .bjp-header{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-items:center;gap:8px 10px;height:auto!important;min-height:0!important}
+#bopeJobPublishPage .bjp-header>button:first-child{grid-column:1;grid-row:1}
+#bopeJobPublishPage .bjp-header>strong{grid-column:2;grid-row:1;white-space:nowrap;font-size:19px}
+#bopeJobPublishPage .bjp-header .bjp-home-bope{grid-column:1 / 3;grid-row:2;justify-self:start}
+#bopeJobPublishPage .bjp-header .bj-language{grid-column:3;grid-row:2;justify-self:end}
+#bopeJobPublishPage .bjp-types button{min-height:64px!important;height:auto!important;padding:8px 10px!important;font-size:14px!important;line-height:1.25!important;white-space:normal!important}
 </style>
 <style id="bope-jobs-accueil-corrections">
 /* BOPE JOBS — accueil : titre sur une ligne, icône « Proposer mes compétences » lisible, carte Carrières lisible */
