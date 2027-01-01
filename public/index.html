@@ -1593,7 +1593,7 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
     <button type="button" onclick="bjOpenEmployerSpace()"><span class="bj-row-icon bj-company">🏢</span><span><strong>Espace employeur</strong><small>Pour ceux qui cherchent du personnel. Gérer tes offres et les candidatures.</small></span><b>›</b></button>
     <button type="button" id="bjNotificationsButton" onclick="if(typeof window.bjOpenNotifications==='function'){window.bjOpenNotifications();}else{alert('Les notifications ne sont pas encore disponibles. Recharge la page.');}"><span class="bj-row-icon bj-notif" style="position:relative">🔔</span><span><strong>Notifications</strong><small>Retrouve les nouveautés de BOPE JOBS</small></span><b>›</b></button>
     <button type="button" onclick="window.bjOpenHelpContact()"><span class="bj-row-icon bj-help">?</span><span><strong>Aide et contact</strong><small>Besoin d’assistance ?</small></span><b>›</b></button>
-    <button type="button" id="bopeHrOpenButton" hidden onclick="window.openBopeHR()"><span class="bj-row-icon" style="background:#EAF3EF;color:#0F3D2E">👥</span><span><strong>Carrières chez BOPE IA</strong><small>Organisation nationale et gestion du personnel</small></span><b>›</b></button>
+    <button type="button" id="bopeHrOpenButton" hidden onclick="window.openBopeHR()"><span class="bj-row-icon" style="background:#EAF3EF;color:#0F3D2E">👥</span><span><strong>Carrières chez BOPE IA <span style="font-size:12px;font-weight:700;color:#0F3D2E;background:#EAF3EF;border-radius:6px;padding:2px 7px;margin-left:4px;vertical-align:middle">administrateur</span></strong><small>Organisation nationale et gestion du personnel</small></span><b>›</b></button>
    </section>
    <p class="bj-fairness">🤝 Toute offre publiée sur BOPE JOBS doit préciser une rémunération ou une indemnité. Aucune mission bénévole non rémunérée.</p>
    <div id="bjAdminEntry" class="bj-admin-entry" hidden>
@@ -12321,8 +12321,9 @@ document.addEventListener('DOMContentLoaded',bmRenderPlaylists);
   return data;
  }
  async function founderCheck(){
-  try{await invoke('check_access');const b=document.getElementById('bopeHrOpenButton');if(b)b.hidden=false;}
-  catch(_){const b=document.getElementById('bopeHrOpenButton');if(b)b.hidden=true;}
+  const b=document.getElementById('bopeHrOpenButton');
+  try{await invoke('check_access');if(b){b.hidden=false;b.style.display='';}}
+  catch(_){if(b){b.hidden=true;b.style.display='none';}}
  }
  function addCard(parent,title,lines){
   const card=document.createElement('article');
