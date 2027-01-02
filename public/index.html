@@ -1401,7 +1401,13 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
 
 </section>
 </main>
-<section id="bdUpcomingPage" class="bd-subpage" aria-label="Débats à venir"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateUpcomingPage()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><section class="bd-panel active" data-bd-panel="upcoming"><h2>📅 Débats à venir</h2><p>Retrouve les propositions publiques à chaque étape de leur examen par BOPE.</p><div id="bdPublicProposalStatus" class="bd-coming" role="status" aria-live="polite">Chargement des propositions…</div><div class="bd-public-filters" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" class="bd-proposal-submit" onclick="bdLoadPublicProposals('all')">Toutes</button><button type="button" class="bd-proposal-submit" onclick="bdLoadPublicProposals('pending')">🟡 En attente</button><button type="button" class="bd-proposal-submit" onclick="bdLoadPublicProposals('approved')">🟢 Acceptées</button><button type="button" class="bd-proposal-submit" onclick="bdLoadPublicProposals('rejected')">🔴 Refusées</button></div><div id="bdPublicProposalsList"></div><small style="display:block;margin-top:12px">Seules les propositions publiques sont affichées ici. Les propositions privées restent accessibles uniquement aux personnes autorisées.</small></section></section>
+<style id="bope-debate-avenir">
+#bdUpcomingPage .bd-subpage-header strong{display:none}
+#bdUpcomingPage .bd-subpage-header button{font-size:14px}
+#bdPublicProposalStatus{display:none}
+#bdUpcomingPage button[onclick="bdLoadPublicProposals('pending')"],#bdUpcomingPage button[onclick="bdLoadPublicProposals('rejected')"]{display:none}
+</style>
+<section id="bdUpcomingPage" class="bd-subpage" aria-label="Débats à venir"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateUpcomingPage()">← Retour</button><strong>🎙️ BOPE DÉBAT</strong></div><section class="bd-panel active" data-bd-panel="upcoming"><h2>📅 Débats à venir</h2><p>Voici les débats acceptés. Touche un débat pour le voir.</p><div id="bdPublicProposalStatus" class="bd-coming" role="status" aria-live="polite">Chargement des propositions…</div><div class="bd-public-filters" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" class="bd-proposal-submit" onclick="bdLoadPublicProposals('all')">Tous</button><button type="button" class="bd-proposal-submit" onclick="bdLoadPublicProposals('pending')">🟡 En attente</button><button type="button" class="bd-proposal-submit" onclick="bdLoadPublicProposals('approved')">Acceptés</button><button type="button" class="bd-proposal-submit" onclick="bdLoadPublicProposals('rejected')">🔴 Refusées</button></div><div id="bdPublicProposalsList"></div><small style="display:block;margin-top:12px">Les débats privés ne s'affichent pas ici.</small></section></section>
 <section id="bdInvitationsPage" class="bd-subpage" aria-label="Mes invitations aux débats"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateInvitationsPage()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><section class="bd-panel active" data-bd-panel="invitations"><h2>✉️ Mes invitations aux débats</h2><p>Consulte les invitations reçues avec ton compte BOPE SOCIAL. Tu dois accepter toi-même pour devenir intervenant.</p><button type="button" class="bd-proposal-submit" onclick="bdLoadMyInvitations()">↻ Actualiser mes invitations</button><p id="bdMyInvitationsStatus" role="status" aria-live="polite">Connecte-toi pour consulter tes invitations.</p><div id="bdMyInvitationsList"></div></section></section>
 <section id="bdChampionsPage" class="bd-subpage" aria-label="Classement BOPE Champions"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateChampionsPage()">← Retour à BOPE DÉBAT</button><strong>🏆 BOPE CHAMPIONS</strong></div><section class="bd-champions-content" style="display:block!important;padding:16px;border:1px solid #31547d;border-radius:15px;background:#10233b"><h2>🏆 Classement des champions</h2><p>Les notes sont données par les personnes présentes pendant les dix dernières minutes de chaque débat. La moyenne de chaque débat compte de façon égale dans le classement.</p><button type="button" class="bd-proposal-submit" onclick="bdLoadChampions()">↻ Actualiser le classement</button><p id="bdChampionsStatus" role="status" aria-live="polite">Chargement du classement…</p><div id="bdChampionsList"></div></section></section>
 <section id="bdHistoryPage" class="bd-subpage" aria-label="Historique des débats"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateHistoryPage()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><section class="bd-history-content" style="display:block!important;padding:16px;border:1px solid #31547d;border-radius:15px;background:#10233b"><h2>◷ Historique des débats</h2><p>Retrouve les débats effectivement clôturés. Les débats publics sont visibles par tous ; les débats privés uniquement par les personnes autorisées.</p><button type="button" class="bd-proposal-submit" onclick="bdLoadDebateHistory()">↻ Actualiser l’historique</button><p id="bdHistoryStatus" role="status" aria-live="polite">Chargement de l’historique…</p><div id="bdHistoryList"></div><small style="display:block;margin-top:12px;color:#999">Les rediffusions audio ou vidéo ne sont pas encore disponibles sur BOPE DÉBAT.</small></section></section>
@@ -3092,6 +3098,23 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
     }
   };
 
+  function bdSimpleProposalCard(card,p){
+    const k=[...card.children];
+    const title=k[0],state=k[1],details=k[2],description=k[3],author=k[4],date=k[5];
+    const simpleLabels={pending:'🟡 En attente',approved:'✓ Accepté',rejected:'🔴 Refusé'};
+    if(state)state.textContent=simpleLabels[p.status]||'';
+    const who=p.author?.display_name||p.author?.username||'Utilisateur BOPE';
+    const when=(p.schedule_mode==='scheduled'&&p.scheduled_at&&p.status==='approved')?new Date(p.scheduled_at).toLocaleString('fr-FR'):'à confirmer';
+    const meta=document.createElement('div');meta.style.cssText='font-size:14px;color:#c9d7e8;line-height:1.5;margin:6px 0';
+    meta.textContent='Proposé par '+who+'\nLangue : '+(p.language||'—')+' · Thème : '+(p.category||'—')+'\nQuand : '+when;
+    meta.style.whiteSpace='pre-line';
+    const detail=document.createElement('div');detail.hidden=true;detail.style.marginTop='8px';
+    [description,...k.slice(6)].forEach(el=>{if(el)detail.appendChild(el);});
+    [details,author,date].forEach(el=>{if(el)el.remove();});
+    const btn=document.createElement('button');btn.type='button';btn.className='bd-proposal-submit';btn.textContent='Voir le débat';
+    btn.addEventListener('click',()=>{detail.hidden=!detail.hidden;btn.textContent=detail.hidden?'Voir le débat':'Cacher le détail';});
+    card.replaceChildren(title,state,meta,btn,detail);
+  }
   async function bdLoadPublicProposals(filter='all'){
     const status=document.getElementById('bdPublicProposalStatus'),box=document.getElementById('bdPublicProposalsList');
     if(status)status.textContent='Chargement des propositions publiques…';if(box)box.innerHTML='';
@@ -3131,6 +3154,7 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
           const audience=document.createElement('button');audience.type='button';audience.className='bd-proposal-submit';audience.textContent='👁️ Ouvrir la salle comme auditeur';audience.style.cssText='margin-top:10px';audience.addEventListener('click',()=>window.openBopeDebateRoom?.({proposalId:p.id,title:prep.final_title||p.title,role:'audience'}));card.appendChild(audience);
           const community=document.createElement('button');community.type='button';community.className='bd-proposal-submit';community.textContent='💬 Communauté du débat';community.style.cssText='margin:10px 0 0 8px';community.onclick=()=>window.openBopeDebateCommunity?.({proposalId:p.id,title:prep.final_title||p.title});card.appendChild(community);
         }
+        bdSimpleProposalCard(card,p);
         box.appendChild(card);
       });
     }catch(e){if(status)status.textContent='Impossible de charger les propositions : '+(e?.message||String(e));}
