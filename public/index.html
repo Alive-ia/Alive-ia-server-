@@ -1405,30 +1405,43 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
 <section id="bdInvitationsPage" class="bd-subpage" aria-label="Mes invitations aux débats"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateInvitationsPage()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><section class="bd-panel active" data-bd-panel="invitations"><h2>✉️ Mes invitations aux débats</h2><p>Consulte les invitations reçues avec ton compte BOPE SOCIAL. Tu dois accepter toi-même pour devenir intervenant.</p><button type="button" class="bd-proposal-submit" onclick="bdLoadMyInvitations()">↻ Actualiser mes invitations</button><p id="bdMyInvitationsStatus" role="status" aria-live="polite">Connecte-toi pour consulter tes invitations.</p><div id="bdMyInvitationsList"></div></section></section>
 <section id="bdChampionsPage" class="bd-subpage" aria-label="Classement BOPE Champions"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateChampionsPage()">← Retour à BOPE DÉBAT</button><strong>🏆 BOPE CHAMPIONS</strong></div><section class="bd-champions-content" style="display:block!important;padding:16px;border:1px solid #31547d;border-radius:15px;background:#10233b"><h2>🏆 Classement des champions</h2><p>Les notes sont données par les personnes présentes pendant les dix dernières minutes de chaque débat. La moyenne de chaque débat compte de façon égale dans le classement.</p><button type="button" class="bd-proposal-submit" onclick="bdLoadChampions()">↻ Actualiser le classement</button><p id="bdChampionsStatus" role="status" aria-live="polite">Chargement du classement…</p><div id="bdChampionsList"></div></section></section>
 <section id="bdHistoryPage" class="bd-subpage" aria-label="Historique des débats"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateHistoryPage()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><section class="bd-history-content" style="display:block!important;padding:16px;border:1px solid #31547d;border-radius:15px;background:#10233b"><h2>◷ Historique des débats</h2><p>Retrouve les débats effectivement clôturés. Les débats publics sont visibles par tous ; les débats privés uniquement par les personnes autorisées.</p><button type="button" class="bd-proposal-submit" onclick="bdLoadDebateHistory()">↻ Actualiser l’historique</button><p id="bdHistoryStatus" role="status" aria-live="polite">Chargement de l’historique…</p><div id="bdHistoryList"></div><small style="display:block;margin-top:12px;color:#999">Les rediffusions audio ou vidéo ne sont pas encore disponibles sur BOPE DÉBAT.</small></section></section>
+<style id="bope-debate-create-steps">
+#bdCreatePage .bd-step-bar{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+#bdCreatePage .bd-step-dots{display:flex;align-items:center;gap:6px;flex:1}
+#bdCreatePage .bd-step-dots>span[data-step-dot]{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:#1c3c62;border:1px solid #52749b;color:#fff}
+#bdCreatePage .bd-step-dots>span[data-step-dot].on{background:#ff9d35;color:#172033;border-color:#ffd08a}
+#bdCreatePage .bd-step-dots>span[data-step-dot].done{background:#2f8f5b;border-color:#5fbf8a}
+#bdCreatePage .bd-step-line{flex:1;height:2px;background:#35577d}
+#bdCreatePage .bd-step-text{font-size:12px;color:#aebfd6;white-space:nowrap}
+#bdCreatePage .bd-step-nav{display:flex;gap:10px;margin-top:16px}
+#bdCreatePage .bd-step-nav button{flex:1}
+</style>
 <section id="bdCreatePage" class="bd-subpage" aria-label="Créer un débat"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateCreatePage()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><section class="bd-panel active" data-bd-panel="create"><h2>＋ Créer un débat</h2><p>Choisis le format, puis renseigne les informations de ta proposition.</p>
-<div class="bd-type-grid">
+<div id="bdStepBar" class="bd-step-bar" aria-label="Étapes de la proposition"><span class="bd-step-dots"><span data-step-dot="1">1</span><span class="bd-step-line"></span><span data-step-dot="2">2</span><span class="bd-step-line"></span><span data-step-dot="3">3</span></span><span id="bdStepText" class="bd-step-text">Étape 1 sur 3</span></div><div class="bd-type-grid" data-bd-step="1">
 <button type="button" class="bd-type-card" data-debate-type="contradictoire" onclick="selectBopeDebateType('contradictoire',this)"><span class="bd-type-icon">⚖️</span><strong>Débat contradictoire</strong><span>Deux positions opposées : POUR et CONTRE. Chaque camp défend ses arguments.</span><small>Exemple : « La technologie crée-t-elle plus d'emplois qu'elle n'en supprime ? »</small></button>
 <button type="button" class="bd-type-card" data-debate-type="libre" onclick="selectBopeDebateType('libre',this)"><span class="bd-type-icon">💬</span><strong>Débat libre</strong><span>Plusieurs intervenants échangent leurs idées sans être répartis en deux camps.</span><small>Exemple : « Comment améliorer l'éducation en RDC ? »</small></button>
 </div>
-<div id="bdTypeSelected" class="bd-type-selected" aria-live="polite">Sélectionne un format pour continuer.</div>
+<div id="bdTypeSelected" class="bd-type-selected" data-bd-step="1" aria-live="polite">Sélectionne un format pour continuer.</div>
 <form id="bdProposalForm" class="bd-proposal-form" onsubmit="prepareBopeDebateProposal(event)">
-<label>Titre / question du débat<input id="bdProposalTitle" type="text" maxlength="160" required placeholder="Ex. : Comment améliorer l'accès aux soins en RDC ?"></label>
-<label>Description et contexte<textarea id="bdProposalDescription" rows="4" maxlength="2000" required placeholder="Présente le sujet et explique pourquoi ce débat est important..."></textarea></label>
-<div class="bd-form-row">
+<label data-bd-step="1">Titre / question du débat<input id="bdProposalTitle" type="text" maxlength="160" required placeholder="Ex. : Comment améliorer l'accès aux soins en RDC ?"></label>
+<div class="bd-step-nav" data-bd-step="1"><button type="button" class="bd-proposal-submit" onclick="bdNextStep()">Continuer</button></div>
+<label data-bd-step="2">Description et contexte<textarea id="bdProposalDescription" rows="4" maxlength="2000" required placeholder="Présente le sujet et explique pourquoi ce débat est important..."></textarea></label>
+<div class="bd-form-row" data-bd-step="2">
 <label>Catégorie<select id="bdProposalCategory" required><option value="">Choisir une catégorie</option><option>Politique et gouvernance</option><option>Universités et éducation</option><option>Santé et médecine</option><option>Musique et divertissement</option><option>Sports</option><option>Économie et entrepreneuriat</option><option>Société et environnement</option><option>Justice et droits humains</option><option>Technologie et innovation</option><option>Religion, Bible et spiritualité</option><option>Autres sujets</option></select></label>
 <label>Langue principale<select id="bdProposalLanguage" required><option value="">Choisir une langue</option><option>Français</option><option>Lingala</option><option>Kikongo</option><option>Tshiluba</option><option>Swahili</option></select></label>
 </div>
-<fieldset><legend>Quand organiser le débat ?</legend><label class="bd-choice"><input type="radio" name="bdScheduleMode" value="immediate" checked onchange="toggleBopeDebateSchedule()"> Proposer dès que possible</label><label class="bd-choice"><input type="radio" name="bdScheduleMode" value="scheduled" onchange="toggleBopeDebateSchedule()"> Proposer une date et une heure</label><div id="bdScheduleFields" class="bd-form-row" hidden><label>Date<input id="bdProposalDate" type="date"></label><label>Heure<input id="bdProposalTime" type="time"></label></div></fieldset>
-<div class="bd-form-row">
+<fieldset data-bd-step="2"><legend>Quand organiser le débat ?</legend><label class="bd-choice"><input type="radio" name="bdScheduleMode" value="immediate" checked onchange="toggleBopeDebateSchedule()"> Proposer dès que possible</label><label class="bd-choice"><input type="radio" name="bdScheduleMode" value="scheduled" onchange="toggleBopeDebateSchedule()"> Proposer une date et une heure</label><div id="bdScheduleFields" class="bd-form-row" hidden><label>Date<input id="bdProposalDate" type="date"></label><label>Heure<input id="bdProposalTime" type="time"></label></div></fieldset>
+<div class="bd-form-row" data-bd-step="2">
 <label>Durée souhaitée<select id="bdProposalDuration" required><option value="20 minutes">20 minutes</option><option value="30 minutes">30 minutes</option><option value="45 minutes">45 minutes</option><option value="1 heure">1 heure</option><option value="1 heure 30">1 heure 30</option><option value="2 heures">2 heures</option></select></label>
 <label>Nombre d'intervenants souhaité<select id="bdProposalSpeakers"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option></select></label>
 </div>
-<fieldset><legend>Visibilité</legend><label class="bd-choice"><input type="radio" name="bdVisibility" value="Public" checked> Débat public</label><label class="bd-choice"><input type="radio" name="bdVisibility" value="Privé"> Débat privé</label><small>Un débat privé sera accessible uniquement aux personnes autorisées.</small></fieldset>
-<label>Personnes que tu souhaites inviter (facultatif)<textarea id="bdProposalInvitees" rows="2" maxlength="1000" placeholder="Noms ou identifiants BOPE, séparés par des virgules"></textarea><small>Cette liste est indicative : aucune invitation ne sera envoyée à cette étape.</small></label>
-<button class="bd-proposal-submit" type="submit">Préparer ma proposition</button>
+<div class="bd-step-nav" data-bd-step="2"><button type="button" class="bd-proposal-submit" onclick="bdPrevStep()">Retour</button><button type="button" class="bd-proposal-submit" onclick="bdNextStep()">Continuer</button></div>
+<fieldset data-bd-step="3"><legend>Visibilité</legend><label class="bd-choice"><input type="radio" name="bdVisibility" value="Public" checked> Débat public</label><label class="bd-choice"><input type="radio" name="bdVisibility" value="Privé"> Débat privé</label><small>Un débat privé sera accessible uniquement aux personnes autorisées.</small></fieldset>
+<label data-bd-step="3">Personnes que tu souhaites inviter (facultatif)<textarea id="bdProposalInvitees" rows="2" maxlength="1000" placeholder="Noms ou identifiants BOPE, séparés par des virgules"></textarea><small>Cette liste est indicative : aucune invitation ne sera envoyée à cette étape.</small></label>
+<div class="bd-step-nav" data-bd-step="3"><button type="button" class="bd-proposal-submit" onclick="bdPrevStep()">Retour</button><button class="bd-proposal-submit" type="submit">Préparer ma proposition</button></div>
 </form>
 <div id="bdProposalPreview" class="bd-proposal-preview" hidden aria-live="polite"></div>
-<div class="bd-coming" style="margin-top:12px">Après l’aperçu, envoie ta proposition à BOPE. Elle restera privée et en attente de vérification jusqu’à la décision de l’administration.</div>
+<div class="bd-coming" data-bd-step="3" style="margin-top:12px">Après l’aperçu, envoie ta proposition à BOPE. Elle restera privée et en attente de vérification jusqu’à la décision de l’administration.</div>
 </section></section>
 <section id="bdAdminPage" class="bd-subpage" aria-label="Administration BOPE DÉBAT"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateAdmin()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><h2>🔐 Administration BOPE DÉBAT</h2><p>Examine les propositions avant toute publication.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('pending')">En attente</button><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('approved')">Acceptées</button><button type="button" class="bd-proposal-submit" onclick="bdLoadAdminProposals('rejected')">Refusées</button></div><p id="bdAdminStatus" role="status" aria-live="polite">Vérification des droits…</p><div id="bdAdminProposalsList"></div><div id="bdPrepEditor" class="bd-coming" hidden style="margin-top:14px"><h3>📝 Préparation du débat</h3><p id="bdPrepProposalLabel"></p><form id="bdPrepForm" class="bd-proposal-form" onsubmit="bdSavePreparation(event)"><input id="bdPrepProposalId" type="hidden"><label>Titre final<input id="bdPrepTitle" maxlength="160" required></label><label>Problématique / contexte<textarea id="bdPrepProblem" rows="4" maxlength="2000" required placeholder="Présente clairement le problème à examiner."></textarea></label><label>Questions principales<textarea id="bdPrepQuestions" rows="4" required placeholder="Une question par ligne, au moins deux."></textarea><small>Ces questions guideront les échanges.</small></label><label>Intervenants confirmés<textarea id="bdPrepSpeakers" rows="3" required placeholder="Un nom par ligne."></textarea></label><div class="bd-form-row"><label>Format<select id="bdPrepFormat" required><option value="written">Échanges écrits</option><option value="audio_live">Audio en direct</option></select></label><label>Durée (minutes)<input id="bdPrepDuration" type="number" min="10" max="240" value="30" required></label></div><label>Date et heure prévues<input id="bdPrepDate" type="datetime-local" required></label><small>Une date future et au moins deux intervenants sont nécessaires pour enregistrer la préparation.</small><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bd-proposal-submit" type="submit">💾 Enregistrer le brouillon</button><button class="bd-proposal-submit" type="button" onclick="bdMarkPreparationReady()">✓ Marquer prêt à publier</button><button class="bd-proposal-submit" type="button" style="background:#176b3a" onclick="bdPublishPreparation()">🚀 Publier le débat</button><button class="bd-proposal-submit" type="button" style="background:#64748b" onclick="bdClosePreparation()">Fermer</button></div><p id="bdPrepStatus" role="status" aria-live="polite"></p></form>
 <div id="bdSpeakerManager" style="margin-top:18px;padding:13px;border:1px solid #52749b;border-radius:13px;background:#10233f">
@@ -2598,6 +2611,29 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
   function selectBopeDebateType(type,button){const page=document.getElementById('bopeDebatePage');if(!page)return;page.querySelectorAll('.bd-type-card').forEach(card=>card.classList.toggle('selected',card===button));const box=document.getElementById('bdTypeSelected');if(!box)return;box.innerHTML=type==='contradictoire'?'<strong>⚖️ Débat contradictoire sélectionné</strong><br>Le sujet sera présenté avec deux positions opposées (POUR et CONTRE). Les intervenants seront répartis entre les deux camps. Jusqu’à 10 intervenants au total, avec un modérateur.':'<strong>💬 Débat libre sélectionné</strong><br>Les intervenants échangent librement leurs idées sur un thème, sans répartition obligatoire en camps. Jusqu’à 10 intervenants au total, avec un modérateur.';page.dataset.selectedDebateType=type;const form=document.getElementById('bdProposalForm');if(form)form.hidden=false;}
   function toggleBopeDebateSchedule(){const mode=document.querySelector('input[name="bdScheduleMode"]:checked');const fields=document.getElementById('bdScheduleFields');const date=document.getElementById('bdProposalDate'),time=document.getElementById('bdProposalTime');const scheduled=mode&&mode.value==='scheduled';if(fields)fields.hidden=!scheduled;if(date)date.required=!!scheduled;if(time)time.required=!!scheduled;}
   function bopeDebateEscapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,function(char){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char];});}
+  function bdShowStep(n){
+    const create=document.getElementById('bdCreatePage');if(!create)return;
+    create.querySelectorAll('[data-bd-step]').forEach(el=>{if(el.id==='bdStepBar')return;el.style.display=String(el.dataset.bdStep)===String(n)?'':'none';});
+    const bar=document.getElementById('bdStepBar');
+    if(bar){bar.querySelectorAll('[data-step-dot]').forEach(d=>{const k=Number(d.dataset.stepDot);d.classList.toggle('on',k===n);d.classList.toggle('done',k<n);d.textContent=k<n?'✓':String(k);});}
+    const t=document.getElementById('bdStepText');if(t)t.textContent='Étape '+n+' sur 3';
+    create.dataset.bdStep=String(n);
+  }
+  function bdNextStep(){
+    const create=document.getElementById('bdCreatePage');if(!create)return;
+    const cur=Number(create.dataset.bdStep||'1');
+    if(cur===1){
+      const page=document.getElementById('bopeDebatePage');
+      if(!(page&&page.dataset.selectedDebateType)){alert("Choisis d’abord le format du débat : contradictoire ou libre.");return;}
+      const t=document.getElementById('bdProposalTitle');if(t&&!t.reportValidity())return;
+    }
+    if(cur===2){
+      for(const id of ['bdProposalDescription','bdProposalCategory','bdProposalLanguage','bdProposalDuration']){const e=document.getElementById(id);if(e&&!e.reportValidity())return;}
+    }
+    bdShowStep(Math.min(3,cur+1));
+  }
+  function bdPrevStep(){const create=document.getElementById('bdCreatePage');const cur=Number(create&&create.dataset.bdStep||'1');bdShowStep(Math.max(1,cur-1));}
+  document.addEventListener('DOMContentLoaded',()=>bdShowStep(1));
   function prepareBopeDebateProposal(event){
     event.preventDefault();
     const page=document.getElementById('bopeDebatePage'),type=page&&page.dataset.selectedDebateType;
@@ -3056,7 +3092,7 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
       if(data?.error)throw new Error(data.error);
       status.textContent='✅ Proposition enregistrée et transmise à BOPE. Elle est en attente de vérification. Elle ne sera pas publiée avant approbation.';
       button.textContent='✓ Proposition envoyée';button.disabled=true;
-      const form=document.getElementById('bdProposalForm');if(form)form.reset();
+      const form=document.getElementById('bdProposalForm');if(form)form.reset();bdShowStep(1);
     }catch(error){
       status.textContent='Impossible d’envoyer la proposition : '+(error?.message||String(error));
       button.disabled=false;button.textContent='📨 Réessayer l’envoi';
