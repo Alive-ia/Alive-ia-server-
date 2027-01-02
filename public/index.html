@@ -2658,11 +2658,11 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
       if(!o.value)return;
       const b=document.createElement('button');b.type='button';b.dataset.v=o.value;
       if(mode==='rows'){b.innerHTML='<span class="bd-row-text"></span><span class="bd-row-dot"></span>';b.querySelector('.bd-row-text').textContent=o.text;}else{b.textContent=o.text;}
-      b.addEventListener('click',()=>{sel.value=o.value;if(pick){panel.hidden=true;pick.setAttribute('aria-expanded','false');}render();});
+      b.addEventListener('click',(e)=>{e.preventDefault();sel.value=o.value;if(pick){panel.hidden=true;pick.setAttribute('aria-expanded','false');}render();});
       panel.appendChild(b);
     });
     sel.parentNode.insertBefore(box,sel);
-    if(pick){pick.addEventListener('click',()=>{panel.hidden=!panel.hidden;pick.setAttribute('aria-expanded',String(!panel.hidden));});box.append(pick,panel,sel);}
+    if(pick){pick.addEventListener('click',(e)=>{e.preventDefault();panel.hidden=!panel.hidden;pick.setAttribute('aria-expanded',String(!panel.hidden));});box.append(pick,panel,sel);}
     else{box.append(panel,sel);}
     sel.style.display='none';
     window.bdChoiceRenders.push(render);render();
