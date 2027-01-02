@@ -1416,6 +1416,23 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
 #bdCreatePage .bd-step-nav{display:flex;gap:10px;margin-top:16px}
 #bdCreatePage .bd-step-nav button{flex:1}
 </style>
+<style id="bope-debate-simple">
+#bopeDebatePage .bd-type-card{position:relative;padding:10px 12px;gap:4px;transition:transform .15s}
+#bopeDebatePage .bd-type-card small{display:none}
+#bopeDebatePage .bd-type-card .bd-type-icon{width:36px;height:36px;font-size:18px}
+#bopeDebatePage .bd-type-card strong{font-size:15px}
+#bopeDebatePage .bd-type-card.selected{transform:translateY(-4px)}
+#bopeDebatePage .bd-type-card.selected::after{content:'✓';position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;background:#ffd17b;color:#2b2116;display:grid;place-items:center;font-weight:900;font-size:15px;box-shadow:0 2px 6px #0008}
+#bopeDebatePage #bdTypeSelected{display:none}
+#bopeDebatePage .bd-lang-hint{font-size:12px;font-weight:400;color:#aebfd6;line-height:1.35}
+#bopeDebatePage .bd-choice-box{display:grid;gap:0}
+#bopeDebatePage .bd-choice-pick{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 13px;border:1px solid #35577d;border-radius:12px;background:#0d1d36;color:#fff;font-size:15px;font-weight:700}
+#bopeDebatePage .bd-choice-pick[aria-expanded="true"]{border-color:#ffd17b;border-bottom-left-radius:0;border-bottom-right-radius:0}
+#bopeDebatePage .bd-choice-panel{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid #ffd17b;border-top:0;border-radius:0 0 12px 12px;background:#132a47}
+#bopeDebatePage .bd-choice-panel[hidden]{display:none}
+#bopeDebatePage .bd-choice-panel button{flex:1 1 30%;min-width:64px;padding:10px 8px;border:1px solid #35577d;border-radius:12px;background:#10233f;color:#fff;font-size:14px;font-weight:700}
+#bopeDebatePage .bd-choice-panel button.on{background:#ffd17b;color:#2b2116;border-color:#ffd17b}
+</style>
 <section id="bdCreatePage" class="bd-subpage" aria-label="Créer un débat"><div class="bd-subpage-header"><button type="button" onclick="closeBopeDebateCreatePage()">← Retour à BOPE DÉBAT</button><strong>🎙️ BOPE DÉBAT</strong></div><section class="bd-panel active" data-bd-panel="create"><h2>＋ Créer un débat</h2><p>Choisis le format, puis renseigne les informations de ta proposition.</p>
 <div id="bdStepBar" class="bd-step-bar" aria-label="Étapes de la proposition"><span class="bd-step-dots"><span data-step-dot="1">1</span><span class="bd-step-line"></span><span data-step-dot="2">2</span><span class="bd-step-line"></span><span data-step-dot="3">3</span></span><span id="bdStepText" class="bd-step-text">Étape 1 sur 3</span></div><div class="bd-type-grid" data-bd-step="1">
 <button type="button" class="bd-type-card" data-debate-type="contradictoire" onclick="selectBopeDebateType('contradictoire',this)"><span class="bd-type-icon">⚖️</span><strong>Débat contradictoire</strong><span>Deux positions opposées : POUR et CONTRE. Chaque camp défend ses arguments.</span><small>Exemple : « La technologie crée-t-elle plus d'emplois qu'elle n'en supprime ? »</small></button>
@@ -1423,7 +1440,7 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
 </div>
 <div id="bdTypeSelected" class="bd-type-selected" data-bd-step="1" aria-live="polite">Sélectionne un format pour continuer.</div>
 <form id="bdProposalForm" class="bd-proposal-form" onsubmit="prepareBopeDebateProposal(event)">
-<label data-bd-step="1">Titre / question du débat<input id="bdProposalTitle" type="text" maxlength="160" required placeholder="Ex. : Comment améliorer l'accès aux soins en RDC ?"></label>
+<label data-bd-step="1">Titre / question du débat<input id="bdProposalTitle" type="text" maxlength="160" required placeholder="Ex. : Comment améliorer l'accès aux soins en RDC ?"><small class="bd-lang-hint">Écris dans la langue que tu connais, même en lingala.</small></label>
 <div class="bd-step-nav" data-bd-step="1"><button type="button" class="bd-proposal-submit" onclick="bdNextStep()">Continuer</button></div>
 <label data-bd-step="2">Description et contexte<textarea id="bdProposalDescription" rows="4" maxlength="2000" required placeholder="Présente le sujet et explique pourquoi ce débat est important..."></textarea></label>
 <div class="bd-form-row" data-bd-step="2">
@@ -1432,8 +1449,8 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
 </div>
 <fieldset data-bd-step="2"><legend>Quand organiser le débat ?</legend><label class="bd-choice"><input type="radio" name="bdScheduleMode" value="immediate" checked onchange="toggleBopeDebateSchedule()"> Proposer dès que possible</label><label class="bd-choice"><input type="radio" name="bdScheduleMode" value="scheduled" onchange="toggleBopeDebateSchedule()"> Proposer une date et une heure</label><div id="bdScheduleFields" class="bd-form-row" hidden><label>Date<input id="bdProposalDate" type="date"></label><label>Heure<input id="bdProposalTime" type="time"></label></div></fieldset>
 <div class="bd-form-row" data-bd-step="2">
-<label>Durée souhaitée<select id="bdProposalDuration" required><option value="20 minutes">20 minutes</option><option value="30 minutes">30 minutes</option><option value="45 minutes">45 minutes</option><option value="1 heure">1 heure</option><option value="1 heure 30">1 heure 30</option><option value="2 heures">2 heures</option></select></label>
-<label>Nombre d'intervenants souhaité<select id="bdProposalSpeakers"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option></select></label>
+<label>Durée<select id="bdProposalDuration" required><option value="20 minutes">20 minutes</option><option value="30 minutes">30 minutes</option><option value="45 minutes">45 minutes</option><option value="1 heure">1 heure</option><option value="1 heure 30">1 heure 30</option><option value="2 heures">2 heures</option></select></label>
+<label>Nombre de personnes<select id="bdProposalSpeakers"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option></select></label>
 </div>
 <div class="bd-step-nav" data-bd-step="2"><button type="button" class="bd-proposal-submit" onclick="bdPrevStep()">Retour</button><button type="button" class="bd-proposal-submit" onclick="bdNextStep()">Continuer</button></div>
 <fieldset data-bd-step="3"><legend>Visibilité</legend><label class="bd-choice"><input type="radio" name="bdVisibility" value="Public" checked> Débat public</label><label class="bd-choice"><input type="radio" name="bdVisibility" value="Privé"> Débat privé</label><small>Un débat privé sera accessible uniquement aux personnes autorisées.</small></fieldset>
@@ -2611,6 +2628,18 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
   function selectBopeDebateType(type,button){const page=document.getElementById('bopeDebatePage');if(!page)return;page.querySelectorAll('.bd-type-card').forEach(card=>card.classList.toggle('selected',card===button));const box=document.getElementById('bdTypeSelected');if(!box)return;box.innerHTML=type==='contradictoire'?'<strong>⚖️ Débat contradictoire sélectionné</strong><br>Le sujet sera présenté avec deux positions opposées (POUR et CONTRE). Les intervenants seront répartis entre les deux camps. Jusqu’à 10 intervenants au total, avec un modérateur.':'<strong>💬 Débat libre sélectionné</strong><br>Les intervenants échangent librement leurs idées sur un thème, sans répartition obligatoire en camps. Jusqu’à 10 intervenants au total, avec un modérateur.';page.dataset.selectedDebateType=type;const form=document.getElementById('bdProposalForm');if(form)form.hidden=false;}
   function toggleBopeDebateSchedule(){const mode=document.querySelector('input[name="bdScheduleMode"]:checked');const fields=document.getElementById('bdScheduleFields');const date=document.getElementById('bdProposalDate'),time=document.getElementById('bdProposalTime');const scheduled=mode&&mode.value==='scheduled';if(fields)fields.hidden=!scheduled;if(date)date.required=!!scheduled;if(time)time.required=!!scheduled;}
   function bopeDebateEscapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,function(char){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char];});}
+  window.bdChoiceRenders=[];
+  function bdBuildChoice(id){
+    const sel=document.getElementById(id);if(!sel||sel.dataset.bdChoice)return;sel.dataset.bdChoice='1';
+    const box=document.createElement('div');box.className='bd-choice-box';
+    const pick=document.createElement('button');pick.type='button';pick.className='bd-choice-pick';pick.setAttribute('aria-expanded','false');
+    const panel=document.createElement('div');panel.className='bd-choice-panel';panel.hidden=true;
+    const render=()=>{const cur=sel.options[sel.selectedIndex];pick.textContent=(cur?cur.text:'')+' ▾';panel.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===sel.value));};
+    [...sel.options].forEach(o=>{if(!o.value)return;const b=document.createElement('button');b.type='button';b.dataset.v=o.value;b.textContent=o.text;b.addEventListener('click',()=>{sel.value=o.value;panel.hidden=true;pick.setAttribute('aria-expanded','false');render();});panel.appendChild(b);});
+    pick.addEventListener('click',()=>{panel.hidden=!panel.hidden;pick.setAttribute('aria-expanded',String(!panel.hidden));});
+    sel.parentNode.insertBefore(box,sel);box.append(pick,panel,sel);sel.style.display='none';
+    window.bdChoiceRenders.push(render);render();
+  }
   function bdShowStep(n){
     const create=document.getElementById('bdCreatePage');if(!create)return;
     create.querySelectorAll('[data-bd-step]').forEach(el=>{if(el.id==='bdStepBar')return;el.style.display=String(el.dataset.bdStep)===String(n)?'':'none';});
@@ -2618,6 +2647,7 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
     if(bar){bar.querySelectorAll('[data-step-dot]').forEach(d=>{const k=Number(d.dataset.stepDot);d.classList.toggle('on',k===n);d.classList.toggle('done',k<n);d.textContent=k<n?'✓':String(k);});}
     const t=document.getElementById('bdStepText');if(t)t.textContent='Étape '+n+' sur 3';
     create.dataset.bdStep=String(n);
+    window.bdChoiceRenders.forEach(r=>r());
   }
   function bdNextStep(){
     const create=document.getElementById('bdCreatePage');if(!create)return;
@@ -2633,7 +2663,7 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
     bdShowStep(Math.min(3,cur+1));
   }
   function bdPrevStep(){const create=document.getElementById('bdCreatePage');const cur=Number(create&&create.dataset.bdStep||'1');bdShowStep(Math.max(1,cur-1));}
-  document.addEventListener('DOMContentLoaded',()=>bdShowStep(1));
+  document.addEventListener('DOMContentLoaded',()=>{bdBuildChoice('bdProposalDuration');bdBuildChoice('bdProposalSpeakers');bdShowStep(1);});
   function prepareBopeDebateProposal(event){
     event.preventDefault();
     const page=document.getElementById('bopeDebatePage'),type=page&&page.dataset.selectedDebateType;
