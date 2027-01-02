@@ -1458,7 +1458,7 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
 <label data-bd-step="2">De quoi on parle ?<textarea id="bdProposalDescription" rows="4" maxlength="2000" required placeholder="Écris en quelques mots."></textarea><small class="bd-lang-hint">Écris dans la langue que tu connais, même en lingala.</small></label>
 <div class="bd-form-row" data-bd-step="2">
 <label>Le thème<select id="bdProposalCategory" required><option value="">Choisir une catégorie</option><option>Politique et gouvernance</option><option>Universités et éducation</option><option>Santé et médecine</option><option>Musique et divertissement</option><option>Sports</option><option>Économie et entrepreneuriat</option><option>Société et environnement</option><option>Justice et droits humains</option><option>Technologie et innovation</option><option>Religion, Bible et spiritualité</option><option>Autres sujets</option></select></label>
-<label>Langue<select id="bdProposalLanguage" required><option value="">Choisir une langue</option><option>Français</option><option>Lingala</option><option>Kikongo</option><option>Tshiluba</option><option>Swahili</option></select></label>
+<label>Langue<select id="bdProposalLanguage" required><option value="">Choisir une langue</option><option>Français</option><option>Lingala</option><option>Français + Lingala</option><option>Kikongo</option><option>Français + Kikongo</option><option>Swahili</option><option>Français + Swahili</option><option>Tshiluba</option><option>Français + Tshiluba</option><option>Anglais</option><option>Français + Anglais</option></select></label>
 </div>
 <fieldset data-bd-step="2"><legend>Quand ?</legend><label class="bd-choice"><input type="radio" name="bdScheduleMode" value="immediate" checked onchange="toggleBopeDebateSchedule()"> Dès que possible</label><label class="bd-choice"><input type="radio" name="bdScheduleMode" value="scheduled" onchange="toggleBopeDebateSchedule()"> Choisir un jour et une heure</label><div id="bdScheduleFields" class="bd-form-row" hidden><label>Le jour<input id="bdProposalDate" type="date"></label><label>L'heure<input id="bdProposalTime" type="time"></label></div></fieldset>
 <div class="bd-form-row" data-bd-step="2">
@@ -2685,12 +2685,12 @@ body:has(#bopeCreatorsPage.active #bcProfileSection[style*="display: block"]) #b
       const t=document.getElementById('bdProposalTitle');if(t&&!t.reportValidity())return;
     }
     if(cur===2){
-      {const d=document.getElementById('bdProposalDescription');if(d&&!d.reportValidity())return;if(!document.getElementById('bdProposalCategory').value){alert('Choisis le thème de ton débat.');return;}}
+      {const d=document.getElementById('bdProposalDescription');if(d&&!d.reportValidity())return;if(!document.getElementById('bdProposalCategory').value){alert('Choisis le thème de ton débat.');return;}if(!document.getElementById('bdProposalLanguage').value){alert('Choisis la langue du débat.');return;}}
     }
     bdShowStep(Math.min(3,cur+1));
   }
   function bdPrevStep(){const create=document.getElementById('bdCreatePage');const cur=Number(create&&create.dataset.bdStep||'1');bdShowStep(Math.max(1,cur-1));}
-  document.addEventListener('DOMContentLoaded',()=>{bdBuildChoice('bdProposalCategory','rows','Choisir un thème');bdBuildChoice('bdProposalLanguage','inline');bdBuildChoice('bdProposalDuration','chips');bdBuildChoice('bdProposalSpeakers','chips');bdShowStep(1);});
+  document.addEventListener('DOMContentLoaded',()=>{bdBuildChoice('bdProposalCategory','rows','Choisir un thème');bdBuildChoice('bdProposalLanguage','rows','Choisis la langue du débat');bdBuildChoice('bdProposalDuration','chips');bdBuildChoice('bdProposalSpeakers','chips');bdShowStep(1);});
   function prepareBopeDebateProposal(event){
     event.preventDefault();
     const page=document.getElementById('bopeDebatePage'),type=page&&page.dataset.selectedDebateType;
